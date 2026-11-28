@@ -7,12 +7,12 @@
 | Project repository | `SamOBrienOlinger/stopped-both-sides` |
 | Development branch | `redesign` |
 | Production branch | `main` |
-| Production baseline | `9b8fadfd9c384581c6f531a73d0169d2ebb3d2ee` |
-| Baseline date | 28 November 2026, 17:01 UTC |
+| Original branch point | `9b8fadfd9c384581c6f531a73d0169d2ebb3d2ee` — 28 November 2026, 17:01 UTC |
+| Production baseline immediately before release | `670204b0b8242341168881dfa26e19deb65a5dfa` — 28 November 2026, 18:01 UTC |
 | Established website | https://samobrienolinger.github.io/stopped-both-sides/ |
 | Review and release status | [Pull request #52](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/52) records current checks, reviewed source, release commit and publication verification |
 
-The full baseline commit is the recorded recovery point. It includes the responsive-image readiness fix merged in PR #51. The redesign was branched from that commit and keeps the existing repository as the project's home.
+The production baseline is the recorded recovery point. The redesign was originally branched after the responsive-image readiness fix in PR #51. While its checks ran, PR #15 updated the About-page information link and translations on `main`. That change was integrated into `redesign` before release, preserving the new copy, the shared translator module and its browser checks. The existing repository remains the project's home.
 
 The pull request records the actual candidate commit, preview URL, check results and review status. The user authorized development in this branch and release of the tested version at the established address. The complete testing and source-review process below is performed before that release. See [preview hosting and storage options](REDESIGN-PREVIEW-HOSTING.md) for the working preview addresses, storage scope and operational limits.
 

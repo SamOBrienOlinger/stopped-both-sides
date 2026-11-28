@@ -7,12 +7,14 @@ The redesign is available for review from the existing [Stopped: Both Sides repo
 | Address | Purpose |
 | --- | --- |
 | [Updating redesign preview](https://raw.githack.com/SamOBrienOlinger/stopped-both-sides/redesign/index.html) | Follows the pushed `redesign` branch after the service's cache refreshes. |
-| [Verified review snapshot](https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/6a4631a791e318086105f2814307ef8376a76322/index.html) | Fixed version of commit `6a4631a791e318086105f2814307ef8376a76322`, used for the browser review below. |
+| [Initial verified review snapshot](https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/6a4631a791e318086105f2814307ef8376a76322/index.html) | Fixed version of commit `6a4631a791e318086105f2814307ef8376a76322`, used for the initial browser review below. |
 | [Established production website](https://samobrienolinger.github.io/stopped-both-sides/) | Approved website published from `main`; unchanged by preview setup. |
 
 On first opening a preview, raw.githack shows its ordinary confirmation notice. Select **Open the page** to view the resource. This does not require signing in. The provider remembers confirmation for that repository for 24 hours. [Provider FAQ](https://raw.githack.com/)
 
 Both preview addresses were opened successfully in a browser. On the fixed snapshot, review covered the public entrypoint, decision screen, both perspectives' answers and comparison, all four stages, recap, and navigation to Garda Guidance through the `garda/` directory route. Hero images loaded successfully. This is a working review preview; it does not replace the production website.
+
+The initial redesign passed all 18 browser jobs at `36fba92a05412b6e8867312d7ddd1a41623ff04a`. Before release, the newer production About-page link and translation update at `670204b0b8242341168881dfa26e19deb65a5dfa` was integrated into the branch. [Pull request #52](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/52) records the resulting candidate, its current fixed preview, complete checks and release verification. The initial snapshot above remains an accurate record of the first visual review.
 
 ## Updates and limitations
 

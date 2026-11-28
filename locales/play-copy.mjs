@@ -599,6 +599,16 @@ const communityResearch = [
  ]
 ];
 const contributionCopy = [
+ ['For more information go to', [
+  'Chun tuilleadh eolais a fháil, tabhair cuairt ar',
+  'Para mais informações, visite',
+  'لمزيد من المعلومات، يُرجى زيارة',
+  'Więcej informacji znajdziesz na stronie',
+  'Pentru mai multe informații, accesați',
+  'Pour plus d’informations, rendez-vous sur',
+  'Para más información, visita',
+  '如需了解更多信息，请访问'
+ ]],
  ['Community voices and independent expertise could help shape the next version.', [
   'D’fhéadfadh guthanna pobail agus saineolas neamhspleách cuidiú leis an gcéad leagan eile a mhúnlú.',
   'As vozes das comunidades e os conhecimentos independentes poderão ajudar a melhorar a próxima versão.',
