@@ -55,13 +55,22 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
 test('comparison follows the authored person when the description changes, rather than the saved avatar',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('garda/?lang=en'+stateHash(startEncounter('garda-description','public',{cast})));
- for(const [index,id] of ['story-amina','story-amina','story-other-person'].entries()){
+ const stages=[
+  ['description-start','story-amina'],
+  ['description-detail','story-amina'],
+  ['description-power','story-other-person']
+ ];
+ for(const [index,[nodeId,id]] of stages.entries()){
+  // Next decision renders on hashchange. Wait for that stage before reading
+  // its disclosure, since consecutive stages can show the same person.
+  await expect(comparison(page)).toHaveAttribute('data-decision','garda-description/'+nodeId);
+  await expect(comparison(page)).toHaveJSProperty('open',false);
   await openComparison(page);
   await expect(roleCard(page,'public').locator('.comparison-portrait')).toHaveAttribute('data-comparison-character',id);
   await expect(roleCard(page,'public').locator('img')).toHaveAttribute('src',new RegExp(id+'\\.webp$'));
   await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id','public-9');
   await expectSceneIdentities(page);
-  if(index<2){
+  if(index<stages.length-1){
    await page.locator('[data-action="paired-answer"]').first().click();
    await page.locator('[data-action="paired-next"]').click();
   }
