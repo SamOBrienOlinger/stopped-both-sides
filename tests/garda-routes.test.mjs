@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scenarios,sources,groups} from '../garda/data.mjs';
+import {scenarios,sources,groups} from '../garda/data.mjs?v=site-repairs-20261125';
 
 // Small DOM adapter: verifies application routing and state integration without a browser.
 const callbacks={};
@@ -13,12 +13,12 @@ globalThis.location={get hash(){return currentHash;},set hash(value){currentHash
 globalThis.matchMedia=()=>({matches:true});
 globalThis.document={title:'',querySelector(q){if(q==='#main')return main;if(q==='.skip')return skip;if(q==='#feedback'&&main.innerHTML.includes('id="feedback"'))return {focus(){focused.push('feedback');},scrollIntoView(){}};return null;},querySelectorAll(q){return q==='[data-nav]'?nav:[];},getElementById(id){return main.innerHTML.includes(`id="${id}"`)?{focus(){focused.push(id);},scrollIntoView(){}}:null;}};
 globalThis.window={scrollTo(){},addEventListener(type,callback){callbacks[type]=callback;}};
-await import('../garda/app.mjs');
-function route(hash){location.hash=hash;callbacks.hashchange();assert.doesNotMatch(main.innerHTML,/The game could not load/);}
-function action(name,extra={}){callbacks.click({target:{closest(){return {dataset:{action:name,...extra}};}}});if(name==='start')callbacks.hashchange();assert.doesNotMatch(main.innerHTML,/The game could not load/);}
+await import('../garda/app.mjs?v=site-repairs-20261125');
+function route(hash){location.hash=hash;callbacks.hashchange();assert.doesNotMatch(main.innerHTML,/The resource could not load/);}
+function action(name,extra={}){callbacks.click({target:{closest(){return {dataset:{action:name,...extra}};}}});if(name==='start')callbacks.hashchange();assert.doesNotMatch(main.innerHTML,/The resource could not load/);}
 
 test('All main routes and every source/group deep link render their intended content',()=>{
- route('#play');assert.equal((main.innerHTML.match(/data-action="start"/g)||[]).length,scenarios.length);
+ route('#practice/garda/all');assert.equal((main.innerHTML.match(/data-action="start"/g)||[]).length,scenarios.length);
  route('#about');assert.match(main.innerHTML,/independent prototype/i);
  for(const [id,s] of Object.entries(sources)){route(`#evidence/${id}`);assert.ok(main.innerHTML.includes(`id="source-${id}" tabindex="-1" open`),id);assert.ok(main.innerHTML.includes(s.url),id);assert.equal(focused.at(-1),`source-${id}`);}
  for(const id of Object.keys(groups)){route(`#evidence/group-${id}`);assert.equal(focused.at(-1),`group-${id}`);}
@@ -59,5 +59,6 @@ test('Skip link focuses the current content without changing the route or select
  const content=main.innerHTML,hash=location.hash;let prevented=false;
  callbacks.skip({preventDefault(){prevented=true;}});
  assert.ok(prevented);assert.equal(focused.at(-1),'main');assert.equal(location.hash,hash);assert.equal(main.innerHTML,content);
- route('#main');assert.match(main.innerHTML,/Which side will you try first\?/);
+ route('#main');assert.match(main.innerHTML,/<h1\b[^>]*id="paired-title"[^>]*>Stopped: Both Sides<\/h1>/);
+ assert.match(main.innerHTML,/<p\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/p>/);
 });

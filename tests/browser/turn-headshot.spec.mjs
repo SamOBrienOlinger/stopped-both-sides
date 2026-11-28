@@ -1,32 +1,39 @@
+import {openCharacterPicker} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
-import {encounters,roleLabels} from '../../encounters/catalog.mjs';
-import {characters} from '../../encounters/characters.mjs';
-import {startEncounter,stateHash} from '../../encounters/engine.mjs';
+import {encounters,roleLabels} from '../../encounters/catalog.mjs?v=site-repairs-20261125';
+import {characterFor,characterArtwork} from '../../encounters/characters.mjs?v=nia-public-20261123';
+import {storyCharacter} from '../../encounters/story-cast.mjs';
+import {startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 const cast={public:'public-6',garda:'garda-2'}; // Rory is Garda #2
 const paths=['./','garda/'];
-const avatarSelector='.paired-game .prompt .turn-avatar';
+const avatarSelector='.paired-game .flow-role-bar .turn-avatar';
 
-async function expectPortrait(page,role,id){
+async function expectPortrait(page,role,id,{separateSubject=false}={}){
  const portrait=page.locator(avatarSelector);
- const character=characters[role].find(c=>c.id===id);
+ const character=characterFor(role,id);
  await expect(portrait).toBeVisible();
  await expect(portrait).toHaveAttribute('data-character-id',id);
  await expect(portrait).toHaveAttribute('data-role',role);
  await expect(portrait).toHaveAttribute('role','img');
- await expect(portrait).toHaveAttribute('aria-label',character.name+', your current '+roleLabels[role]+' character');
+ if(separateSubject){
+  await expect(portrait).toHaveAttribute('aria-labelledby','turn-avatar-credit');
+  await expect(page.locator('#turn-avatar-credit')).toBeVisible();
+  await expect(portrait).toHaveAccessibleName('Your avatar · '+character.name);
+ }else await expect(portrait).toHaveAttribute('aria-label',character.name+', your current '+roleLabels[role]+' character');
  const img=portrait.locator('.character-image img');
- await expect(img).toHaveAttribute('src',id==='garda-5'?/characters\/aisling-hijab-clean\.webp/:/characters\/cast\.webp/);
+ const expectedPath=new URL(characterArtwork(character).src).pathname.split('/assets/')[1];
+ expect(new URL(await img.getAttribute('src')).pathname.split('/assets/')[1]).toBe(expectedPath);
  await expect.poll(()=>img.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
 }
 
 async function expectFitting(page){
  await expect.poll(()=>page.evaluate(()=>{
-  const badge=document.querySelector('.paired-game .prompt .turn-banner');
+  const badge=document.querySelector('.paired-game .flow-role-bar .perspective-status');
   const portrait=badge?.querySelector('.turn-avatar');
   if(!badge||!portrait)return false;
   const a=portrait.getBoundingClientRect(),b=badge.getBoundingClientRect();
-  const prompt=document.querySelector('.paired-game .prompt');
+  const prompt=document.querySelector('.paired-game .decision-choices');
   const p=prompt.getBoundingClientRect();
   return {
    minAvatarSize:a.width>=40 && a.height>=40,
@@ -51,14 +58,19 @@ async function expectFitting(page){
 }
 
 for(const path of paths){
- test(path+' displays the playable character headshot in all 14 encounters from both roles',async({page})=>{
+ test(path+' displays the playable character headshot in all encounters from both roles',async({page})=>{
   test.setTimeout(240000);
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const role of ['public','garda']){
    for(const id of Object.keys(encounters)){
-    await page.goto(path+stateHash(startEncounter(id,role,{cast})),{waitUntil:'domcontentloaded'});
-    await expect(page.locator('.turn-banner-title')).toHaveText('YOUR TURN');
-    await expectPortrait(page,role,cast[role]);
+    const state=startEncounter(id,role,{cast});
+    await page.goto(path+stateHash(state),{waitUntil:'domcontentloaded'});
+    await expect(page.locator('.flow-role-bar .perspective-status strong')).toHaveText(role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective');
+    const subject=storyCharacter(state,role);
+    await expectPortrait(page,role,state.cast[role],{separateSubject:subject.id!==state.cast[role]});
+    const caption=page.locator('.paired-scene-lead [data-scene-label-role="'+role+'"]');
+    await expect(caption).toHaveAttribute('data-scene-character-id',subject.id);
+    await expect(caption.locator('[data-no-translate]').first()).toHaveText(subject.name);
    }
   }
  });
@@ -69,7 +81,7 @@ for(const path of paths){
   await expectPortrait(page,'garda','garda-2');
   await page.locator('[data-action="paired-switch"]').click();
   await expectPortrait(page,'public','public-6');
-  await page.locator('[data-action="paired-characters"]').click();
+  await openCharacterPicker(page);
   await page.locator('[data-character="public-9"]').click();
   await expectPortrait(page,'public','public-9');
   await page.locator('[data-action="paired-character-close"]').click();
@@ -77,7 +89,7 @@ for(const path of paths){
   await expectPortrait(page,'public','public-9');
   await page.locator('[data-action="paired-switch"]').click();
   await expectPortrait(page,'garda','garda-2');
-  await page.locator('[data-action="paired-characters"]').click();
+  await openCharacterPicker(page);
   await page.locator('[data-character="garda-5"]').click();
   await expectPortrait(page,'garda','garda-5');
   await page.reload();

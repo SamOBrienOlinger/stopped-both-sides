@@ -1,15 +1,17 @@
-import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';
+import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
+import {characterFor} from '../../encounters/characters.mjs?v=nia-public-20261123';
 import {languages} from '../../locales/languages.mjs';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=support-resources-1';
-import {startEncounter,answer,switchRole,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=scene-review-1';
-import {progressStorageKey} from '../../encounters/progress.mjs';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {startEncounter,answer,switchRole,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
+import {progressStorageKey} from '../../encounters/progress.mjs?v=site-repairs-20261125';
 import {expectControlsFit} from './control-layout.mjs';
 
 const added=languages.filter(language=>!['en','ga'].includes(language.id));
 await Promise.all(added.map(language=>loadLanguage(language.id)));
 const paths={public:'./',garda:'garda/'};
 const cast={public:'public-2',garda:'garda-5'};
+const gardaName=characterFor('garda',cast.garda).name;
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 const saved=(page,role)=>page.evaluate(key=>localStorage.getItem(key),progressStorageKey(role));
 async function openSettings(page,footer=false){
@@ -53,7 +55,7 @@ async function holdInitialArabic(page){
  return {initial,async release(){
   const response=page.waitForResponse(response=>response.url().includes('/ar-content.mjs'));
   release();await response;
-  await page.waitForFunction(async()=>{const module=await import(new URL('locales/translate.mjs?v=support-resources-1',document.baseURI));return module.languageLoaded('ar');});
+  await page.waitForFunction(async()=>{const module=await import(new URL('locales/active-language.mjs?v=about-link-20261128',document.baseURI));return module.languageLoaded('ar');});
  }};
 }
 
@@ -88,7 +90,7 @@ for(const role of ['public','garda'])for(const language of added){
   expect(current(page)).toEqual(before);expect(await saved(page,role)).toEqual(record);
   await expect.poll(async()=>(await page.locator('.story-text').allTextContents()).join(' ')).toContain('Noor');
   await expect(page.locator('[data-cast-role="public"] strong')).toHaveText('Noor');
-  await expect(page.locator('[data-cast-role="garda"] strong')).toHaveText('Aisling');
+  await expect(page.locator('[data-cast-role="garda"] strong')).toHaveText(gardaName);
   if(language.id==='ar'){
    const ratio=page.locator('.role-score strong bdi').first();
    await expect(ratio).toHaveCSS('direction','ltr');
@@ -104,8 +106,8 @@ for(const role of ['public','garda'])for(const language of added){
   await expect(page.locator('#reading-dialog')).not.toBeVisible();
   await expectSettingsFocusReturn(page);
   expect(current(page)).toEqual(before);
-  await page.locator('[data-action="paired-characters"]').click();
-  await expect(page.locator('[data-character="garda-5"]')).toHaveAttribute('aria-label',translateText('Choose character: Aisling',language.id));
+  await openCharacterPicker(page);
+  await expect(page.locator('[data-character="garda-5"]')).toHaveAttribute('aria-label',translateText('Choose character: '+gardaName,language.id));
   await page.locator('[data-action="paired-character-close"]').click();
   for(const target of ['about','accessibility',role==='public'?'rights':'evidence','progress']){
    await page.evaluate(hash=>{location.hash=hash;},target);
@@ -126,6 +128,8 @@ for(const role of ['public','garda'])for(const language of added){
   await expect(page.locator('.paired-game')).toBeVisible();expect(current(page)).toEqual(before);
   await page.reload();await expect(page.locator('.paired-game')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang',language.tag);expect(current(page)).toEqual(before);
+  // Fresh reader input precedes Playwright's implicit scroll to the footer.
+  await page.keyboard.press('Escape');
   await applyLanguage(page,'en',{footer:true});
   expect(current(page)).toEqual(before);
   await expect(page.locator('html')).toHaveAttribute('dir','ltr');
@@ -163,7 +167,7 @@ for(const role of ['public','garda'])test(`${role}: original mode and completed 
  }
  await page.locator('[data-action="paired-revisit"]').first().click();
  await expect(page.locator('.paired-game')).toBeVisible();
- expect(current(page).cast).toEqual(cast);expect(current(page).complete).toBe(false);
+ expect(current(page).cast).toEqual(complete.cast);expect(current(page).complete).toBe(false);
 });
 
 for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${language}: layout, text spacing and targets at ${width}px`,async({page},testInfo)=>{
@@ -179,21 +183,27 @@ for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${lan
  await expect(page.locator('.about-opening .about-overview p')).toHaveCount(3);
  await fits(page,'about');
  await page.goto('./');
- await page.locator('.single-mode summary').click();await fits(page,'original cards');
+ await page.locator('.single-mode summary').click();await page.locator('.single-mode').getByRole('link',{name:translateText('Browse situations',language),exact:true}).click();await fits(page,'original cards');
  await openNavigation(page);await page.locator('.header [data-nav="encounters"]').click();
  await expect(page.locator('.paired-picker')).toBeVisible();
- await page.locator('.scenario-library summary').click();await fits(page,'catalogue');
+ await page.locator('.scenario-library>summary').click();await fits(page,'catalogue');
+ await page.locator('.scenario-library .situation-topic>summary').first().click();
  const first=page.locator('[data-action="paired-start"]').first();
- expect(await first.getAttribute('aria-label')).toContain(translateText('Play this situation',language));
+ expect(await first.getAttribute('aria-label')).toContain(translateText('Explore this situation',language));
  await first.click();await expect(page.locator('.paired-game')).toBeVisible();
  await page.locator('[data-action="paired-answer"]').first().click();await fits(page,'game');
  if(width===320){
-  const actions=page.locator('.play-toolbar .character-actions');
-  const available=(await actions.boundingBox()).width;
-  for(const button of await actions.locator(':scope > button').all())expect((await button.boundingBox()).width).toBeGreaterThanOrEqual(available-2);
-  const castGroup=page.locator('.play-toolbar~.encounter-cast'),castWidth=(await castGroup.boundingBox()).width;
-  const names=await castGroup.locator('.cast-character').evaluateAll(els=>els.map(el=>{const name=el.querySelector('strong'),style=getComputedStyle(name);return {width:el.getBoundingClientRect().width,height:name.getBoundingClientRect().height,lineHeight:parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.5};}));
-  for(const name of names){expect(name.width).toBeGreaterThanOrEqual(castWidth-2);expect(name.height).toBeLessThanOrEqual(name.lineHeight*1.5);}
+  const actions=page.locator('.flow-role-bar');
+  const bar=await actions.boundingBox(),switcher=await page.locator('.flow-role-bar + [data-action="paired-switch"]').boundingBox();
+  expect(switcher.y).toBeGreaterThanOrEqual(bar.y+bar.height);
+  expect(switcher.x).toBeGreaterThanOrEqual(bar.x);
+  expect(switcher.x+switcher.width).toBeLessThanOrEqual(bar.x+bar.width);
+  const castGroup=page.locator('.scene-explorer .encounter-cast'),castWidth=(await castGroup.boundingBox()).width;
+  const names=await castGroup.locator('.cast-character').evaluateAll(cards=>cards.map(card=>{
+   const name=card.querySelector('strong'),box=card.getBoundingClientRect(),text=name.getBoundingClientRect();
+   return {width:box.width,contained:text.left>=box.left-1&&text.right<=box.right+1&&name.scrollWidth<=name.clientWidth+1};
+  }));
+  for(const name of names){expect(name.width).toBeGreaterThanOrEqual(castWidth-2);expect(name.contained).toBe(true);}
  }
  for(const scene of await page.locator('.encounter-scene:visible').all()){
   await scene.scrollIntoViewIfNeeded();
@@ -203,7 +213,9 @@ for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${lan
   const gardaCaption=await scene.locator('.scene-cast-names>[data-role-tone="garda"]').boundingBox();
   const publicActor=await scene.locator('[data-scene-role="public"]').boundingBox();
   const gardaActor=await scene.locator('[data-scene-role="garda"]').boundingBox();
-  expect(publicCaption.x,'Public caption follows the public figure on the left').toBeLessThan(gardaCaption.x);
+  const centre=box=>box.x+box.width/2;
+  expect(Math.abs(centre(publicCaption)-centre(publicActor)),'Public caption stays centred on the public figure').toBeLessThanOrEqual(1);
+  expect(Math.abs(centre(gardaCaption)-centre(gardaActor)),'Garda caption stays centred on the Garda figure').toBeLessThanOrEqual(1);
   expect(publicActor.x,'Artwork keeps its original public/Garda placement').toBeLessThan(gardaActor.x);
  }
  await page.screenshot({path:testInfo.outputPath(`${language}-${width}-feedback.png`),fullPage:true});
@@ -253,6 +265,7 @@ test('An unavailable initial language shows a visible recovery notice and retain
  await expect(page.locator('.paired-game')).toBeVisible();
  await expect(page.locator('.translation-note')).toContainText('The language could not be loaded.');
  await expect(page.locator('html')).toHaveAttribute('lang','en-IE');expect(current(page)).toEqual(initial);
+ await expect(page.locator('[data-site-switch]')).toHaveAttribute('href',/[?&]lang=en(?:&|#|$)/);
  await page.unroute('**/fr-content.mjs*');
  await applyLanguage(page,'fr');
  await expect(page.locator('.translation-note')).toHaveCount(0);expect(current(page)).toEqual(initial);
@@ -327,6 +340,7 @@ for(const chosen of ['en','fr'])test(`An explicit ${chosen} preference takes pre
  await expect(page.locator('#reading-dialog')).not.toBeVisible();
  const tag=languages.find(language=>language.id===chosen).tag;
  await expect(page.locator('html')).toHaveAttribute('lang',tag);
+ await expect(page.locator('[data-site-switch]')).toHaveAttribute('href',new RegExp('[?&]lang='+chosen+'(?:&|#|$)'));
  const record=await saved(page,'public');
  await startup.release();
  await expect(page.locator('html')).toHaveAttribute('lang',tag);
@@ -334,6 +348,7 @@ for(const chosen of ['en','fr'])test(`An explicit ${chosen} preference takes pre
  await expect(page.locator('html')).toHaveCSS('--reading-size','150%');
  await expectSettingsFocusReturn(page);
  expect(new URL(page.url()).searchParams.get('lang')).toBe(chosen);
+ await expect(page.locator('[data-site-switch]')).toHaveAttribute('href',new RegExp('[?&]lang='+chosen+'(?:&|#|$)'));
  expect(current(page)).toEqual(startup.initial);expect(await saved(page,'public')).toEqual(record);
  await openSettings(page);await expect(page.locator('#reading-language')).toHaveValue(chosen);
 });
@@ -354,7 +369,7 @@ for(const fallback of [false,true])test(`Closing settings cancels a pending lang
  await page.keyboard.press('Escape');await expect(page.locator('#reading-dialog')).not.toBeVisible();
  const loaded=page.waitForResponse(response=>response.url().includes('/fr-content.mjs'));release();await loaded;
  // Wait for the caught import promise and its cancellation guard to settle.
- await page.waitForFunction(async()=>{const module=await import(new URL('locales/translate.mjs?v=support-resources-1',document.baseURI));return module.languageLoaded('fr');});
+ await page.waitForFunction(async()=>{const module=await import(new URL('locales/active-language.mjs?v=about-link-20261128',document.baseURI));return module.languageLoaded('fr');});
  await expect(page.locator('html')).toHaveAttribute('lang','en-IE');
  await expectSettingsFocusReturn(page);
  expect(current(page)).toEqual(before);expect(await saved(page,'public')).toEqual(record);

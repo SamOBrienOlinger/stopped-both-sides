@@ -1,6 +1,11 @@
 // Presentation enhancements run after translation. Original wording, inline
 // citations, game state and language-pack lookup keys stay intact.
+import {decorateCardHeadings} from './card-headings.mjs?v=responsive-fixes-20261127';
+import {syncLandingReveal} from '../landing/reveal.mjs';
+import {focusPageStart} from './focus.mjs?v=responsive-fixes-20261127';
 export function paragraphChunks(text,language='en'){
+ const authored=text.split(/\r?\n[ \t]*\r?\n/).map(paragraph=>paragraph.trim()).filter(Boolean);
+ if(authored.length>1)return authored;
  if(text.length<260||typeof Intl?.Segmenter!=='function')return [text];
  let sentences;
  try{sentences=Array.from(new Intl.Segmenter(language,{granularity:'sentence'}).segment(text),item=>item.segment.trim()).filter(Boolean);}
@@ -26,6 +31,35 @@ export function createLayout({main}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const forced=matchMedia('(forced-colors: active)');
  const root=document.documentElement;
+ const headerOverlays=()=>{
+  const position=globalThis.getComputedStyle?.(header)?.position;
+  return !position||position==='sticky'||position==='-webkit-sticky'||position==='fixed';
+ };
+ function sizeHeader(){
+  const height=header.getBoundingClientRect?.().height;
+  if(height>0){
+   const value=Math.ceil(height)+'px';
+   if(root.style.getPropertyValue('--navigation-height')!==value){
+    root.style.setProperty('--navigation-height',value);
+    // Preserve keyboard access when an overlay header grows. A normal-flow
+    // header cannot cover the control and must not cause corrective scrolling.
+    // Route headings retain focus while someone reads: they must never pull
+    // the page back merely because the header changes size afterwards.
+    const focused=document.activeElement;
+    const isControl=element=>element?.tabIndex>=0||element?.matches?.('a[href],button,input,select,textarea,summary,[role="button"]');
+    if(headerOverlays()&&main.contains?.(focused)&&isControl(focused))globalThis.requestAnimationFrame?.(()=>{
+     if(!headerOverlays()||document.activeElement!==focused||!isControl(focused))return;
+     const box=focused.getBoundingClientRect(),bottom=header.getBoundingClientRect().bottom;
+     if(box.bottom>0&&box.top<bottom)focused.scrollIntoView?.({block:'nearest',behavior:'instant'});
+    });
+   }
+  }
+ }
+ // Text preferences and translated navigation can change the header's height
+ // without crossing a viewport breakpoint. Keep focused content clear of it.
+ if(typeof globalThis.ResizeObserver==='function')new ResizeObserver(sizeHeader).observe(header);
+ globalThis.addEventListener?.('resize',sizeHeader);
+ document.fonts?.ready?.then(sizeHeader);
  const labels={en:'Menu',ga:'Roghchlár',pt:'Menu',ar:'القائمة',pl:'Menu',ro:'Meniu',fr:'Menu',es:'Menú',zh:'菜单'};
  let open=false,lastRoute='',panelAnimation=null;
  const background=new Map();
@@ -74,24 +108,31 @@ export function createLayout({main}){
   toggle.querySelector('[data-menu-label]').textContent=labels[root.lang.split('-')[0]]||labels.en;
   const active=nav.querySelector('[aria-current="page"]');
   const current=toggle.querySelector('[data-menu-current]');
-  current.textContent=active?.dataset.nav==='play'?'':active?.textContent||'';
+  current.textContent=active?.dataset.nav==='play'?'':active?.textContent.trim()||'';
   current.hidden=!current.textContent;
+  sizeHeader();
  }
  function close(restore=false,animate=true){open=false;sync(animate);if(restore)toggle.focus({preventScroll:true});}
  toggle.addEventListener('click',()=>{open=!open;sync(true);});
- header.addEventListener('keydown',event=>{
+ // Safari can leave focus on the page after a pointer opens the menu.
+ // Escape must still close the overlay and return focus to its trigger.
+ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&open){event.preventDefault();close(true);}
  });
  // Settings replace the compact menu. Returning from the dialog then restores
  // focus to Menu, leaving the learning content visible and usable.
  header.addEventListener('click',event=>{
-  if(compact.matches&&event.target.closest('[data-reading-open]')){
+  if(compact.matches&&event.target.closest('[data-reading-open],[data-search-open]')){
    close(false,false);return;
   }
   const link=event.target.closest('nav a,.wordmark');
   if(link){
    close(false,false);
-   if(link.origin===location.origin&&link.pathname===location.pathname&&link.hash===location.hash)main.querySelector('h1')?.focus();
+   // Re-selecting the current page does not fire hashchange. Give it the same
+   // full-page entry as a new route, even when Safari retains heading focus.
+   if(!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&link.href===location.href){
+    event.preventDefault();focusPageStart(main);
+   }
   }
  });
  document.addEventListener('click',event=>{if(open&&!header.contains(event.target)&&!document.querySelector('dialog[open]'))close();});
@@ -106,13 +147,14 @@ export function createLayout({main}){
  const settlePanel=()=>sync();
  reduced.addEventListener('change',settlePanel);
  forced.addEventListener('change',settlePanel);
+
  function update(hash){
   const route=String(hash).split('~')[0];
   if(lastRoute!==route&&!document.activeElement?.matches('[data-reading-open]'))open=false;
   lastRoute=route;sync();
   // Split only plain prose, leaving quotes, controls, source metadata and
   // paragraphs containing links or emphasis exactly as authored.
-  main.querySelectorAll('.landing-overview p,.content-page p,.decision-context .story-text,.story .story-text,.feedback>p,.learning-panel-body p,.summary-item>p').forEach(paragraph=>{
+  main.querySelectorAll('.landing-overview p,.content-page p,.decision-context .story-text,.comparison-context,.comparison-role-context,.story .story-text,.feedback>p,.learning-panel-body p,.summary-item>p').forEach(paragraph=>{
    if(paragraph.childElementCount||paragraph.dataset.readingChunk||paragraph.closest('[data-no-translate],blockquote')||paragraph.matches('.eyebrow,.learning-citations,.source-meta,.chosen,.learning-scene'))return;
    const chunks=paragraphChunks(paragraph.textContent,paragraph.lang||main.lang||root.lang);
    if(chunks.length<2)return;
@@ -124,6 +166,8 @@ export function createLayout({main}){
    });
    paragraph.replaceWith(fragment);
   });
+  decorateCardHeadings(main);
+  syncLandingReveal(main);
  }
  sync();
  return {update};

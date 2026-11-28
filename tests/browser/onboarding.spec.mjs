@@ -1,15 +1,16 @@
 import {test,expect} from '@playwright/test';
-import {decodeState,otherRole} from '../../encounters/engine.mjs?v=scene-review-1';
+import {decodeState,otherRole} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 const state=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 for(const role of ['public','garda'])test(`${role} can start immediately or browse, then learn from a choice`,async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(role==='public'?'./':'garda/');
- await expect(page.locator('.landing-deck')).toHaveText("Explore your rights and police powers through everyday encounters involving questioning, searches, arrest, young people and racism.");
- await expect(page.locator('#paired-title')).toHaveText('Which side will you try first?');
+ await expect(page.locator('.landing-deck')).toHaveText("Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.");
+ await expect(page.locator('#paired-title')).toHaveText('Stopped: Both Sides');
+ await expect(page.locator('#perspectives-title')).toHaveText('One situation. Two perspectives.');
  await expect(page.locator('.about-opening')).toHaveCount(0);
  await expect(page.locator('.landing-character')).toHaveCount(0);
- await page.locator(`.perspective-hero a[href="#encounters/${role}"]`).click();
+ await page.getByRole('link',{name:role==='public'?'Public perspective':'Garda perspective',exact:true}).click();
  await expect(page.locator('[data-action="paired-quick-start"]')).toBeVisible();
  await expect(page.locator('.character-option')).toHaveCount(0);
  await expect(page.locator('.scenario-library')).not.toHaveAttribute('open','');
@@ -29,8 +30,9 @@ for(const role of ['public','garda'])test(`${role} can start immediately or brow
  const switchButton=page.locator('[data-action="paired-switch"]');
  const switchIcon=switchButton.locator('.perspective-icon');
  for(const currentRole of [role,otherRole(role)]){
-  await expect(currentIcon).toHaveAttribute('src',new RegExp(`/${currentRole}-perspective\\.webp$`));
-  await expect(switchIcon).toHaveAttribute('src',new RegExp(`/${otherRole(currentRole)}-perspective\\.webp$`));
+  expect(state(page).role).toBe(currentRole);
+  await expect(currentIcon).toHaveAttribute('src',new RegExp('/assets/brand/'+currentRole+'-perspective\\.webp(?:\\?.*)?$'));
+  await expect(switchIcon).toHaveAttribute('src',new RegExp('/assets/brand/'+otherRole(currentRole)+'-perspective\\.webp(?:\\?.*)?$'));
   await expect.poll(()=>currentIcon.evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
   await expect.poll(()=>switchIcon.evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
   await switchButton.click();
@@ -48,10 +50,10 @@ for(const role of ['public','garda'])test(`${role} can start immediately or brow
  expect(state(page).answers[role]).toBeNull();
  expect(state(page).cast).toEqual(before.cast);
  await page.locator('.topline a').first().click();
- await page.locator('.scenario-library summary').focus();
- await page.keyboard.press('Enter');
  await expect(page.locator('.scenario-library')).toHaveAttribute('open','');
- await expect(page.locator('[data-action="paired-start"]:visible')).toHaveCount(14);
+ await expect(page.locator(`.scenario-library [data-action="paired-start"][data-id="${role}-street"]`)).toBeFocused();
+ await expect(page.locator('[data-action="paired-start"]:visible')).toHaveCount(3);
+ await page.locator('[data-situation-topic="search"]>summary').click();
  await page.locator('[data-action="paired-start"][data-id="public-search"]').click();
  await expect(page.locator('.paired-game')).toBeVisible();
  expect(state(page).id).toBe('public-search');

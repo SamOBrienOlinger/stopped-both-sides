@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {encounters,roles} from '../encounters/catalog.mjs?v=scene-review-1';
-import {startEncounter,answer,continueEncounter,switchRole} from '../encounters/engine.mjs?v=scene-review-1';
-import {remainingDecisions,variations,topicGroups,learningStatus} from '../encounters/presentation.mjs';
-import {recordProgress,emptyProgress} from '../encounters/progress.mjs';
-import {translateText} from '../locales/translate.mjs';
+import {encounters,roles} from '../encounters/catalog.mjs?v=site-repairs-20261125';
+import {startEncounter,answer,continueEncounter,switchRole} from '../encounters/engine.mjs?v=site-repairs-20261125';
+import {remainingDecisions,variations,topicGroups,learningStatus} from '../encounters/presentation.mjs?v=site-repairs-20261125';
+import {recordProgress,emptyProgress} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
 
 test('Remaining-decision ranges bound every possible continuation, including perspective changes',()=>{
  for(const e of Object.values(encounters)){

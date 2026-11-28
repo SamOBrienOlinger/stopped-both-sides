@@ -1,6 +1,7 @@
-import {decodeState} from '../encounters/engine.mjs';
-import {createDisclosures} from './disclosures.mjs?v=render-paced-1';
-import {paceAnimations} from './animation-clock.mjs?v=render-paced-1';
+import {decodeState} from '../encounters/engine.mjs?v=casting-logos-20261127';
+import {createDisclosures} from './disclosures.mjs?v=landing-render-20261123';
+import {paceAnimations} from './animation-clock.mjs?v=learning-language-20261120';
+import {secondaryHeadingSelector} from './card-headings.mjs?v=responsive-fixes-20261127';
 
 // Presentation only. The game has already updated its state, text and focus
 // before a cue starts; nothing waits for an animation or transition event.
@@ -11,8 +12,10 @@ export function createMotion({main,getLegacyState=()=>null}){
  const forced=globalThis.matchMedia?.('(forced-colors: active)');
  const active=new Map(),frames=new Map(),seen=new Set(),pendingReveals=new Map();
  let previous=null,observer=null;
- const allowed=()=>!reduced?.matches&&!forced?.matches&&!root.classList.contains('motion-reduce');
+ const allowed=()=>!reduced?.matches&&!forced?.matches&&!root.classList.contains('motion-reduce')&&!root.classList.contains('contrast-high');
+ const catalogueDisclosure=element=>element?.matches?.('.scenario-library,.topic-disclosure,.situation-topic,.discrimination-ground');
  const all=selector=>Array.from(main.querySelectorAll(selector));
+ const hasSecondaryHeading=element=>element.matches(secondaryHeadingSelector)||!!element.querySelector(secondaryHeadingSelector);
  const preferences=()=>[root.lang,root.dir,root.style.getPropertyValue('--reading-size'),
   ...['contrast-high','reading-spacious','motion-reduce'].map(name=>root.classList.contains(name))].join('|');
 
@@ -37,11 +40,33 @@ export function createMotion({main,getLegacyState=()=>null}){
   const frame=requestAnimationFrame(()=>{frames.delete(frame);callback();});
   frames.set(frame,{element,kind});
  }
+ function cueTargets(element,kind){
+  if(element.matches(secondaryHeadingSelector))return [];
+  // A page entrance belongs to its primary heading. Fading main would also
+  // fade every static section heading through its ancestor's opacity.
+  if(kind==='page')return element.matches('h1')?[element]:Array.from(element.querySelectorAll('h1'));
+  if(!hasSecondaryHeading(element))return [element];
+  // Keep event cues on complete prose/control groups that contain no static
+  // headings. The groups are disjoint, so no ancestor multiplies their fade.
+  return Array.from(element.children).flatMap(child=>cueTargets(child,kind));
+ }
  function cue(element,kind,finished=()=>{}){
-  if(!element||!allowed())return;
+  if(!element)return;
+  const targets=cueTargets(element,kind);
+  if(targets.length!==1||targets[0]!==element){
+   remove(element);
+   let remaining=targets.length;
+   if(!remaining){finished();return;}
+   for(const target of targets)cue(target,kind,()=>{if(--remaining===0)finished();});
+   return;
+  }
+  const abort=()=>{remove(element);finished();};
+  if(!allowed()){abort();return;}
   afterFocus(element,kind,()=>{
-   if(!element.isConnected||!element.getClientRects().length||!allowed()){finished();return;}
-   if(isEntrance(kind)&&element.contains(document.activeElement)){finished();return;}
+   // Focus, visibility or a preference may change between intersection and
+   // this frame. Refusing a cue must also settle any pending surface opacity.
+   if(!element.isConnected||!element.getClientRects().length||!allowed()){abort();return;}
+   if(isEntrance(kind)&&element.contains(document.activeElement)){abort();return;}
    remove(element);
    element.setAttribute('data-motion',kind);
    // Only pace the finite presentation cues owned by this controller. Ambient
@@ -72,7 +97,7 @@ export function createMotion({main,getLegacyState=()=>null}){
   const id=shared?.id||(legacy?`${role}-${legacy.scenarioId}`:'');
   const complete=!!state?.complete;
   const page=state?`${id}/${complete?'recap':'game'}`:
-   /^(rights|evidence)(\/|$)/.test(route)?route.split('/')[0]:route;
+   /^(rights|evidence|encounters|practice)(\/|$)/.test(route)?route.split('/')[0]:route;
   const picker=main.querySelector('.character-picker');
   return {page,mode,role,complete,stage:state?`${id}/${path}/${state.nodeId}`:'',
    answer:shared?shared.answers[role]:legacy?.selected??null,
@@ -81,8 +106,8 @@ export function createMotion({main,getLegacyState=()=>null}){
    progress:all('.progress-page progress').map(element=>element.value).join(',')};
  }
 
- // Keep the initial viewport steady. Only groups reached later can receive a
- // cue, and a group and its descendants never animate independently.
+ // Secondary headings are readable immediately, including before scrolling.
+ // Only groups without those headings may receive a later entrance.
  function observeReveals(next,suppress,disclosure=null){
   observer?.disconnect();observer=null;
   // Refresh the offscreen queue in one task. A pending entrance that has
@@ -99,9 +124,11 @@ export function createMotion({main,getLegacyState=()=>null}){
   const targets=[],elements=new Set();
   for(const selector of selectors)all(selector).forEach((element,index)=>{
    if(element.parentElement?.closest('details:not([open])'))return;
+   if(hasSecondaryHeading(element))return;
    if(elements.has(element))return;
    elements.add(element);
-   const identity=element.id||element.querySelector('[data-action="paired-start"][data-id]')?.dataset.id||element.dataset.roleTone||index;
+   const identity=element.id||element.querySelector('[data-action="paired-start"][data-id]')?.dataset.id||
+    element.dataset.roleTone||index;
    const key=`${next.revealScope}|${selector}|${identity}`;
    targets.push({element,key});
   });
@@ -131,7 +158,9 @@ export function createMotion({main,getLegacyState=()=>null}){
     if(!entry.isIntersecting)continue;
     const key=keys.get(entry.target);
     observer?.unobserve(entry.target);
-    if(seen.has(key))continue;
+    // A shared or previously consumed identity must never leave another
+    // queued instance hidden after it has been unobserved.
+    if(seen.has(key)){remove(entry.target);continue;}
     seen.add(key);cue(entry.target,next.complete?'recap':'reveal');
    }
   },{threshold:0,rootMargin:'0px 0px 80px 0px'});
@@ -152,7 +181,7 @@ export function createMotion({main,getLegacyState=()=>null}){
     cue(main.querySelector('.decision-context,.game-grid > .story'),'stage');
     for(const scene of all('.paired-scene-lead .scene-stage,.story .scene-stage,.legacy-illustration .scene-stage'))cue(scene,'scene');
    }else if(before&&before.role!==next.role){
-    cue(main.querySelector('.play-toolbar,.legacy-perspective,.setup-role'),'perspective');
+    cue(main.querySelector('.flow-role-bar,.setup-role'),'perspective');
     cue(main.querySelector(next.complete?'.recap-takeaways':'.decision-choices,.game-grid > section[aria-labelledby="choice-title"]'),'perspective');
    }else if(next.mode!=='content'&&!next.complete&&next.answer!==null&&before?.answer!==next.answer){
     cue(main.querySelector('#feedback'),'feedback');
@@ -168,11 +197,14 @@ export function createMotion({main,getLegacyState=()=>null}){
   // new viewport afterwards; a second render cancels this queued registration.
   // A preference redraw must not replay either on-screen or later-scroll cues.
   const pageChange=before&&next.mode==='content'&&before.page!==next.page&&!preferenceChange;
-  if(pageChange&&allowed())cue(main,'page',()=>{if(previous===next)observeReveals(next,false);});
+  // The landing's individual text entrances own its arrival. A whole-page
+  // fade would dim those lines again, including the heading given route focus.
+  const landingEntry=main.querySelector('.sbs-poster');
+  if(pageChange&&allowed()&&!landingEntry)cue(main,'page',()=>{if(previous===next)observeReveals(next,false);});
   else afterFocus(main,'observe',()=>observeReveals(next,preferenceChange));
  }
 
- const disclosures=createDisclosures({main,allowed,onStart(details){
+ const disclosures=createDisclosures({main,allowed,animateWhen:details=>!catalogueDisclosure(details),onStart(details){
    // A disclosure is one height transition, not a page fade, parent reveal and
    // second set of entrances competing with its newly exposed children.
    for(const element of [...active.keys()]){
@@ -184,6 +216,20 @@ export function createMotion({main,getLegacyState=()=>null}){
    details.setAttribute('data-motion','disclosure');
    if(previous)observeReveals(previous,false,details);
   },onFinish:details=>details.removeAttribute('data-motion')});
+ // Catalogue actions must appear at their final positions as soon as native
+ // details opens. Their titles stay visible without a heading entrance or a
+ // second parent height transition.
+ main.addEventListener('toggle',event=>{
+  const details=event.target,next=previous;
+  if(!next||!catalogueDisclosure(details))return;
+  afterFocus(details,'observe',()=>{
+   if(previous!==next||!details.isConnected)return;
+   // The primary page cue refreshes non-heading reveals when it completes.
+   if(main.querySelector('[data-motion="page"]')||
+    [...frames.values()].some(pending=>main.contains(pending.element)&&pending.kind==='page'))return;
+   observeReveals(next,false);
+  });
+ },true);
  // Cancelling the attribute as well as the animation makes focus cancellation
  // permanent; moving focus away cannot restart an entrance from its first frame.
  main.addEventListener('focusin',event=>{

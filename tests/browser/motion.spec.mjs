@@ -1,6 +1,10 @@
-import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';
+import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
-import {startEncounter,answer,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=scene-review-1';
+import {expectStaticHeadings} from './static-headings.mjs';
+import {sourceTopics} from '../../learning/rights-topics.mjs';
+import {communitySources} from '../../learning/community-resources.mjs';
+import {sources} from '../../data.mjs';
+import {startEncounter,answer,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {preferencesStorageKey} from '../../accessibility/preferences.mjs';
 
 const paths={public:'./',garda:'garda/'};
@@ -17,6 +21,7 @@ test.beforeEach(async({page})=>{
   const record=element=>{
    const kind=element.getAttribute?.('data-motion');
    if(kind)window.__motionLog.push({kind,id:element.id,className:String(element.className),
+    recapTakeaways:!!element.closest('.recap-takeaways'),
     animated:element.getAnimations({subtree:true}).some(animation=>animation.playState==='running')});
   };
   new MutationObserver(records=>{
@@ -48,22 +53,44 @@ async function hasCues(page,...expected){
 test('Pre-opened evidence details are not treated as a new disclosure interaction',async({page})=>{
  await page.goto('garda/#evidence/model');
  await expect(page.locator('.evidence-record[open]')).toHaveCount(1);
- const group=await page.locator('.evidence-record[open]').evaluate(element=>element.closest('.evidence-group').id);
- await expect(page.locator('.evidence-nav a[aria-current="location"]')).toHaveCount(1);
- await expect(page.locator('.evidence-nav a[aria-current="location"]')).toHaveAttribute('href','#evidence/'+group);
+ const group=page.locator('.rights-topics > details[open]');
+ await expect(group).toHaveCount(1);
+ await expect(group).toHaveAttribute('id','group-ireland');
+ const record=group.locator('.evidence-record[open]');
+ await expect(record).toHaveAttribute('id','source-model');
+ await expect(record).toBeFocused();
  await frames(page);
  expect(await cues(page)).not.toContain('disclosure');
 });
 
-test('The rights topic indicator follows the selected source section',async({page})=>{
- await page.goto('./#rights');
- const topic=page.locator('.source-topic-nav a').nth(1);
- const href=await topic.getAttribute('href');
- await topic.click();
- await expect(page.locator('.source-topic-nav a[aria-current="location"]')).toHaveCount(1);
- await expect(page.locator('.source-topic-nav a[aria-current="location"]')).toHaveAttribute('href',href);
- await openNavigation(page);await page.locator('.header [data-nav="rights"]').click();
- await expect(page.locator('.source-topic-nav a[aria-current]')).toHaveCount(0);
+test('The community deep link opens its sources and the topic summaries work independently by keyboard',async({page})=>{
+ await page.goto('./?lang=en#rights/community');
+ const community=page.locator('details#rights-community');
+ const complaints=page.locator('details#rights-complaints');
+ const groups=page.locator('#main details[id^="rights-"]');
+ await expect(groups).toHaveCount(7);
+ await expect(groups.locator(':scope > summary')).toHaveText([
+  'Advice & support','Street stops and questions','Searches','Arrest and custody','Under 18s','Complaints','Community experiences'
+ ]);
+ await expect(page.locator('#main details[open][id^="rights-"]')).toHaveCount(1);
+ await expect(community).toBeFocused();
+ for(const topic of sourceTopics){
+  const group=page.locator('details#rights-'+topic.id);
+  const destinations=topic.ids.map(id=>(sources[id]||communitySources[id]).url);
+  expect(await group.locator('a.source-card').evaluateAll(links=>links.map(link=>link.getAttribute('href')))).toEqual(destinations);
+  await expect(group.locator('button[data-action="paired-start"]')).toHaveAttribute('data-id',topic.situation);
+ }
+ const report=community.locator('.community-publication > summary').filter({hasText:/Experiences of Policing amongst Brazilians/});
+ await expect(report).toBeVisible();
+ const summary=complaints.locator(':scope > summary');
+ await summary.focus();
+ await summary.press('Enter');
+ await expect(complaints.locator('a.source-card').first()).toBeVisible();
+ await expect(report).toBeVisible();
+ await summary.press('Space');
+ await expect(complaints.locator('a.source-card').first()).toBeHidden();
+ await expect(summary).toBeFocused();
+ await expect(report).toBeVisible();
 });
 async function noStageReplay(page){
  await frames(page);
@@ -137,6 +164,7 @@ for(const role of ['public','garda']){
   await resetCues(page);
   await answerImmediately(page);
   await hasCues(page,'feedback');
+  await expectStaticHeadings(page.locator('#feedback :is(h2,h3)'),'feedback heading');
   await noStageReplay(page);
   await focusedContentVisible(page);
   const answered=current(page);
@@ -146,6 +174,7 @@ for(const role of ['public','garda']){
   await page.keyboard.press('Enter');
   await expect(page.locator('#choice-title')).toBeFocused();
   await hasCues(page,'perspective');
+  await expectStaticHeadings(page.locator('#choice-title'),'choice heading after switching perspective');
   await noStageReplay(page);
   expect(current(page).nodeId).toBe(answered.nodeId);
   expect(current(page).answers).toEqual(answered.answers);
@@ -167,9 +196,10 @@ for(const role of ['public','garda']){
   }
   expect(current(page).complete).toBe(true);
   await hasCues(page,'recap');
-  expect(await page.evaluate(()=>window.__motionLog.some(event=>event.kind==='recap'&&event.className.includes('recap-takeaways'))),
-   'the recap introduction highlights the learning takeaways').toBe(true);
+  expect(await page.evaluate(()=>window.__motionLog.some(event=>event.kind==='recap'&&event.recapTakeaways)),
+   'the recap introduction highlights takeaway content without fading its heading').toBe(true);
   await expect(page.locator('.recap-takeaways')).toBeVisible();
+  await expectStaticHeadings(page.locator('.recap-takeaways :is(h2,h3)'),'recap takeaway heading');
   await readableLayout(page);
   expect(errors).toEqual([]);
  });
@@ -186,6 +216,7 @@ for(const role of ['public','garda']){
   await openNavigation(page);await page.locator('#language-settings-trigger').click();
   await expect(page.locator('#reading-title')).toBeFocused();
   await hasCues(page,'dialog');
+  await expectStaticHeadings(page.locator('#reading-title'),'reading-dialog heading');
   await page.locator('#reading-language').selectOption('ga');
   await page.locator('#reading-size').selectOption('150');
   await page.locator('[name="spacing"]').check();
@@ -199,9 +230,10 @@ for(const role of ['public','garda']){
   expect(await cues(page),'restoring an open disclosure is not a new interaction').not.toContain('disclosure');
 
   await resetCues(page);
-  await page.locator('[data-action="paired-characters"]').click();
+  const caption=await openCharacterPicker(page);
   await expect(page.locator('#character-picker-title')).toBeFocused();
   await hasCues(page,'picker');
+  await expectStaticHeadings(page.locator('#character-picker-title'),'character-picker heading');
   await noStageReplay(page);
   await resetCues(page);
   const chosen=role==='public'?'public-3':'garda-3';
@@ -214,7 +246,7 @@ for(const role of ['public','garda']){
   expect(current(page).history).toEqual(initial.history);
   expect(current(page).nodeId).toBe(initial.nodeId);
   await page.locator('[data-action="paired-character-close"]').click();
-  await expect(page.locator('[data-action="paired-characters"]')).toBeFocused();
+  await expect(caption).toBeFocused();
   await noStageReplay(page);
   await readableLayout(page);
  });
@@ -241,8 +273,9 @@ for(const role of ['public','garda']){
   await expect(page.locator('#choice-title')).toBeFocused();
   expect(current(page).answers).toEqual(answered.answers);
   await readableLayout(page);await motionSuppressed(page);
-  await page.locator('[data-action="paired-characters"]').click();
+  await openCharacterPicker(page);
   await expect(page.locator('#character-picker-title')).toBeFocused();
+  if(preference==='site')await expect(page.locator('#scene-character-dialog')).toHaveAttribute('data-dialog-fallback','');
   await readableLayout(page);await motionSuppressed(page);
   await page.locator('[data-action="paired-character-close"]').click();
   await openNavigation(page);await page.locator('#language-settings-trigger').click();
@@ -267,14 +300,17 @@ for(const role of ['public','garda']){
  test(`${role}: original practice also cues feedback and the next scene`,async({page})=>{
   await page.goto(paths[role]);
   await page.locator('.single-mode > summary').click();
+  await page.locator('.single-mode').getByRole('link',{name:'Browse situations',exact:true}).click();
   await resetCues(page);
-  await page.locator('.single-mode [data-action="start"]').first().click();
+  await page.locator('.scenario-library .situation-topic>summary').first().click();
+  await page.locator('.scenario-library [data-action="start"]').first().click();
   await expect(page.locator('#scene-title')).toBeVisible();
   await hasCues(page,'stage','scene');
   const title=await page.locator('#scene-title').textContent();
   await resetCues(page);
   await answerImmediately(page,'[data-action="choose"]');
   await hasCues(page,'feedback');
+  await expectStaticHeadings(page.locator('#feedback :is(h2,h3)'),'feedback heading');
   await noStageReplay(page);
   await resetCues(page);
   await page.locator('[data-action="next"]').click();

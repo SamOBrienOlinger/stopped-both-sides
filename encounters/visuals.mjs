@@ -1,4 +1,7 @@
-import {encounters} from './catalog.mjs?v=scene-review-1';
+import {encounters} from './catalog.mjs?v=site-repairs-20261125';
+import {renderScenePreview} from './scenes.mjs?v=scene-grounding-20261127';
+import {topicGroups} from './presentation.mjs?v=site-repairs-20261125';
+import {practiceGoal} from '../learning/play.mjs?v=casting-logos-20261127';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Decorative visualisations mirror existing text; they never score the learner.
 export function learningIcon(kind){
@@ -12,6 +15,8 @@ export function learningIcon(kind){
   "custody": "<rect x=\"5\" y=\"13\" width=\"22\" height=\"16\" rx=\"3\"/><path d=\"M10 13V8a6 6 0 0 1 12 0v5\"/><circle cx=\"16\" cy=\"20\" r=\"2\"/><path d=\"M16 22v3\"/>",
   "station": "<path d=\"M3 29h26M5 29V10h22v19M3 10l13-8 13 8M13 29V19h6v10M9 14h2M21 14h2\"/>",
   "young": "<circle cx=\"10\" cy=\"7\" r=\"4\"/><path d=\"M3 26v-9a7 7 0 0 1 14 0v5M7 19v10M13 19v10\"/><circle cx=\"24\" cy=\"15\" r=\"3\"/><path d=\"M19 29v-5a5 5 0 0 1 10 0v5M22 26v3M26 26v3M17 21l3 2\"/>",
+  // Option 1: three people inside a group, with one person excluded.
+  "discrimination": "<circle cx=\"11.8\" cy=\"16\" r=\"10.8\"/><circle cx=\"11.8\" cy=\"9.3\" r=\"1.7\"/><path d=\"M8.9 14.5v-.6a2.9 2.9 0 0 1 5.8 0v.6H8.9Z\"/><circle cx=\"7.6\" cy=\"17.5\" r=\"1.6\"/><path d=\"M5 22v-.3a2.6 2.6 0 0 1 5.2 0v.3H5Z\"/><circle cx=\"16\" cy=\"17.5\" r=\"1.6\"/><path d=\"M13.4 22v-.3a2.6 2.6 0 0 1 5.2 0v.3H13.4Z\"/><circle cx=\"28\" cy=\"16.5\" r=\"1.8\"/><path d=\"M25.1 22.1v-.9a2.9 2.9 0 0 1 5.8 0v.9H25.1Z\"/>",
   "fairness": "<path d=\"M16 3v25M10 29h12M4 9h24M7 9 2 20h10L7 9ZM25 9l-5 11h10L25 9Z\"/><path d=\"M2 20a5 4 0 0 0 10 0M20 20a5 4 0 0 0 10 0\"/><circle cx=\"16\" cy=\"8\" r=\"2\"/>",
   "observation": "<path d=\"M2 16s5-10 14-10 14 10 14 10-5 10-14 10S2 16 2 16Z\"/><circle cx=\"16\" cy=\"16\" r=\"5\"/>",
   "description": "<rect x=\"2\" y=\"5\" width=\"28\" height=\"22\" rx=\"3\"/><circle cx=\"10\" cy=\"13\" r=\"3\"/><path d=\"M5 22a5 5 0 0 1 10 0M20 11h5M20 16h5M20 21h3\"/>",
@@ -22,13 +27,10 @@ export function learningIcon(kind){
  return `<svg class="learning-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[kind]||paths.reflect}</svg>`;
 }
 
-const scenarioSymbols={
- 'public-street':'street','public-search':'bag','public-arrest':'custody','public-custody':'station',
- 'public-young-person':'young','public-fair-treatment':'fairness',
- 'garda-street':'observation','garda-description':'description','garda-search':'search',
- 'garda-communication':'street','garda-young-person':'young','garda-colleague':'colleagues',
- 'garda-new-evidence':'evidence','garda-supervision':'supervision'
-};
+// One category mapping for topic cards, shared situations and single-role practice.
+const scenarioSymbols=Object.fromEntries(topicGroups.flatMap(topic=>
+ topic.encounters.map(id=>[id,topic.id])
+));
 export const scenarioIcon=id=>learningIcon(scenarioSymbols[id]||'read');
 
 export function routeTrail(state){
@@ -36,12 +38,60 @@ export function routeTrail(state){
  const e=encounters[state.id];
  return `<nav class="route-navigation" aria-label="Review each decision"><ol class="route-trail">${state.history.map((step,i)=>`<li><button class="route-dot is-visited" data-action="paired-revisit" data-index="${i}" title="${esc(e.nodes[step.nodeId].title)}" aria-label="${esc(e.nodes[step.nodeId].title)}"><span aria-hidden="true">${i+1}</span></button></li>`).join('')}<li><span class="route-dot is-current" aria-current="step"><span class="sr-only">${esc(e.nodes[state.nodeId].title)}</span><span aria-hidden="true">${state.history.length+1}</span></span></li></ol></nav>`;
 }
-export function decisionGuide(answered){
- return `<ol class="decision-guide" aria-label="How it works"><li>${learningIcon('read')}<span>Read a situation</span></li><li ${!answered?'aria-current="step"':''}>${learningIcon('choose')}<span>Choose a response</span></li><li ${answered?'aria-current="step"':''}>${learningIcon('reflect')}<span>Learn why it matters</span></li></ol>`;
+export function discriminationGrounds(topic,renderCards,{openGround=''}={}){
+ const groups=new Map();
+ for(const id of topic.encounters){
+  const encounter=encounters[id],ground=encounter.ground;
+  if(!groups.has(ground))groups.set(ground,{id:ground,title:encounters['discrimination-'+ground].title,encounters:[]});
+  groups.get(ground).encounters.push(id);
+ }
+ return `<ul class="discrimination-grounds" role="list">${[...groups.values()].map(group=>`<li>
+  <details class="discrimination-ground" data-ground="${group.id}" ${openGround===group.id?'open':''}>
+   <summary class="discrimination-ground-trigger"><span class="catalogue-summary-content"><strong>${esc(group.title)}</strong><span class="situation-topic-count" aria-hidden="true">${group.encounters.length}</span><span class="landing-disclosure-caret" aria-hidden="true"></span></span></summary>
+   <div class="discrimination-ground-content">${renderCards(group)}</div>
+  </details>
+ </li>`).join('')}</ul>`;
 }
-export function topicExplorer(groups,role){
- return `<section class="topic-explorer" aria-labelledby="topic-explorer-title"><div class="section-heading"><h2 id="topic-explorer-title">Browse all situations</h2><p>Choose any situation. Each one can be played from both sides.</p></div><div class="topic-grid">${groups.map(t=>`<a class="topic-card" href="#encounters/${role}/${t.id}">${learningIcon(t.id)}<strong>${t.title}</strong><span class="topic-card-count" aria-hidden="true">→</span><span class="topic-preview">${esc(encounters[t.encounters[0]].title)}</span></a>`).join('')}</div></section>`;
+
+export function situationTopics(groups,renderCards,{openTopic='',preview=false}={}){
+ return groups.map(topic=>`<details class="situation-topic" data-situation-topic="${topic.id}" ${openTopic===topic.id?'open':''}>
+  <summary class="situation-topic-trigger"><span class="catalogue-summary-content">
+   ${learningIcon(topic.id)}<strong>${topic.title}</strong><span class="situation-topic-count" aria-hidden="true">${topic.encounters.length}</span><span class="landing-disclosure-caret" aria-hidden="true"></span>
+   ${preview?`<span class="topic-preview">${esc(topic.preview||encounters[topic.encounters[0]].title)}</span>`:''}
+  </span></summary>
+  <div class="situation-topic-content">${renderCards(topic)}</div>
+ </details>`).join('');
+}
+export function topicExplorer(groups,role,renderCards=()=> ''){
+ return `<section class="topic-explorer" aria-labelledby="topic-explorer-title">
+  <details class="topic-disclosure">
+   <summary class="topic-disclosure-trigger landing-disclosure-trigger"><h2 id="topic-explorer-title">Browse all situations<span class="landing-disclosure-caret" aria-hidden="true"></span></h2></summary>
+   <div class="topic-grid situation-topics"><div class="topic-filters"><button class="topic-filter" data-action="paired-topic" data-topic="all" data-role="${role}">All topics</button></div>${situationTopics(groups,topic=>`<a class="text-button" href="#encounters/${role}/${topic.id}">Browse situations</a>${renderCards(topic)}`,{preview:true})}</div>
+  </details>
+ </section>`;
+}
+
+export function practiceCards(scenarios,role){
+ const intro=role==='garda'
+  ?'Choose a situation to play as a Garda.'
+  :'Choose a situation to play as a member of the public.';
+ const cards=scenarios.map(scenario=>`<article class="scenario">
+  <span class="scene-icon">${scenarioIcon(role+'-'+scenario.id)}</span>
+  <h2>${esc(scenario.title)}</h2>
+  ${renderScenePreview(role+'-'+scenario.id,{authored:true})}
+  <p class="person">${esc(scenario.person)}</p>
+  <p class="description">${esc(scenario.description)}</p>
+  <p class="scenario-goal">${practiceGoal(role+'-'+scenario.id)}</p>
+  
+  <button class="primary secondary scenario-action" data-action="start" data-id="${scenario.id}" aria-label="Play this situation: ${esc(scenario.title)}">Play this situation</button>
+ </article>`).join('');
+ return `<div class="practice-content">
+   <p>${intro}</p>
+   <div class="scenarios" data-english-practice>${cards}</div>
+ </div>`;
 }
 export function completionMap(completed,total){
  return `<div class="completion-map" aria-hidden="true">${Array.from({length:total},(_,i)=>`<span class="completion-cell ${i<completed?'is-complete':''}">${i<completed?'✓':'○'}</span>`).join('')}</div>`;
 }
+
+

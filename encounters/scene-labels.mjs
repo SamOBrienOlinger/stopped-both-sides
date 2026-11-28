@@ -1,19 +1,18 @@
-import {characterArtwork,characterFor} from './characters.mjs?v=scene-art-2';
-import {roleLabels} from './catalog.mjs?v=scene-review-1';
+import {storyCharacterById} from './story-cast.mjs?v=scene-grounding-20261127';
+import {characterArtwork,characterFor} from './characters.mjs?v=casting-logos-20261127';
+import {roleLabels} from './catalog.mjs?v=site-repairs-20261125';
+import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
+import {normaliseLanguage} from '../locales/languages.mjs';
+import {translateText} from '../locales/active-language.mjs?v=about-link-20261128';
 
 const roleDescriptions={
- public:'This is the member of the public in the fictional encounter. Explore what they can ask, the choices available and the rights that apply.',
- garda:'This is the Garda member in the fictional encounter. Explore how legal powers, evidence, communication and fairness should inform decisions.'
+ public:'This is the member of the public in this encounter. Explore what they can ask, the choices available and the rights that apply.',
+ garda:'This is the Garda member in this encounter. Explore how legal powers, evidence, communication and fairness should inform decisions.'
 };
-const placeNames={
- street:'On the street','bus-stop':'At the bus stop',square:'In the community',
- station:'At the station','advice-room':'Time to reflect','meeting-room':'Reviewing the encounter'
-};
-
 export function installSceneCaptionLayout(root){
  if(!root||typeof root.querySelectorAll!=='function')return()=>{};
  const doc=root.ownerDocument,win=doc.defaultView,watched=new Set();
- let frame=0,disposed=false,dialog=null,returnFocus=null;
+ let frame=0,disposed=false,dialog=null,modalController=null,returnFocus=null;
  const schedule=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
  const resize=typeof win.ResizeObserver==='function'?new win.ResizeObserver(schedule):null;
 
@@ -64,36 +63,49 @@ export function installSceneCaptionLayout(root){
   dialog.className='scene-character-dialog';dialog.id='scene-character-dialog';
   dialog.setAttribute('aria-labelledby','scene-character-dialog-name');
   dialog.setAttribute('aria-describedby','scene-character-dialog-summary');
-  dialog.setAttribute('lang','en-IE');
-  dialog.innerHTML='<div class="scene-profile-shell"><div class="scene-profile-top"><div class="scene-profile-portrait" aria-hidden="true"><img alt=""></div><div class="scene-profile-info"><p class="scene-profile-kicker">Fictional learning character</p><h2 id="scene-character-dialog-name" data-no-translate></h2><p class="scene-profile-role"></p></div></div><p class="scene-profile-body" id="scene-character-dialog-summary"></p><p class="scene-profile-setting"></p><button type="button" class="scene-profile-close" autofocus>Close character details</button></div>';
+  dialog.innerHTML='<div class="scene-profile-shell"><div class="scene-profile-top"><div class="scene-profile-portrait" aria-hidden="true"><img alt=""></div><div class="scene-profile-info"><h2 id="scene-character-dialog-name" data-no-translate></h2><p class="scene-profile-role"></p></div></div><p class="scene-profile-body" id="scene-character-dialog-summary"></p><p class="scene-profile-setting"></p><div class="scene-profile-actions"><button type="button" class="scene-profile-change">Change character</button><button type="button" class="scene-profile-close" autofocus>Close character details</button></div></div>';
   doc.body.append(dialog);
-  dialog.querySelector('.scene-profile-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>{
+  modalController=createDialogController(dialog,()=>{
    const trigger=returnFocus;returnFocus=null;
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
+  },'.scene-profile-close');
+  dialog.querySelector('.scene-profile-change').addEventListener('click',()=>{
+   const trigger=returnFocus;returnFocus=null;
+   modalController.close();
+   if(trigger?.isConnected)trigger.dispatchEvent(new win.Event('scene-character-change',{bubbles:true}));
   });
+  dialog.querySelector('.scene-profile-close').addEventListener('click',()=>modalController.close());
+  dialog.addEventListener('click',event=>{if(event.target===dialog)modalController.close();});
   return dialog;
  }
 
  function onCaptionClick(event){
   const button=event.target.closest?.('button[data-scene-character-id][data-scene-label-role]');
   if(!button||!root.contains(button))return;
-  const role=button.dataset.sceneLabelRole,character=characterFor(role,button.dataset.sceneCharacterId);
+  const role=button.dataset.sceneLabelRole,character=storyCharacterById(button.dataset.sceneCharacterId)||characterFor(role,button.dataset.sceneCharacterId);
   if(!character)return;
   const modal=ensureDialog(),art=characterArtwork(character),image=modal.querySelector('.scene-profile-portrait img');
+  const langTag=doc.documentElement.lang||'en-IE',lang=normaliseLanguage(langTag);
+  const t=text=>translateText(text,lang);
+  modal.lang=langTag;
   modal.setAttribute('data-role-tone',role);
-  modal.querySelector('#scene-character-dialog-name').textContent=character.name;
-  modal.querySelector('.scene-profile-role').textContent=roleLabels[role];
-  modal.querySelector('.scene-profile-body').textContent=roleDescriptions[role];
-  const place=button.closest('.scene-panel')?.querySelector('[data-scene-place]')?.dataset.scenePlace;
-  modal.querySelector('.scene-profile-setting').textContent='Scene: '+(placeNames[place]||'A shared encounter');
+  const name=modal.querySelector('#scene-character-dialog-name');
+  name.textContent=character.descriptive?t(character.name):character.name;
+  name.lang=character.descriptive?langTag:'en-IE';
+  name.dir=character.descriptive?'auto':'ltr';
+  modal.querySelector('.scene-profile-role').textContent=t(button.dataset.sceneProfileRole||roleLabels[role]);
+  const change=modal.querySelector('.scene-profile-change');
+  change.hidden=button.hasAttribute('data-story-fixed');
+  change.textContent=t('Change character');
+  modal.querySelector('.scene-profile-close').textContent=t('Close character details');
+  modal.querySelector('.scene-profile-body').textContent=t(button.dataset.sceneProfileDescription||roleDescriptions[role]);
+  const place=button.closest('.scene-panel')?.querySelector('[data-scene-place]')?.dataset.locationLabel;
+  modal.querySelector('.scene-profile-setting').textContent=t('Scene:')+' '+t(place||'A shared encounter');
   image.src=art.src;image.width=art.width;image.height=art.height;image.style.cssText=art.style;
   returnFocus=button;
-  if(!modal.open)modal.showModal();
-  modal.querySelector('.scene-profile-close').focus({preventScroll:true});
+  modalController.open();
  }
- function onRouteChange(){if(dialog?.open)dialog.close();}
+ function onRouteChange(){modalController?.close();}
  root.addEventListener('click',onCaptionClick);
  const content=new win.MutationObserver(schedule);
  content.observe(root,{childList:true,subtree:true,characterData:true});
@@ -118,7 +130,7 @@ export function installSceneCaptionLayout(root){
   win.removeEventListener('hashchange',onRouteChange);
   root.removeEventListener('click',onCaptionClick);
   doc.fonts?.removeEventListener?.('loadingdone',schedule);
-  if(dialog){if(dialog.open)dialog.close();dialog.remove();}
+  modalController?.close();dialog?.remove();
  };
 }
 if(typeof document!=='undefined'){

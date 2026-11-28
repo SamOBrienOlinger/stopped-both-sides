@@ -1,6 +1,7 @@
-import {openNavigation} from './navigation.mjs';
+import {openNavigation,openCharacterPicker} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
-import {startEncounter,answer,switchRole,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=scene-review-1';
+import {expectStaticHeadings} from './static-headings.mjs';
+import {startEncounter,answer,switchRole,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 const paths={public:'./',garda:'garda/'};
 const cast={public:'public-2',garda:'garda-5'};
@@ -11,40 +12,6 @@ async function revealsReady(page){
  await expect(page.locator('#main')).not.toHaveAttribute('data-motion','page');
  await frames(page);
 }
-async function recordOpacity(target,kind,includePending=false){
- await target.evaluate((element,{kind,includePending})=>{
-  window.__opacityTrace=new Promise(resolve=>{
-   const samples=[],startedAt=performance.now();let active=false;
-   const sample=()=>{
-    const cue=element.getAttribute('data-motion'),pending=element.hasAttribute('data-reveal-pending');
-    const style=getComputedStyle(element),opacity=Number(style.opacity),time=performance.now();
-    if(cue===kind)active=true;
-    if(active||includePending)samples.push({time,opacity,cue,pending,transform:style.transform});
-    if(active&&cue!==kind&&!pending&&opacity===1){resolve({complete:true,samples});return;}
-    if(time-startedAt>8000){resolve({complete:false,samples});return;}
-    requestAnimationFrame(sample);
-   };
-   sample();
-  });
- },{kind,includePending});
-}
-function expectPerceptibleFade(trace,kind,maximumStart,minimumElapsed){
- expect(trace.complete,'the cue reaches full opacity and removes its temporary state').toBe(true);
- const active=trace.samples.filter(sample=>sample.cue===kind),final=trace.samples.at(-1);
- expect(active.length,'the browser draws multiple frames of the fade').toBeGreaterThan(4);
- expect(Math.min(...active.map(sample=>sample.opacity)),'the starting opacity visibly differs from the final state').toBeLessThan(maximumStart);
- const intermediate=active.filter(sample=>sample.opacity>maximumStart&&sample.opacity<.97);
- expect(new Set(intermediate.map(sample=>Math.round(sample.opacity*100))).size,
-  'opacity progresses through several visible intermediate values').toBeGreaterThan(4);
- expect(final.time-active[0].time,'the fade remains gradual instead of snapping to its endpoint').toBeGreaterThan(minimumElapsed);
- for(let index=1;index<trace.samples.length;index++){
-  expect(trace.samples[index].opacity-trace.samples[index-1].opacity,
-   'the surface never flashes bright and then dims').toBeGreaterThanOrEqual(-.02);
- }
- expect(trace.samples.every(sample=>sample.transform==='none'),'opacity cues keep surfaces stationary').toBe(true);
- expect(final).toMatchObject({opacity:1,pending:false,cue:null});
-}
-
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.addInitScript(()=>{
@@ -84,14 +51,31 @@ function completedRoute(role){
 }
 
 for(const role of ['public','garda']){
- for(const action of ['paired-transfer','paired-character-transfer'])test(`${role}: ${action} retains the same scene and answer during a shared-mode transfer`,async({page})=>{
+ for(const action of ['paired-transfer','change-character'])test(`${role}: ${action} retains the same scene and answer during a shared-mode transfer`,async({page})=>{
+  await page.addInitScript(cast=>localStorage.setItem('stopped-both-sides:characters:v1',JSON.stringify(cast)),cast);
   await page.goto(paths[role]);
   await page.locator('.single-mode > summary').click();
-  await page.locator('.single-mode [data-action="start"]').first().click();
+  await page.locator('.single-mode').getByRole('link',{name:'Browse situations',exact:true}).click();
+  const topic=page.locator('.scenario-library .situation-topic').filter({has:page.locator('[data-action="start"][data-id="street"]')});
+  await topic.locator(':scope > summary').click();
+  await topic.locator('[data-action="start"][data-id="street"]').click();
   await page.locator('[data-action="choose"]').first().click();
   await expect(page.locator('#feedback')).toBeVisible();
+  if(action==='change-character'&&role==='public'){
+   const subject=page.locator('button[data-scene-label-role="public"]');
+   await expect(subject).toContainText('Alex');
+   await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Noor');
+   await subject.click();
+   const profile=page.getByRole('dialog');
+   await expect(profile).toHaveAccessibleName('Alex');
+   await expect(profile.locator('.scene-profile-change')).toBeHidden();
+   await profile.getByRole('button',{name:'Close character details'}).click();
+   await expect(page.locator('#feedback')).toBeVisible();
+  }
   await reset(page);
-  await page.locator('[data-action="'+action+'"]').click();
+  if(action==='change-character'&&role==='public')await page.getByRole('button',{name:'Change your avatar'}).click();
+  else if(action==='change-character')await openCharacterPicker(page,role);
+  else await page.locator('[data-action="paired-transfer"]').click();
   await expect(page.locator('.paired-game')).toBeVisible();
   await expect.poll(async()=>kinds(page)).toContain(action==='paired-transfer'?'perspective':'picker');
   await frames(page);
@@ -100,10 +84,38 @@ for(const role of ['public','garda']){
   expect(current(page).answers[role]).toBe(0);
   expect(current(page).history).toHaveLength(0);
   expect(current(page).role).toBe(action==='paired-transfer'?(role==='public'?'garda':'public'):role);
-  if(action==='paired-character-transfer')await expect(page.locator('#character-picker-title')).toBeFocused();
+  if(action==='change-character'){
+   await expect(page.locator('#character-picker-title')).toBeFocused();
+   const before=current(page);
+   if(role==='public'){
+    await expect(page.locator('#character-picker [data-character="public-2"]')).toHaveAttribute('aria-pressed','true');
+    await page.locator('#character-picker [data-character="public-1"]').click();
+    await page.locator('[data-action="paired-character-close"]').click();
+    const change=page.getByRole('button',{name:'Change your avatar'});
+    await expect(change).toBeFocused();
+    await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id','public-1');
+    await change.press('Enter');
+    await expect(page.locator('#character-picker [data-character="public-1"]')).toHaveAttribute('aria-pressed','true');
+   }
+   const option=role==='public'?page.locator('#character-picker [data-character="public-9"]'):page.locator('#character-picker [aria-pressed="false"][data-character]').first();
+   const id=await option.getAttribute('data-character');
+   await option.click();
+   await expect.poll(()=>current(page)).toEqual({...before,cast:{...before.cast,[role]:id}});
+   await page.locator('[data-action="paired-character-close"]').click();
+   if(role==='public'){
+    await expect(page.getByRole('button',{name:'Change your avatar'})).toBeFocused();
+    await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Pat');
+    await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id',id);
+    await expect(page.locator('button[data-scene-label-role="public"]')).toHaveAccessibleName('About Alex, Member of the public');
+    await expect(page.locator('.encounter-scene [data-scene-role="public"]')).toHaveAttribute('data-scene-character','public-1');
+    await expect(page.locator('#feedback')).toBeVisible();
+   }else await expect(page.locator('button[data-scene-label-role="garda"]')).toHaveAttribute('data-scene-character-id',id);
+   expect(await kinds(page)).not.toContain('stage');
+   expect(await kinds(page)).not.toContain('scene');
+  }
  });
 
- test(`${role}: topic filters do not animate a redraw and reference groups reveal once per visit`,async({page})=>{
+ test(`${role}: topic filters and page changes keep reference subheadings static`,async({page})=>{
   await page.goto(paths[role]+'#encounters/'+role);
   await page.locator('.scenario-library > summary').click();
   await reset(page);
@@ -111,91 +123,73 @@ for(const role of ['public','garda']){
   await expect(page.locator('.encounter-card')).toHaveCount(2);
   await frames(page);
   expect(await kinds(page),'filtering changes results without replaying presentation cues').toEqual([]);
-  await openNavigation(page);await recordOpacity(page.locator('#main'),'page');
+  await expectStaticHeadings(page.locator('.encounter-card :is(h2,h3)'),'filtered catalogue headings');
+  await openNavigation(page);
   await page.locator('.header [data-nav="about"]').click();
   await expect.poll(()=>kinds(page)).toContain('page');
   await expect(page.locator('#main h1')).toBeFocused();
-  await revealsReady(page);
-  expectPerceptibleFade(await page.evaluate(()=>window.__opacityTrace),'page',.6,900);
-  const group=page.locator('.content-page > .info-block').last();
-  await expect(group).toHaveAttribute('data-reveal-pending','');
-  expect(await group.evaluate(element=>Number(getComputedStyle(element).opacity))).toBeCloseTo(.4,2);
-  await recordOpacity(group,'reveal',true);
+  await expect(page.locator('#main')).not.toHaveAttribute('data-motion','page');
+  await expectStaticHeadings(page.locator('#main :is(h2,h3,h4,[data-card-heading]:not(h1))'),
+   'About subheadings during the primary page cue');
+  const group=page.locator('.learning-intro'),heading=group.locator(':scope > h2');
+  await page.evaluate(()=>document.fonts.ready);
+  await expect(group).not.toHaveAttribute('data-reveal-pending');
+  await expectStaticHeadings(heading,'offscreen reference heading');
   await group.scrollIntoViewIfNeeded();
-  const heading=await group.locator('h2').textContent();
-  await expect.poll(async()=>(await events(page)).some(event=>event.kind==='reveal'&&event.heading===heading)).toBe(true);
-  const revealTrace=await page.evaluate(()=>window.__opacityTrace);
-  expect(revealTrace.samples[0]).toMatchObject({opacity:.4,pending:true,cue:null});
-  // WebKit may deliver the first active animation frame after the fade has
-  // progressed; the pending sample above already proves the .4 start state.
-  // Still require a visibly translucent active frame, multiple intermediate
-  // frames, monotonic progression and the full gradual duration.
-  expectPerceptibleFade(revealTrace,'reveal',.75,1350);
+  await expectStaticHeadings(heading,'reference heading reached by scrolling');
   await reset(page);
   await openNavigation(page);await page.locator('.header [data-nav="play"]').click();
   await openNavigation(page);await page.locator('.header [data-nav="about"]').click();
   await revealsReady(page);
-  await page.locator('.content-page > .info-block').last().scrollIntoViewIfNeeded();
-  await frames(page);
-  expect((await events(page)).some(event=>event.kind==='reveal'&&event.heading===heading),
-   'returning to a reference group does not replay its reveal').toBe(false);
+  await group.scrollIntoViewIfNeeded();
+  await expectStaticHeadings(heading,'reference heading after returning');
+  expect((await events(page)).some(event=>event.kind==='reveal'&&event.className.includes('learning-intro')),
+   'reference headings never receive a later-entry cue').toBe(false);
  });
 
- test(`${role}: focusing a newly revealed card cancels its group entrance permanently`,async({page})=>{
+ test(`${role}: dropdown headings stay static before focus and after repeated scrolling`,async({page})=>{
   await page.setViewportSize({width:390,height:568});
   await page.goto(paths[role]);
-  // The hero can be classified as initially visible while the first layout
-  // settles. Use a group well below the initial viewport so this test starts
-  // with an actual later entrance rather than depending on initial geometry.
-  const group=page.locator('.topic-explorer');
+  const group=page.locator('.topic-explorer'),heading=group.locator('h2');
   await expect(group).toBeVisible();await page.evaluate(()=>document.fonts.ready);
   await revealsReady(page);
-  const heading=await group.locator('h2').textContent();
   expect(await group.evaluate(element=>element.getBoundingClientRect().top-innerHeight),
-   'the target starts below the viewport and the observer’s 80px preload margin').toBeGreaterThan(80);
-  expect((await events(page)).filter(event=>event.kind==='reveal'&&event.heading===heading)).toHaveLength(0);
+   'the target starts below the viewport and the observer preload margin').toBeGreaterThan(80);
+  await expect(group).not.toHaveAttribute('data-reveal-pending');
+  await expectStaticHeadings(heading,'offscreen Browse all situations');
   await group.scrollIntoViewIfNeeded();
-  await expect(group).toHaveAttribute('data-motion','reveal');
-  await group.locator('.topic-card').first().focus();
-  await expect(group).not.toHaveAttribute('data-motion','reveal');
+  await expectStaticHeadings(heading,'Browse all situations after scrolling');
+  await group.locator('summary.topic-disclosure-trigger').focus();
+  await expectStaticHeadings(heading,'focused catalogue disclosure heading');
   await page.locator('.wordmark').evaluate(element=>element.focus({preventScroll:true}));
-  await frames(page);
-  await expect(group).not.toHaveAttribute('data-motion','reveal');
   await page.locator('.wordmark').scrollIntoViewIfNeeded();
-  await group.scrollIntoViewIfNeeded();await frames(page);
-  expect((await events(page)).filter(event=>event.kind==='reveal'&&event.heading===heading),
-   'leaving focus or scrolling back cannot restart the cancelled card entrance').toHaveLength(1);
+  await group.scrollIntoViewIfNeeded();
+  await expectStaticHeadings(heading,'catalogue heading after returning');
+  expect((await events(page)).filter(event=>event.kind==='reveal'&&event.className.includes('topic-explorer')),
+   'the catalogue group is never a parent fade surface').toHaveLength(0);
  });
 
- test(`${role}: pending entrances stay readable on focus and clear when motion is reduced`,async({page})=>{
+ test(`${role}: heading visibility does not depend on focus or the motion preference`,async({page})=>{
   await page.setViewportSize({width:390,height:568});
   await page.goto(paths[role]);
-  const group=page.locator('.topic-explorer');
+  const group=page.locator('.topic-explorer'),heading=group.locator('h2');
   await expect(group).toBeVisible();await page.evaluate(()=>document.fonts.ready);await revealsReady(page);
-  const heading=await group.locator('h2').textContent();
-  await expect(group).toHaveAttribute('data-reveal-pending','');
-  expect(await page.locator('.reference-landing').evaluate(element=>Number(getComputedStyle(element).opacity)),
-   'the first viewport remains fully readable').toBe(1);
+  await expectStaticHeadings(heading,'secondary heading before focus');
   const focus=await group.evaluate(element=>{
-   const link=element.querySelector('.topic-card');link.focus({preventScroll:true});
-   return {focused:document.activeElement===link,opacity:Number(getComputedStyle(element).opacity),
+   const trigger=element.querySelector('summary.topic-disclosure-trigger');trigger.focus({preventScroll:true});
+   return {focused:document.activeElement===trigger,opacity:Number(getComputedStyle(element).opacity),
     pending:element.hasAttribute('data-reveal-pending'),cue:element.getAttribute('data-motion')};
   });
-  expect(focus,'focus settles a pending entrance synchronously before the control is used')
+  expect(focus,'a heading-bearing control is available before any focus settlement')
    .toEqual({focused:true,opacity:1,pending:false,cue:null});
-  await page.locator('.wordmark').evaluate(element=>element.focus({preventScroll:true}));
-  await group.scrollIntoViewIfNeeded();await frames(page);
-  expect((await events(page)).filter(event=>event.kind==='reveal'&&event.heading===heading),
-   'a pending entrance consumed by focus is never replayed').toHaveLength(0);
-  // Reset the viewport before reloading so reduced motion is tested against
-  // a fresh offscreen queue, independently of the focus cancellation above.
   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.reload();await revealsReady(page);
-  await expect(page.locator('[data-reveal-pending]')).not.toHaveCount(0);
+  await expect(page.locator('.sbs-poster [data-landing-reveal="pending"]')).not.toHaveCount(0);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(page.locator('[data-reveal-pending],[data-motion]')).toHaveCount(0);
-  expect(await group.evaluate(element=>Number(getComputedStyle(element).opacity))).toBe(1);
+  await expect(page.locator('[data-reveal-pending],[data-motion],[data-landing-reveal]')).toHaveCount(0);
+  await expectStaticHeadings(heading,'secondary heading with reduced motion');
   await page.emulateMedia({reducedMotion:'no-preference'});await frames(page);
   await expect(page.locator('[data-reveal-pending],[data-motion]')).toHaveCount(0);
+  await expectStaticHeadings(heading,'secondary heading when motion is restored');
  });
 
  test(`${role}: recap cards and progress avoid replaying cues when controls redraw them`,async({page})=>{
@@ -205,9 +199,9 @@ for(const role of ['public','garda']){
   const card=page.locator('.paired-recap > .summary-item').last();
   await card.scrollIntoViewIfNeeded();
   const heading=await card.locator('h2').textContent();
-  await expect.poll(async()=>(await events(page)).some(event=>event.kind==='recap'&&event.heading===heading)).toBe(true);
+  await expectStaticHeadings(card.locator('h2'),'recap card heading on first entry');
   await reset(page);
-  await page.locator('[data-action="paired-characters"]').click();
+  await openCharacterPicker(page);
   await page.locator('[data-action="paired-character-close"]').click();
   await page.locator('.paired-recap > .summary-item').last().scrollIntoViewIfNeeded();
   await frames(page);
@@ -218,9 +212,17 @@ for(const role of ['public','garda']){
   await reset(page);
   await openNavigation(page);await page.locator('.header [data-nav="progress"]').click();
   await expect(page.locator('.progress-page')).toBeVisible();
-  await expect.poll(async()=>kinds(page)).toContain('progress');
+  const roleSection=page.locator('.role-results [data-role-tone="'+role+'"]');
+  const meter=roleSection.locator('progress');
+  await expect(meter).toBeHidden();
+  await frames(page);
+  expect(await kinds(page),'collapsed role results stay stationary').not.toContain('progress');
+  await roleSection.locator('.progress-disclosure > summary').click();
+  await expect(meter).toBeVisible();
+  expect(await meter.evaluate(element=>element.value)).toBeGreaterThan(0);
   const before=await page.locator('.progress-page progress').evaluateAll(elements=>elements.map(element=>element.value));
   await reset(page);
+  await page.locator('.progress-disclosure > summary').filter({hasText:'Manage your progress'}).click();
   await page.locator('[data-action="paired-clear"]').click();
   await expect(page.locator('[data-action="paired-clear-cancel"]')).toBeVisible();
   await page.locator('[data-action="paired-clear-cancel"]').click();
@@ -235,7 +237,8 @@ test('Changing the system motion preference stops an active cue and retains the 
  await expect(page.locator('.paired-game')).toBeVisible();
  await reset(page);
  await page.locator('[data-action="paired-answer"]').first().click();
- await expect(page.locator('#feedback')).toHaveAttribute('data-motion','feedback');
+ await expect(page.locator('#feedback [data-motion="feedback"]')).not.toHaveCount(0);
+ await expectStaticHeadings(page.locator('#feedback :is(h2,h3)'),'feedback heading during its content cue');
  const answered=current(page);
  await page.emulateMedia({reducedMotion:'reduce'});
  await expect(page.locator('[data-motion]')).toHaveCount(0);

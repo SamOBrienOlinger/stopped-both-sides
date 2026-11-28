@@ -1,7 +1,7 @@
 // Full-sentence templates keep dynamic counts and names in the translator's order.
 // Values are plain text; HTML escaping is performed only at the rendering boundary.
 export const messagePatterns=[
- [/^A selected review of (\d+) academic publications, alongside Irish law, professional guidance and community research\. Each source explains how it informed the game\.$/, 'A selected review of {count} academic publications, alongside Irish law, professional guidance and community research. Each source explains how it informed the game.', ['count']],
+ [/^A selected review of (\d+) academic publications, alongside Irish law, professional guidance and community research\. Each source explains how it informed the resource\.$/, 'A selected review of {count} academic publications, alongside Irish law, professional guidance and community research. Each source explains how it informed the resource.', ['count']],
  [/^(\d+) years old$/, '{count} years old', ['count']],
  [/^Stage (\d+)$/, 'Stage {count}', ['count']],
  [/^Decision (\d+)$/, 'Decision {count}', ['count']],
@@ -33,4 +33,4 @@ export function matchMessage(text){
  for(const [pattern,template,parameters] of messagePatterns){const match=text.match(pattern);if(match)return {template,values:Object.fromEntries(parameters.map((name,i)=>[name,match[i+1]]))};}
  return null;
 }
-export const untranslatedNames=Object.freeze(['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Sam','Pat','Ciara','Rory','Jamie','Lee','Aisling','Kai','Conor','Orla','Charlie','Niamh','Amina','Patrick','Fiosrú','English','Gaeilge','Português','العربية','Polski','Română','Français','Español','中文（简体）','Stopped: Both Sides','STOPPED:','BOTH SIDES','Sam Tim Solutions']);
+export const untranslatedNames=Object.freeze(['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Hassan','Pat','Ciara','Rory','Jamie','Lee','Aisling','Kai','Conor','Orla','Charlie','Niamh','Amina','Patrick','Fiosrú','English','Gaeilge','Português','العربية','Polski','Română','Français','Español','中文（简体）','Stopped: Both Sides','STOPPED:','BOTH SIDES','Sam Tim Solutions']);

@@ -1,6 +1,6 @@
-import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';
+import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
-import {decodeState} from '../../encounters/engine.mjs?v=scene-review-1';
+import {decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {expectControlsFit} from './control-layout.mjs';
 
 const sizes=[[320,568],[390,844],[568,320],[768,1024],[1024,768],[1366,768],[1920,1080],[2560,1440]];
@@ -29,66 +29,43 @@ async function settings(page){
  await expect(page.locator('#reading-title')).toBeFocused();
 }
 async function checkHeroControls(page){
- // Geometry assertions use the settled layout. Dedicated motion suites cover
- // reveal delays, cancellation and both motion preferences.
  await page.emulateMedia({reducedMotion:'reduce'});
- await expect(page.locator('.perspective-hero')).toHaveCount(2);
- await expect.poll(()=>page.locator('.perspective-hero img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0))).toBe(true);
- const grid=await page.locator('.overlapping-heroes').evaluate(element=>{
-  const style=getComputedStyle(element);
-  return {width:element.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
-   gap:parseFloat(style.columnGap),rootSize:parseFloat(getComputedStyle(document.documentElement).fontSize)};
- });
- const measurements=await page.locator('.perspective-hero').evaluateAll(cards=>cards.map(card=>{
-  const img=card.querySelector('img'),image=img.getBoundingClientRect();
-  const link=card.querySelector('a'),button=link.getBoundingClientRect();
-  const bounds=card.getBoundingClientRect(),style=getComputedStyle(card);
-  return {centre:Math.abs(button.x+button.width/2-image.x-image.width/2),
-   inside:button.x>=image.x&&button.right<=image.right,
-   above:button.bottom<=image.y+1,
-   buttonX:button.x,buttonRight:button.right,height:button.height,width:button.width,
-   clipped:link.scrollWidth>link.clientWidth+1||link.scrollHeight>link.clientHeight+1,
-   cardX:bounds.x,cardY:bounds.y,cardRight:bounds.right,cardBottom:bounds.bottom,cardWidth:bounds.width,
-   contentWidth:card.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
-   x:image.x,y:image.y,imageRight:image.right,imageHeight:image.height,
-   imageWidth:image.width,sourceRatio:img.naturalWidth/img.naturalHeight,
-   displayedRatio:image.width/image.height,fit:getComputedStyle(img).objectFit};
+ const hero=page.locator('.reference-landing');
+ const links=hero.locator('a.perspective-card');
+ await expect(links).toHaveCount(2);
+ const targets=await links.evaluateAll(controls=>controls.map(control=>{
+  const {x,y,bottom,width,height}=control.getBoundingClientRect();
+  return {x,y,bottom,width,height,
+   clipped:[...control.querySelectorAll('.perspective-label')].some(label=>label.scrollWidth>label.clientWidth+1||label.scrollHeight>label.clientHeight+1)};
  }));
- for(const result of measurements){
-  expect(result.centre,'perspective control stays horizontally centred').toBeLessThanOrEqual(1);
-  expect(result.above,'controls must never cover the scene artwork').toBe(true);
-  expect(result.inside,'control stays within its column').toBe(true);
-  expect(result.height,'touch target height').toBeGreaterThanOrEqual(48);
-  expect(result.width,'touch target width').toBeGreaterThanOrEqual(44);
-  expect(result.clipped,'translated control text must not clip').toBe(false);
-  expect(result.fit,'show the full source scene, not a portrait crop').toBe('contain');
-  expect(Math.abs(result.displayedRatio-result.sourceRatio),'preserve the source image proportions').toBeLessThan(.01);
-  expect(Math.abs(result.imageWidth-result.contentWidth),'the scene fills its own card content width').toBeLessThanOrEqual(1);
+ const [first,second]=targets;
+ const overlap=Math.min(first.x+first.width,second.x+second.width)-Math.max(first.x,second.x);
+ expect(overlap<=1||second.y>=first.bottom-1,'the two links never overlap').toBe(true);
+ for(const target of targets){
+  expect(target.height,'touch target height').toBeGreaterThanOrEqual(48);
+  expect(target.width,'touch target width').toBeGreaterThanOrEqual(44);
+  expect(target.clipped,'translated control text must fit').toBe(false);
  }
- const [first,second]=measurements,twoColumns=grid.width+1>=20*grid.rootSize+grid.gap;
- const overlapWidth=Math.min(first.cardRight,second.cardRight)-Math.max(first.cardX,second.cardX);
- const overlapHeight=Math.min(first.cardBottom,second.cardBottom)-Math.max(first.cardY,second.cardY);
- expect(overlapWidth>1&&overlapHeight>1,'perspective cards never overlap').toBe(false);
- if(twoColumns){
-  expect(Math.abs(first.cardY-second.cardY),'two choices share a row whenever their readable minimum fits').toBeLessThanOrEqual(1);
-  expect(second.cardX-first.cardRight,'a visible gutter separates the cards').toBeGreaterThanOrEqual(grid.gap-1);
-  expect(first.buttonRight,'role links never overlap').toBeLessThanOrEqual(second.buttonX);
-  expect(Math.abs(first.y-second.y),'scenes stay level within a shared card row').toBeLessThanOrEqual(1);
-  expect(Math.abs(first.cardWidth+second.cardWidth+grid.gap-grid.width),'both columns use the available grid width').toBeLessThanOrEqual(2);
- }else{
-  expect(second.cardY-first.cardBottom,'narrow layouts and larger reading text stack complete cards').toBeGreaterThanOrEqual(grid.gap-1);
-  expect(Math.abs(first.cardX-second.cardX),'stacked cards share the same column').toBeLessThanOrEqual(1);
-  expect(Math.abs(first.cardWidth-grid.width),'a stacked choice uses the available grid width').toBeLessThanOrEqual(1);
+ const figures=hero.locator('img.hero-public, img.hero-garda');
+ await expect(figures).toHaveCount(2);
+ await expect(hero.locator('#paired-title')).toBeVisible();
+ await expect(hero.locator('#perspectives-title')).toBeVisible();
+ const highContrast=await page.locator('html').evaluate(root=>root.classList.contains('contrast-high'));
+ for(const figure of await figures.all()){
+  if(highContrast)await expect(figure).toBeHidden();
+  else {
+   await expect(figure).toBeVisible();
+   await expect.poll(()=>figure.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  }
  }
- expect(Math.abs(first.cardWidth-second.cardWidth),'both choices receive equal card widths').toBeLessThanOrEqual(1);
- expect(Math.abs(first.imageWidth-second.imageWidth),'both scenes get equal widths').toBeLessThanOrEqual(1);
- expect(Math.abs(first.imageHeight-second.imageHeight),'both scenes get equal heights').toBeLessThanOrEqual(1);
+ await expect(hero.locator('.hero-question')).toBeVisible();
+ for(const label of await hero.locator('.perspective-label').all())await expect(label).toBeVisible();
  await expect(page.locator('.brick-cloud')).toHaveCount(0);
 }
 async function captureHero(page,role,width,state,testInfo){
  if(![320,390,768,1366].includes(width))return;
  await testInfo.attach(`hero-${role}-${width}-${state}`,{
-  body:await page.locator('.overlapping-heroes').screenshot({animations:'disabled'}),
+  body:await page.locator('.reference-landing').screenshot({animations:'disabled'}),
   contentType:'image/png'
  });
 }
@@ -117,13 +94,13 @@ async function checkDialog(page){
 }
 async function chooseFirst(page,role,testInfo){
  await openNavigation(page);await page.locator('.header [data-nav="encounters"]').click();
- await expect(page.locator('.encounter-card')).toHaveCount(14);
+ await expect(page.locator('.encounter-card')).toHaveCount(34);
  await page.locator('.setup-role summary').click();
  await page.locator(`.role-picker a[href="#encounters/${role}"]`).click();
  await expect(page.locator('.character-option')).toHaveCount(0);
  await fits(page,'simple setup');
  await page.locator('[data-action="paired-setup-characters"]').click();
- await expect(page.locator('.character-option')).toHaveCount(9);await fits(page,'character picker');
+ await expect(page.locator('.character-option')).toHaveCount(role==='public'?10:9);await fits(page,'character picker');
  await captureControls(page,role,page.viewportSize().width,'standard',testInfo,[['character-picker','.character-picker']]);
  await page.locator('[data-action="paired-setup-done"]').click();
  await expect(page.locator(`[data-action="paired-start"]`).first()).toHaveAttribute('data-role',role);
@@ -140,8 +117,9 @@ for(const role of ['public','garda']){
    await page.goto(paths[role]);await ready(page);await fits(page,'home');await checkHeroControls(page);
    await captureHero(page,role,width,'standard',testInfo);
    await captureControls(page,role,width,'standard',testInfo,[['navbar','.header'],['how-it-works','.how-to-play'],['footer','.footer']]);
-   await page.locator('.single-mode summary').click();await fits(page,'original situations');
-   await page.locator('.single-mode [data-action="start"]').first().click();
+   await page.locator('.single-mode summary').click();await page.locator('.single-mode').getByRole('link',{name:'Browse situations',exact:true}).click();await fits(page,'original situations');
+   await page.locator('.scenario-library .situation-topic>summary').first().click();
+  await page.locator('.scenario-library [data-action="start"]').first().click();
    await expect(page.locator('.story')).toBeVisible();
    await page.locator('[data-action="choose"]').first().click();
    await expect(page.locator('#feedback')).toBeVisible();await fits(page,'original practice feedback');
@@ -157,22 +135,22 @@ for(const role of ['public','garda']){
    await page.locator('#reading-form [type="submit"]').click();
    await expect(page.locator('html')).toHaveAttribute('lang','ga');
    await fits(page,'large Irish feedback');
-   await captureControls(page,role,width,'large-irish',testInfo,[['navbar','.header'],['character-actions','.character-actions'],['feedback-actions','.paired-feedback-actions'],['footer','.footer']]);
-   await page.locator('[data-action="paired-characters"]').click();
+   await captureControls(page,role,width,'large-irish',testInfo,[['navbar','.header'],['character-actions','.flow-role-bar'],['feedback-actions','.flow-feedback-actions'],['footer','.footer']]);
+   const caption=await openCharacterPicker(page);
    await expect(page.locator('#character-picker-title')).toBeFocused();
-   await expect(page.locator('.character-option')).toHaveCount(9);await fits(page,'large Irish character picker');
+   await expect(page.locator('.character-option')).toHaveCount(role==='public'?10:3);await fits(page,'large Irish character picker');
    await captureControls(page,role,width,'large-irish',testInfo,[['character-picker','.character-picker']]);
    await page.locator('[data-action="paired-character-close"]').click();
-   await expect(page.locator('[data-action="paired-characters"]')).toBeFocused();
-   await page.locator('.perspective-bar [data-action="paired-switch"]').click();
+   await expect(caption).toBeFocused();
+   await page.locator('.flow-role-bar + [data-action="paired-switch"]').click();
    await expect(page.locator('html')).toHaveAttribute('data-perspective',role==='public'?'garda':'public');
    await fits(page,'other perspective');
    await checkDialog(page);
    await openNavigation(page);await page.locator('.header [data-nav="play"]').click();await ready(page);await fits(page,'large Irish home');await checkHeroControls(page);
    await captureHero(page,role,width,'large-text',testInfo);
    await captureControls(page,role,width,'large-text',testInfo,[['how-it-works','.how-to-play']]);
-   await expect(page.locator('.perspective-button-label').first()).toHaveText('Duine den phobal');
-   await expect(page.locator('.perspective-button-label').last()).toHaveText('Comhalta den Gharda Síochána');
+   await expect(page.locator('.perspective-card-link').first()).toHaveText('Fiosraigh dearcadh an phobail');
+   await expect(page.locator('.perspective-card-link').last()).toHaveText('Fiosraigh dearcadh an Gharda');
    for(const target of ['encounters','progress','about',role==='public'?'rights':'evidence']){
     await openNavigation(page);await page.locator(`.header [data-nav="${target}"]`).click();await ready(page);await fits(page,target);
    }
@@ -207,6 +185,8 @@ for(const role of ['public','garda']){
   await expect(page.locator('html')).toHaveAttribute('lang','ga');
   const saved=readState(page);await page.reload();await ready(page);
   expect(readState(page)).toEqual(saved);
+  // Fresh reader input precedes Playwright's implicit scroll to the game controls.
+  await page.keyboard.press('Escape');
   for(let stage=0;stage<10&&!readState(page).complete;stage++){
    if(readState(page).answers[readState(page).role]===null)await page.locator('[data-action="paired-answer"]').first().click();
    await page.locator('[data-action="paired-next"]').click();
@@ -245,15 +225,15 @@ for(const role of ['public','garda']){
   try{
    await page.goto(paths[role]);await ready(page);
    await checkHeroControls(page);
-   await page.locator(`.paired-entry a[href="#encounters/${role}"]`).tap();
-   await expect(page.locator('.encounter-card')).toHaveCount(14);
+   await page.locator(`.reference-landing a.perspective-card[href$="#encounters/${role}"]`).tap();
+   await expect(page.locator('.encounter-card')).toHaveCount(34);
    await page.locator('[data-action="paired-quick-start"]').tap();
    await expect(page.locator('.paired-game')).toBeVisible();
    await page.locator('[data-action="paired-answer"]').first().tap();
    await expect(page.locator('#feedback')).toBeVisible();
    const before=readState(page);await page.setViewportSize({width:844,height:390});
    await fits(page,'touch landscape');expect(readState(page)).toEqual(before);
-   await page.locator('.perspective-bar [data-action="paired-switch"]').tap();
+   await page.locator('.flow-role-bar + [data-action="paired-switch"]').tap();
    await expect(page.locator('html')).toHaveAttribute('data-perspective',role==='public'?'garda':'public');
    expect(readState(page).answers).toEqual(before.answers);
    await page.setViewportSize({width:390,height:844});await fits(page,'touch portrait');

@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
-import {encounters,roles} from '../../encounters/catalog.mjs';
-import {characters} from '../../encounters/characters.mjs';
-import {startEncounter,answer,continueEncounter,switchRole,stateHash} from '../../encounters/engine.mjs';
+import {encounters,roles} from '../../encounters/catalog.mjs?v=site-repairs-20261125';
+import {characters} from '../../encounters/characters.mjs?v=nia-public-20261123';
+import {startEncounter,answer,continueEncounter,switchRole,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
+import {expectControlsFit} from './control-layout.mjs';
+import {openCharacterPicker} from './navigation.mjs';
 
 // Reach every node through the real engine, rather than fabricating history.
 function reachable(id){
@@ -33,8 +35,12 @@ function geometry(){
    const box=label.getBoundingClientRect(),frame=actor?.getBoundingClientRect();labels++;boxes.push(box);
    const context={scene:panel.closest('[data-scene-id]').dataset.sceneId,character:actor?.dataset.sceneCharacter,role};
    if(!frame){errors.push({...context,issue:'missing actor'});continue;}
-   const drift=Math.abs(box.left+box.width/2-frame.left-frame.width/2);maxError=Math.max(maxError,drift);
+   const grouped=panel.closest('[data-cast-layout="group"]');
+   // Group scenes use a numbered roster, keeping five people's labels readable
+   // on phones. Pair scenes retain captions directly under their figures.
+   const drift=grouped?0:Math.abs(box.left+box.width/2-frame.left-frame.width/2);maxError=Math.max(maxError,drift);
    if(drift>1)errors.push({...context,issue:'caption drift',drift});
+   if(grouped&&label.querySelector('.scene-roster-number')?.textContent!==actor.querySelector('.scene-person-number')?.textContent)errors.push({...context,issue:'roster number mismatch'});
    if(box.top<bounds.bottom-.5||box.left<bounds.left-.5||box.right>bounds.right+.5)errors.push({...context,issue:'caption outside its panel'});
    if(label.scrollWidth>label.clientWidth+1||label.scrollHeight>label.clientHeight+1)errors.push({...context,issue:'caption text overflow'});
    if(label.closest('[aria-hidden="true"]'))errors.push({...context,issue:'caption hidden from assistive technology'});
@@ -52,15 +58,15 @@ async function aligned(page){
  const result=await page.evaluate(geometry);expect(result.labels).toBeGreaterThan(0);return result;
 }
 
-// All 59 real stage models x all 81 casts, on both CSS entry points at both widths.
+// All reachable stage models x all 90 casts, on both CSS entry points at both widths.
 for(const path of ['./','garda/'])for(const width of [390,1366]){
- test(`${path} ${width}px: every stage and all 81 character pairings keep names anchored`,async({page},info)=>{
+ test(`${path} ${width}px: every stage and all 90 character pairings keep names anchored`,async({page},info)=>{
   test.setTimeout(300000);
   await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width,height:900});
   await page.goto(path+'?lang=en'+stateHash({...cases[0],role:path==='garda/'?'garda':'public'}));
   await expect(page.locator('.paired-scene-lead>.encounter-scene[data-caption-anchors]')).toBeVisible();
   const sceneWidth=await page.locator('.paired-scene-lead>.encounter-scene').evaluate(e=>e.getBoundingClientRect().width);
-  await page.evaluate(async root=>{window.captionRenderer=await import(root+'encounters/scenes.mjs?v=character-details-1');},basePath);
+  await page.evaluate(async root=>{window.captionRenderer=await import(root+'encounters/scenes.mjs?v=nia-public-20261123');},basePath);
   let rendered=0,maxError=0;
   for(const item of cases){
    const state={...item,role:path==='garda/'?'garda':'public'};
@@ -70,10 +76,10 @@ for(const path of ['./','garda/'])for(const width of [390,1366]){
     root.querySelectorAll('img').forEach(i=>i.loading='eager');
    },{state,pairs,sceneWidth});
    await expect.poll(()=>page.locator('#main img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0))).toBe(true);
-   const result=await aligned(page);expect(result.labels).toBe(162);maxError=Math.max(maxError,result.maxError);rendered+=pairs.length;
+   const result=await aligned(page);expect(result.labels).toBe(180);maxError=Math.max(maxError,result.maxError);rendered+=pairs.length;
   }
-  expect(cases).toHaveLength(59);expect(pairs).toHaveLength(81);expect(rendered).toBe(4779);
-  await info.attach('caption-matrix.json',{body:JSON.stringify({browser:info.project.name,path,width,stages:cases.length,pairings:pairs.length,rendered,maxCentreErrorCssPx:maxError,mode:'real renderer with site CSS; not 4779 end-to-end gameplay sessions'},null,2),contentType:'application/json'});
+  expect(cases).toHaveLength(99);expect(pairs).toHaveLength(90);expect(rendered).toBe(cases.length*pairs.length);
+  await info.attach('caption-matrix.json',{body:JSON.stringify({browser:info.project.name,path,width,stages:cases.length,pairings:pairs.length,rendered,maxCentreErrorCssPx:maxError,mode:'real renderer with site CSS; not end-to-end gameplay sessions'},null,2),contentType:'application/json'});
  });
 }
 
@@ -90,7 +96,7 @@ async function openCaptionScene(page,url){
  ),{message:'Active scene and character images must load'}).toBe(true);
 }
 
-// Keep every one of the 59 reachable stages, every original language/cast and
+// Keep every reachable stage, every original language/cast and
 // every viewport. Divide the long WebKit sequence into independently reported
 // tests so a stalled navigation cannot exhaust the time budget for all stages.
 const stageBatchSize=12;
@@ -151,24 +157,57 @@ test('caption fallback remains readable without the enhancement script',async({p
  await aligned(page);
 });
 
-test('button shine stays inside its control during hover, focus and reduced motion',async({page})=>{
- for(const path of ['./','garda/'])for(const width of [320,390,1366]){
-  await page.setViewportSize({width,height:900});await page.goto(path+'?lang=ga#play');
-  const buttons=page.locator('.perspective-hero-button');await expect(buttons).toHaveCount(2);
+test('edge captions retain enlarged text and their actor alignment at 280px',async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:280,height:900});
+ for(const [path,role] of [['./','public'],['garda/','garda']]){
+  // This bus-stop officer sits near the right edge. A fixed rem inset used to
+  // consume the caption's available width at 200%, clipping Garda Jamie.
+  const state=startEncounter('public-search',role,{cast:{public:'public-1',garda:'garda-3'}});
+  await openCaptionScene(page,path+'?lang=ar'+stateHash(state));
+  await page.evaluate(()=>{
+   document.documentElement.style.setProperty('--reading-size','200%');
+   document.documentElement.classList.add('reading-spacious');
+  });
+  await aligned(page);
+  await expectControlsFit(page,role+' enlarged edge captions at 280px');
+  const caption=page.locator('button[data-scene-label-role="garda"]').first();
+  const marker=await caption.locator('.scene-character-info').boundingBox();
+  const name=await caption.locator('strong').boundingBox();
+  expect(marker).not.toBeNull();expect(name).not.toBeNull();
+  expect(marker.y+marker.height).toBeLessThanOrEqual(name.y+1);
+  await page.locator('.paired-scene-lead>.encounter-scene').screenshot({path:info.outputPath(role+'-enlarged-edge-caption.png')});
+  await openCharacterPicker(page,role);
+  await aligned(page);
+  await expectControlsFit(page,role+' enlarged edge captions with character choices');
+ }
+});
+
+test('landing role links keep their text inside during hover, focus and reduced motion',async({page})=>{
+ for(const path of ['./','garda/']){
+  await page.setViewportSize({width:320,height:900});
+  await page.goto(path+'?lang=ga#play');
+  const buttons=page.locator('.single-mode .perspective-card-link');await expect(buttons).toHaveCount(2);
   await page.evaluate(()=>{document.documentElement.style.setProperty('--reading-size','200%');return document.fonts.ready;});
-  for(const reduce of ['no-preference','reduce']){
-   await page.emulateMedia({reducedMotion:reduce});
-   for(const button of await buttons.all()){
-    await button.hover();await button.focus();
-    const overflow=await button.evaluate(e=>({x:e.scrollWidth-e.clientWidth,y:e.scrollHeight-e.clientHeight}));
-    expect(overflow.x).toBeLessThanOrEqual(1);expect(overflow.y).toBeLessThanOrEqual(1);
+  for(const width of [320,390,1366]){
+   await page.setViewportSize({width,height:900});
+   for(const reduce of ['no-preference','reduce']){
+    await page.emulateMedia({reducedMotion:reduce});
+    const disclosure=page.locator('.single-mode');
+    if(!await disclosure.evaluate(details=>details.open))await disclosure.locator('summary').press('Enter');
+    await expect(buttons.first()).toBeVisible();
+    for(const button of await buttons.all()){
+     await button.hover();await button.focus();await expect(button).toBeFocused();
+     const overflow=await button.evaluate(e=>({x:e.scrollWidth-e.clientWidth,y:e.scrollHeight-e.clientHeight}));
+     expect(overflow.x).toBeLessThanOrEqual(1);expect(overflow.y).toBeLessThanOrEqual(1);
+    }
    }
   }
  }
 });
 
 
-// A representative Sam/Charlie encounter: button positions are independently
+// A representative Hassan/Charlie encounter: button positions are independently
 // checked by aligned() at every width; activation must not change game state.
 for(const path of ['./','garda/'])test(path+' character buttons open profiles and return keyboard focus',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -182,7 +221,7 @@ for(const path of ['./','garda/'])test(path+' character buttons open profiles an
   await page.setViewportSize({width,height:900});
   await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));
   await aligned(page);
-  for(const [role,name] of [['public','Sam'],['garda','Charlie']]){
+  for(const [role,name] of [['public','Hassan'],['garda',characters.garda.find(c=>c.id===state.cast.garda).name]]){
    const button=scene.locator('button[data-scene-label-role="'+role+'"]');
    await expect(button).toHaveAttribute('aria-haspopup','dialog');
    await expect(button).toHaveAttribute('aria-controls','scene-character-dialog');
@@ -190,12 +229,32 @@ for(const path of ['./','garda/'])test(path+' character buttons open profiles an
    const dialog=page.locator('#scene-character-dialog');
    await expect(dialog).toBeVisible();
    await expect(dialog).toHaveAttribute('data-role-tone',role);
+   await expect(dialog).not.toContainText(/fictional learning character/i);
+   const actions=dialog.locator('.scene-profile-actions');
+   await expect(actions.getByRole('button')).toHaveCount(2);
+   const change=await actions.locator('.scene-profile-change').boundingBox();
+   const close=await actions.locator('.scene-profile-close').boundingBox();
+   expect(change).not.toBeNull();expect(close).not.toBeNull();
+   if(Math.abs(change.y-close.y)<2){
+    expect(change.x+change.width<=close.x+1||close.x+close.width<=change.x+1).toBe(true);
+   }else{
+    // Narrow/enlarged layouts stack the actions instead of clipping labels.
+    expect(change.y+change.height).toBeLessThanOrEqual(close.y+1);
+    expect(Math.abs(change.x-close.x)).toBeLessThan(2);
+    expect(Math.abs(change.width-close.width)).toBeLessThan(2);
+   }
+   for(const control of [actions.locator('.scene-profile-change'),actions.locator('.scene-profile-close')]){
+    expect(await control.evaluate(element=>element.scrollWidth-element.clientWidth)).toBeLessThanOrEqual(1);
+   }
    await expect(dialog.getByRole('heading',{name,exact:true})).toBeVisible();
-   await expect(dialog.locator('.scene-profile-role')).toHaveText(role==='public'?'Member of the public':'Garda');
-   await expect(dialog.locator('.scene-profile-body')).toContainText('fictional encounter');
+   await expect(dialog).toHaveAttribute('lang','ar');
+   await expect(dialog.locator('.scene-profile-role')).toHaveText(role==='public'?'فرد من الجمهور':'Garda');
+   await expect(dialog.locator('.scene-profile-body')).toHaveText(role==='public'
+    ?'هذا هو الفرد من الجمهور في هذا الموقف. استكشف الأسئلة التي يمكنه طرحها والخيارات المتاحة له والحقوق التي تنطبق عليه.'
+    :'هذا هو عنصر الغاردا في هذا الموقف. استكشف كيف ينبغي للصلاحيات القانونية والأدلة والتواصل والإنصاف أن توجّه قراراته.');
    await expect(dialog.locator('.scene-profile-portrait img')).toHaveJSProperty('complete',true);
    if(role==='public')await page.keyboard.press('Escape');
-   else await dialog.getByRole('button',{name:'Close character details'}).click();
+   else await dialog.getByRole('button',{name:'إغلاق تفاصيل الشخصية'}).click();
    await expect(dialog).toBeHidden();
    await expect(button).toBeFocused();
   }

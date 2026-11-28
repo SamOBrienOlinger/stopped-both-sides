@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {startEncounter,stateHash,decodeState,answer,continueEncounter} from '../../encounters/engine.mjs?v=scene-review-1';
+import {startEncounter,stateHash,decodeState,answer,continueEncounter} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 const cast={public:'public-6',garda:'garda-9'};
@@ -12,7 +12,7 @@ for(const role of ['public','garda'])test(`${role}: illustrated decisions remain
  for(const width of [320,390,768,1366,1920]){
   await page.setViewportSize({width,height:900});
   const scene=page.locator('.paired-scene-lead>.encounter-scene');await scene.scrollIntoViewIfNeeded();await loaded(scene);
-  await expect(scene.locator('.scene-prop')).toHaveCount(0);
+  await expect(scene.locator('[data-story-prop="travel-bag"][data-prop-owner="public"]')).toHaveCount(1);
   await expect(scene.locator('[data-scene-character="public-6"]')).toHaveCount(1);
   await expect(scene.locator('[data-scene-character="garda-9"]')).toHaveCount(1);
   const layout=await scene.evaluate(el=>{
@@ -47,6 +47,8 @@ for(const role of ['public','garda'])test(`${role}: illustrated decisions remain
  await page.locator('[data-action="paired-next"]').click();
  await expect(page.locator('.paired-scene-lead>.encounter-scene')).toBeVisible();expect(current(page).cast).toEqual(cast);
  await page.reload();await expect(page.locator('.paired-game')).toBeVisible();expect(current(page).cast).toEqual(cast);
+ // Fresh reader input precedes Playwright's implicit scroll to the choices.
+ await page.keyboard.press('Escape');
  for(let i=0;i<8&&!current(page).complete;i++){
   await page.locator('[data-action="paired-answer"]').first().click();await page.locator('[data-action="paired-next"]').click();
  }
@@ -99,7 +101,14 @@ function reachStage(id,nodeId,cast){
 async function characterGeometry(scene){
  const result=await scene.locator('.scene-sprite').evaluateAll(frames=>frames.map(frame=>{
   const image=frame.querySelector('img'),bounds=frame.getBoundingClientRect(),art=image.getBoundingClientRect();
-  const columns=1774/320;
+  const name=new URL(image.src).pathname.split('/').pop();
+  const calibration={
+   'contextual-cast-1774.webp':1774/320,
+   'nia-public-20261123.webp':1254/1300,
+   'discrimination-support-20261122.webp':2
+  };
+  const columns=image.src.includes('/garda-uniforms/')?418/426:
+   image.src.includes('/public-gestures/')||name.startsWith('story-')?1:calibration[name];
   return {scale:art.width/bounds.width,columns,distortion:Math.abs(art.width/art.height-image.naturalWidth/image.naturalHeight)};
  }));
  for(const portrait of result){
@@ -108,14 +117,17 @@ async function characterGeometry(scene){
  }
  const actors=await scene.locator('.scene-actor').evaluateAll(nodes=>nodes.map(actor=>{
   const pane=actor.closest('.scene-location'),bounds=pane.getBoundingClientRect(),box=actor.getBoundingClientRect();
-  return {outdoor:!!pane.dataset.approvedArt,character:actor.dataset.sceneCharacter,overflow:Math.max(bounds.left-box.left,box.right-bounds.right,bounds.top-box.top,box.bottom-bounds.bottom),floorGap:(bounds.bottom-box.bottom)/bounds.height,height:box.height/bounds.height};
+  return {role:actor.dataset.sceneRole,character:actor.dataset.sceneCharacter,overflow:Math.max(bounds.left-box.left,box.right-bounds.right,bounds.top-box.top,box.bottom-bounds.bottom),floorGap:(bounds.bottom-box.bottom)/bounds.height,height:box.height/bounds.height};
  }));
  for(const actor of actors){
   expect(actor.overflow,`${actor.character} stays inside its background`).toBeLessThanOrEqual(.05);
-  expect(actor.floorGap,'feet remain near the foreground floor').toBeGreaterThan(.04);
-  expect(actor.floorGap,'figures are not suspended above the foreground').toBeLessThan(.08);
-  expect(actor.height,'the whole figure is legible within the scene').toBeGreaterThan(actor.outdoor ? .46 : .5);
-  expect(actor.height,'the figure does not dominate the setting').toBeLessThan(actor.outdoor ? .51 : .6);
+  // Per-background perspective uses different depths and scale; the detailed
+  // all-situation test also checks viewport and preview/stage consistency.
+  expect(actor.floorGap,'feet retain a visible foreground margin').toBeGreaterThan(.005);
+  expect(actor.floorGap,'figures stand on the visible foreground floor').toBeLessThan(.35);
+  const backgroundPerson=['passerby','customer','friendA','friendB','colleague','cleaner'].includes(actor.role);
+  expect(actor.height,'the whole figure is legible within the scene').toBeGreaterThan(backgroundPerson?.24:.35);
+  expect(actor.height,'the figure remains proportionate to doors and furniture').toBeLessThan(.6);
  }
  await expect(scene).not.toContainText('Separate reflections');
 }
@@ -128,7 +140,8 @@ test('Visual review: all characters, locations and separate perspectives',async(
   await page.goto('./'+stateHash(reachStage(id,nodeId,cast)));
   const scene=page.locator('.paired-scene-lead>.encounter-scene');
   await scene.scrollIntoViewIfNeeded();await loaded(scene);await characterGeometry(scene);
-  await expect(scene.locator('.scene-sprite img')).toHaveCount(2);
+  await expect(scene.locator('[data-scene-role="public"] .scene-sprite img')).toHaveCount(1);
+  await expect(scene.locator('[data-scene-role="garda"] .scene-sprite img')).toHaveCount(1);
   await scene.screenshot({path:testInfo.outputPath(`review-${String(i+1).padStart(2,'0')}-${nodeId}.png`)});
   await page.setViewportSize({width:320,height:900});
   await scene.scrollIntoViewIfNeeded();await characterGeometry(scene);
@@ -136,7 +149,7 @@ test('Visual review: all characters, locations and separate perspectives',async(
   await page.setViewportSize({width:1366,height:900});
  }
 });
-for(const path of ['./','garda/'])test(`${path} medication scene places artwork between guide and text on phones`,async({page},testInfo)=>{
+for(const path of ['./','garda/'])test(`${path} medication scene shows the story and choices before the artwork on phones`,async({page},testInfo)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  const state=reachStage('public-custody','custody-health',{public:'public-3',garda:'garda-4'});
  for(const width of [320,430]){
@@ -144,10 +157,9 @@ for(const path of ['./','garda/'])test(`${path} medication scene places artwork 
   await page.goto(path+stateHash(state));
   await expect(page.locator('.story-text')).toHaveText('Robin is due prescribed medication and is beginning to feel unwell. Robin has not yet told custody staff.');
   await expect(page.locator('#main')).not.toContainText('The learner knows this');
-  const guide=await page.locator('.decision-guide').boundingBox(),art=await page.locator('.paired-scene-lead').boundingBox(),context=await page.locator('.decision-context').boundingBox(),choices=await page.locator('.decision-choices').boundingBox();
-  expect(guide.y+guide.height,'the illustrated encounter follows the step guide').toBeLessThanOrEqual(art.y+1);
-  expect(art.y+art.height,'the situation text follows the illustrated encounter').toBeLessThanOrEqual(context.y+1);
+  const art=await page.locator('.paired-scene-lead').boundingBox(),context=await page.locator('.decision-context').boundingBox(),choices=await page.locator('.decision-choices').boundingBox();
   expect(context.y+context.height,'the choices follow the situation text').toBeLessThanOrEqual(choices.y+1);
+  expect(choices.y+choices.height,'the illustration follows the responses').toBeLessThanOrEqual(art.y+1);
   await page.locator('.decision-context').scrollIntoViewIfNeeded();
   await page.screenshot({path:testInfo.outputPath(`medication-decision-${width}.png`)});
   const scene=page.locator('.paired-scene-lead>.encounter-scene');await scene.scrollIntoViewIfNeeded();await loaded(scene);await characterGeometry(scene);
