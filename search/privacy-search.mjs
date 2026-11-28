@@ -1,4 +1,5 @@
-import {createSiteSearch,indexPrivacyNotice} from './site-search.mjs?v=redesign-20261128';
+import {createSiteSearch,indexPrivacyNotice}
+  from './site-search.mjs?v=redesign-integrated-20261128';
 import {sites} from '../site.mjs';
 import {createPreferences} from '../accessibility/preferences.mjs';
 import {createCharacterPreferences} from '../encounters/characters.mjs?v=redesign-20261128';
