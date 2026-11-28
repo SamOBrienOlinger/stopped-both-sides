@@ -10,11 +10,11 @@
 | Production baseline | `9b8fadfd9c384581c6f531a73d0169d2ebb3d2ee` |
 | Baseline date | 28 November 2026, 17:01 UTC |
 | Established website | https://samobrienolinger.github.io/stopped-both-sides/ |
-| Review status | Redesign candidate; release gates below must pass before merge |
+| Review and release status | [Pull request #52](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/52) records current checks, reviewed source, release commit and publication verification |
 
 The full baseline commit is the recorded recovery point. It includes the responsive-image readiness fix merged in PR #51. The redesign was branched from that commit and keeps the existing repository as the project's home.
 
-The pull request records the actual candidate commit, preview URL, check results and review status. See [preview hosting and storage options](REDESIGN-PREVIEW-HOSTING.md) for hosting setup and operational limits.
+The pull request records the actual candidate commit, preview URL, check results and review status. The user authorized development in this branch and release of the tested version at the established address. The complete testing and source-review process below is performed before that release. See [preview hosting and storage options](REDESIGN-PREVIEW-HOSTING.md) for the working preview addresses, storage scope and operational limits.
 
 ## Implemented experience
 
@@ -57,7 +57,7 @@ Before release:
 5. Record the reviewed commit and approval in the pull request. If `main` has advanced, integrate its changes into `redesign`, resolve any conflicts and rerun the affected checks before merging.
 6. Merge the reviewed pull request to `main`. The existing GitHub Pages configuration publishes at the established website address. Verify the Pages deployment and the live browser workflow against the resulting merge commit.
 
-The preview is a review candidate. A successful local walkthrough alone does not complete the cross-browser release gate.
+The preview remains separately available for comparison after publication. Its recorded snapshot identifies the reviewed version. A successful local walkthrough alone does not complete the cross-browser release gate.
 
 ## Releasing and returning to the previous version
 

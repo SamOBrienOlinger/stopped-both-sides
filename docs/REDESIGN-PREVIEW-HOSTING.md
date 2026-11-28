@@ -1,107 +1,94 @@
 # Redesign preview hosting
 
-## Current state — 28 November 2026
+## Working public review preview — 28 November 2026
 
-The redesign belongs in the existing [Stopped: Both Sides repository](https://github.com/SamOBrienOlinger/stopped-both-sides), on branch `redesign`. The established production website remains [GitHub Pages](https://samobrienolinger.github.io/stopped-both-sides/), published from `main`.
+The redesign is available for review from the existing [Stopped: Both Sides repository](https://github.com/SamOBrienOlinger/stopped-both-sides), on branch `redesign`. The public preview serves that repository through raw.githack; it requires no second GitHub repository, hosting account or paid plan.
 
-**A durable external redesign preview has not yet been created.** Local browser review is available in the development session, but its loopback address is not a published website and must not be presented as a shareable external preview.
-
-Two hosting routes were checked:
-
-| Route | Verified availability | Creation result |
-| --- | --- | --- |
-| Vercel | The connected `samobrienolingers-projects` team is on the Hobby plan. Its GitHub connection can see this existing repository. No linked project or project named `stopped-both-sides-redesign` was found. | Project creation returned HTTP 403: “You don't have permission to create the project.” No project or deployment was created. |
-| Sites | The account can list its existing Sites and earlier Stopped previews. | New Site creation returned HTTP 403: “Sites could not determine this Work session's Git credential delivery. Wait for its executor to connect before retrying.” No Site ID or source credential was returned; a subsequent complete listing confirmed the requested slug was absent. |
-
-These are service and execution-context blockers. Neither result was an automatic approval-review rejection. No Vercel CLI was available for the tool's documented CLI fallback. Creation was not retried without evidence that the reported problem had been resolved. Existing Sites, their audiences and GitHub Pages settings were not changed.
-
-## Preferred setup after hosting access is available
-
-Use a separate hostname for the redesign. Vercel's standard Preview environment can be linked directly to this repository; it does not require a second GitHub repository or a custom paid environment. Keep the actual public release on GitHub Pages. [Vercel environment documentation](https://vercel.com/docs/deployments/environments)
-
-| Setting | Intended value |
+| Address | Purpose |
 | --- | --- |
-| Account/team | `samobrienolingers-projects` |
-| Hosting project | `stopped-both-sides-redesign` |
-| Git repository | `SamOBrienOlinger/stopped-both-sides` |
-| Preview branch | `redesign` |
-| Framework preset | Other / no framework |
-| Root directory | Repository root |
-| Install command | Empty override; skip installation for this static site |
-| Output directory | `.` |
-| Production branch in Vercel | Keep `main`, with its builds excluded as described below |
-| Production website | Existing GitHub Pages address |
-| Custom domains and paid add-ons | None required for this setup |
+| [Updating redesign preview](https://raw.githack.com/SamOBrienOlinger/stopped-both-sides/redesign/index.html) | Follows the pushed `redesign` branch after the service's cache refreshes. |
+| [Verified review snapshot](https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/6a4631a791e318086105f2814307ef8376a76322/index.html) | Fixed version of commit `6a4631a791e318086105f2814307ef8376a76322`, used for the browser review below. |
+| [Established production website](https://samobrienolinger.github.io/stopped-both-sides/) | Approved website published from `main`; unchanged by preview setup. |
 
-An ordinary Vercel import starts a deployment. Set the following **Build Command override before pressing Deploy** in Import Existing Repository:
+On first opening a preview, raw.githack shows its ordinary confirmation notice. Select **Open the page** to view the resource. This does not require signing in. The provider remembers confirmation for that repository for 24 hours. [Provider FAQ](https://raw.githack.com/)
+
+Both preview addresses were opened successfully in a browser. On the fixed snapshot, review covered the public entrypoint, decision screen, both perspectives' answers and comparison, all four stages, recap, and navigation to Garda Guidance through the `garda/` directory route. Hero images loaded successfully. This is a working review preview; it does not replace the production website.
+
+## Updates and limitations
+
+- **Branch preview:** pushing to `redesign` updates the source automatically. The provider normally reflects changes within minutes; high traffic can extend caching to an hour. The branch address is therefore useful for ongoing review, but may briefly show an earlier version.
+- **Fixed snapshot:** the commit URL identifies the reviewed source exactly. It does not follow new commits. For the next formal review, create a link with the new full commit SHA and verify it before replacing the recorded review snapshot.
+- **Caching:** CDN URLs are permanently cached by URL, and query strings are ignored for cache identity. A query-string change is not a reliable way to request a new version; use the new commit URL.
+- **Availability:** this is a free third-party service with no formal uptime or support guarantee. Keep it as a temporary review route and keep GitHub Pages as the established release destination.
+- **Public access:** anyone with the link can view the preview. The provider's confirmation notice is an informational step, not restricted access.
+
+These cache and service limits are documented in the [raw.githack FAQ](https://raw.githack.com/). Its [published server configuration](https://github.com/neoascetic/rawgithack/blob/master/rawgithack.conf) supplies the `.mjs` JavaScript content type, directory-to-`index.html` handling, and `X-Robots-Tag: none`. No production route changes were needed to make the existing root and `garda/` entrypoints work. The indexing header discourages search indexing; it does not make the preview private.
+
+## Browser storage: both isolation options are implemented
+
+The preview uses **a different hostname and separate preview storage keys**. The hostname separates records from GitHub Pages; the explicit namespace prevents this project's preview records from colliding with ordinary application keys on the shared CDN origin.
+
+| Option | Current behaviour |
+| --- | --- |
+| Different hostname | `samobrienolinger.github.io`, `raw.githack.com` and `rawcdn.githack.com` have separate browser storage areas. |
+| Separate preview keys | This project's CDN preview prepends `stopped-both-sides:redesign:` to all application storage keys. |
+| Production compatibility | The established GitHub Pages site keeps its existing keys byte for byte. Preview setup does not migrate or clear production records. |
+
+The rule in [storage-scope.js](../storage-scope.js) activates only for the exact `raw.githack.com` or `rawcdn.githack.com` hostname and a path beginning `/SamOBrienOlinger/stopped-both-sides/`. It covers:
+
+| Stored record | Established key before the preview prefix |
+| --- | --- |
+| Learning progress | `garda-encounter-progress-v1:public` and `garda-encounter-progress-v1:garda` |
+| Reading preferences | `garda-encounter-reading-v1:public` and `garda-encounter-reading-v1:garda` |
+| Shared language choice | `garda-encounter-reading-v1:language` |
+| Character preferences | `stopped-both-sides:characters:v1` |
+| Session scroll restoration | `stopped-history-range:` followed by the navigation-entry key or pathname |
+
+The same rule applies to legacy unsuffixed progress/preference keys when used. Both HTML entrypoints load it before the early reading-preference script, so the initial page appearance and later ES modules use the same records.
+
+**The updating preview and fixed snapshot have separate records**, because their hostnames differ. Different commit URLs on `rawcdn.githack.com` intentionally share this project's preview namespace, so moving to another review snapshot on that hostname can retain test progress and settings. Public and Garda perspectives retain their intended role-specific progress and reading settings, with a shared preview language choice.
+
+The automated suite passed 303 tests at this review, including checks of exact hostname/path matching, unchanged production keys, isolated preview writes/reset behaviour, blocked-storage fallback, and storage setup before early preference reads. See [storage tests](../tests/storage-scope.test.mjs) and [start-position tests](../tests/start-position.test.mjs).
+
+`localStorage` is scoped to an origin, not a repository path. Thus a different GitHub Pages project path alone would not isolate records. raw.githack is itself a shared origin: key prefixes prevent accidental collisions but are not a security boundary against other pages on that same origin. Use sample activity for preview review. [MDN localStorage reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+
+## Dedicated hosting alternatives
+
+The working CDN preview was chosen after these routes were checked:
+
+| Route | Observed result |
+| --- | --- |
+| Vercel | The connected `samobrienolingers-projects` Hobby team can see the existing repository, but project creation returned HTTP 403: “You don't have permission to create the project.” No project or deployment was created. |
+| Sites | The account can list earlier Sites, but new Site creation returned HTTP 403: “Sites could not determine this Work session's Git credential delivery. Wait for its executor to connect before retrying.” No Site ID or source credential was returned; a complete listing confirmed no new Site existed. |
+
+These were service/execution-context blockers, not automatic approval-review rejections. No Vercel CLI was available for its documented fallback. Creation was not retried without evidence of recovery. Existing Sites and their audiences were preserved.
+
+### Vercel after project-creation access is restored
+
+Create `stopped-both-sides-redesign` in `samobrienolingers-projects`, linked to the existing GitHub repository. Use framework **Other**, repository root, an empty install-command override, and output directory `.`. Keep `main` as Vercel's production branch while allowing only Preview deployments of `redesign`; the actual public release stays on GitHub Pages. A standard Preview environment suffices. [Vercel environments](https://vercel.com/docs/deployments/environments)
+
+Before pressing Deploy during import, use this Build Command override so an initial `main` or Production build cannot publish:
 
 ```sh
 test "$VERCEL_ENV" = "preview" && test "$VERCEL_GIT_COMMIT_REF" = "redesign"
 ```
 
-This site does not need a compilation step. The command is a deployment guard: only a Preview deployment of `redesign` succeeds. If the import initially targets `main` or a Production deployment, its build intentionally stops without publishing. Once the project exists, configure **Settings → Build and Deployment → Ignored Build Step → Custom** with:
+Once the project exists, set its **Ignored Build Step → Custom** to:
 
 ```sh
 if [ "$VERCEL_ENV" = "preview" ] && [ "$VERCEL_GIT_COMMIT_REF" = "redesign" ]; then exit 1; else exit 0; fi
 ```
 
-Vercel interprets exit `1` here as continue and exit `0` as skip. This project-level rule applies even when a branch does not yet contain a Vercel configuration file. Retain the build guard as a second check. Skipped builds can still count toward deployment quotas. [Ignored Build Step documentation](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)
+Here exit `1` means continue and exit `0` means skip. This project-level setting protects branches that do not contain a `vercel.json`. An initial import that targets production may intentionally fail its guarded build; select **Deployments → Create Deployment**, choose the pushed `redesign` commit and confirm **Preview**. Preserve existing deployment protection and record any sign-in requirement with the resulting link. [Ignored Build Step](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step) · [Deployment from a Git reference](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
 
-Then open the project's **Deployments → Create Deployment** and select the exact pushed `redesign` commit. Confirm that the environment is **Preview**, and choose `redesign` if Vercel asks which branch configuration to use. Record the returned deployment URL and the branch URL only after the deployment reaches `READY`. A branch URL follows future successful branch deployments; a deployment URL identifies the particular tested version. [Deploy from a Git reference](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
+No Vercel configuration is currently active in this repository. If it is introduced later, retain the project guard, allow only `redesign` in Git deployment rules, and keep preview indexing disabled. [Git deployment rules](https://vercel.com/docs/project-configuration/git-configuration)
 
-Preserve the account's deployment protection initially. Verify that the owner can open the preview. Record any sign-in requirement alongside the link; change sharing only when the intended review audience is known.
+### Sites after execution-context recovery
 
-### Configuration to record when Vercel is connected
+Create a new **Stopped: Both Sides — Redesign preview** Site only after the reported credential-delivery issue is resolved. Retain GitHub as canonical, record the real Site ID in its hosting manifest, and publish the tested source commit through the service's deployment mirror. No new GitHub repository is needed. Preserve the new Site's initial owner access unless a wider audience is explicitly selected.
 
-The following proposed `vercel.json` is documentation, not active configuration. It was not added to the branch because project creation was blocked.
+Manual refresh is acceptable: package each approved `redesign` commit, update the same Site, verify successful publication, and record its actual URL and source commit in the pull request. Automatic GitHub-to-Sites refresh must not be claimed unless configured and verified.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "test \"$VERCEL_ENV\" = \"preview\" && test \"$VERCEL_GIT_COMMIT_REF\" = \"redesign\"",
-  "installCommand": "",
-  "outputDirectory": ".",
-  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"preview\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" = \"redesign\" ]; then exit 1; else exit 0; fi",
-  "git": {
-    "deploymentEnabled": {
-      "**": false,
-      "redesign": true
-    }
-  },
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
-    }
-  ]
-}
-```
+## Review and release record
 
-The branch allowlist prevents automatic deployments from other branches once this file is present there. Keep the project-level ignored-build rule as well: a configuration file committed only on `redesign` cannot protect `main` before it reaches that branch. [Git deployment rules](https://vercel.com/docs/project-configuration/git-configuration) · [Static project configuration](https://vercel.com/docs/project-configuration/vercel-json)
-
-## Sites alternative
-
-If the Sites execution-context issue is resolved first, use a new Site titled **Stopped: Both Sides — Redesign preview** with intended slug `stopped-both-sides-redesign`. A generated hostname becomes real only when the service returns the Site ID and successful deployment result; do not invent or publish an expected URL.
-
-Keep GitHub as the canonical source. Record the returned Site ID in the tracked hosting manifest, build the static output from the tested GitHub commit, and push that exact source commit to the service's deployment mirror before saving/deploying its version. The service mirror is hosting infrastructure, not a new GitHub project to maintain independently. New Sites start private; retain owner access unless a wider review audience is explicitly selected.
-
-Manual refresh is acceptable: after each approved `redesign` push, package that exact commit, update the same Site, verify successful deployment, and update the preview commit recorded in the pull request. Do not claim that Sites is automatically watching the GitHub branch unless such automation has actually been configured and verified.
-
-## Browser storage options
-
-| Option | What it provides | Implication |
-| --- | --- | --- |
-| Different hostname | The browser gives the preview its own origin and storage area. | Recommended first option. Preview activity starts separately from the established website. |
-| Separate preview keys | Progress and preferences use a distinct namespace on the same origin. | Required when production and preview share a hostname. Every persisted key and cross-perspective operation must use the selected namespace. |
-| Both | A separate origin plus explicit preview keys. | Useful additional separation when deployments may later move between hosts or paths. |
-
-`localStorage` is scoped to an origin, not a repository path. For example, another project under `https://samobrienolinger.github.io/` still shares that origin's storage. A different path alone does not isolate test records. [MDN localStorage reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
-
-Preserve production's existing storage contract during release. Preview data must not be automatically imported into production, and a preview reset must not clear production records. Before calling isolation verified, exercise progress, reading settings, language choice, both perspectives, cross-perspective links, and reset behaviour in two separate tabs.
-
-## Completion record
-
-When hosting is unblocked, add the actual preview URL, hosting project or Site ID, deployed commit SHA, access requirement, verification result and refresh procedure to the pull request. Keep the pre-redesign production commit/tag and the reviewed release procedure with that record. The public release remains a separate, tested merge to `main` at the established GitHub Pages address.
+Keep the updating preview, tested snapshot, full source SHA, verification results and hosting limitations in the pull request. After another code change, rerun the affected checks and browser flow against its new snapshot before replacing the verified link. Retain the pre-redesign production commit/tag as the return point. Release remains a separate, tested merge to `main` at the established GitHub Pages address.
