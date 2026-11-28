@@ -1,0 +1,102 @@
+/* Paired explanations use the same authored identities as the current scene. */
+.decision-comparison {
+ container-type:inline-size;
+}
+.decision-comparison .comparison-roles {
+ grid-template-columns:minmax(0,1fr);
+ gap:1rem;
+ margin-block:.85rem 1rem;
+}
+#main .decision-comparison-role {
+ padding:clamp(.85rem,2.5vw,1.35rem);
+ border:1px solid var(--tone-line,var(--line));
+ border-block-start:4px solid var(--tone-deep,var(--deep));
+ background:var(--tone-pale,var(--pale));
+}
+#main .decision-comparison-role[data-current-role] {
+ border-color:var(--tone-deep,var(--deep));
+}
+.comparison-person {
+ display:flex;
+ align-items:center;
+ gap:.75rem;
+ min-inline-size:0;
+ margin-block-end:1rem;
+}
+.comparison-person-copy {
+ flex:1;
+ min-inline-size:0;
+}
+#main .comparison-person-copy h3 {
+ margin-block:0 .25rem;
+ color:var(--tone-deep,var(--deep));
+ font-size:1.075rem;
+ line-height:1.35;
+}
+#main .decision-comparison .comparison-name {
+ margin:0;
+ font-size:.9375rem;
+ font-weight:600;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+.comparison-current {
+ display:inline-block;
+ max-inline-size:100%;
+ margin-block-start:.4rem;
+ padding:.2rem .5rem;
+ border:1px solid var(--tone-deep,var(--deep));
+ border-radius:.4rem;
+ background:var(--tone-deep,var(--deep));
+ color:#fff;
+ font-size:.875rem;
+ font-weight:700;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+.comparison-portrait {
+ position:relative;
+ display:block;
+ flex:0 0 auto;
+ inline-size:clamp(3.25rem,8vw,4.5rem);
+ aspect-ratio:1;
+ overflow:hidden;
+ border:2px solid var(--tone-line,var(--line));
+ border-radius:.8rem;
+ background:var(--paper,#fff);
+ direction:ltr;
+}
+.comparison-portrait>.character-image {
+ position:absolute;
+ inset-block-start:1%;
+ left:50%;
+ inline-size:156%;
+ max-inline-size:none;
+ max-width:none;
+ margin:0;
+ border-radius:0;
+ transform:translateX(-50%);
+}
+.comparison-portrait .character-image>img {
+ max-inline-size:none;
+ max-width:none;
+}
+#main .decision-comparison .comparison-answer {
+ padding-block-start:.8rem;
+ border-block-start:1px solid var(--tone-line,var(--line));
+}
+@container (min-width:42rem) {
+ .decision-comparison .comparison-roles {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (forced-colors:active) {
+ #main .decision-comparison-role,
+ #main .decision-comparison-role[data-current-role],
+ .comparison-portrait,
+ .comparison-current {
+  border-color:CanvasText;
+  background:Canvas;
+  color:CanvasText;
+ }
+ #main .comparison-person-copy h3 {color:CanvasText}
+ #main .decision-comparison .comparison-answer {border-color:CanvasText}
+}

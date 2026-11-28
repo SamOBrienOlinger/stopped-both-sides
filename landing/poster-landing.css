@@ -1,4 +1,5 @@
-/* The poster is normal page content. Its text rows expand independently of the artwork. */
+/* The invitation and its scene share a compact opening panel. Text can grow
+   independently of the artwork, including before the application hydrates. */
 html[data-perspective] .sbs-poster.reference-landing,
 html[data-perspective] .sbs-poster.poster-perspective-section,
 html[data-perspective] .sbs-poster.poster-guide-section {
@@ -18,6 +19,11 @@ html[data-perspective] .sbs-poster.poster-guide-section {
   overflow-wrap: anywhere;
 }
 html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--inset); }
+html[data-perspective] .sbs-poster.reference-landing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
 .sbs-poster.poster-perspective-section .poster-landing-actions { margin: 0; }
 .sbs-poster.reference-landing::after { content: none; display: none; animation: none; }
 .sbs-poster *, .sbs-poster *::before, .sbs-poster *::after { box-sizing: border-box; }
@@ -27,11 +33,12 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
 .sbs-poster .poster-hero {
   position: relative;
   isolation: isolate;
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto;
   justify-items: center;
-  padding: clamp(12px, 1.8vw, 25px) var(--inset) 0;
+  padding: clamp(12px, 1.8vw, 25px) var(--inset) .75rem;
   border-radius: inherit;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
@@ -59,17 +66,17 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
   margin: 0 auto; max-inline-size: none; color: #094d4e; letter-spacing: .14em; font-size: .82rem;
   font-weight: 800; line-height: 1.3; text-transform: uppercase;
 }
-.sbs-poster .brand-eyebrow img { inline-size: clamp(32px, 4.4vw, 60px); block-size: auto; }
+.sbs-poster .brand-eyebrow img { inline-size: clamp(32px, 8cqw, 44px); block-size: auto; }
 .sbs-poster #paired-title {
   color: #091b2a; margin: .02em 0; max-inline-size: none; font-weight: 800;
-  font-size: clamp(2.25rem, 5.5vw, 4.8rem); letter-spacing: -.055em; line-height: 1.04;
+  font-size: clamp(2.25rem, 8.4cqw, 3rem); letter-spacing: -.045em; line-height: 1.08;
 }
 .sbs-poster .brand-subtitle {
   max-inline-size: 32ch;
   margin: .24em auto .32em;
   color: #143d46;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.3rem, 1rem + 1.25vw, 2.2rem);
+  font-size: clamp(1.15rem, 4.4cqw, 1.55rem);
   font-style: italic;
   line-height: 1.24;
   text-wrap: balance;
@@ -86,8 +93,8 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
   grid-column: 1; grid-row: 2;
   position: relative; isolation: isolate;
   direction: ltr; display: flex; justify-content: center; align-items: end;
-  gap: 0; width: 100%; max-inline-size: 640px;
-  height: min(clamp(180px, 50vw, 340px), 70cqw);
+  gap: 0; width: 100%; max-inline-size: 470px;
+  height: min(245px, 58cqw);
   padding-block-end: 10px;
   overflow: hidden; pointer-events: none;
 }
@@ -111,7 +118,7 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
   display: grid; align-items: center; min-block-size: 48px; position: relative; justify-self: center; margin-block: .25rem .2rem; max-inline-size: 100%;
   padding: .15em .8em .2em; border: 3px solid white; border-radius: 2em;
   background: linear-gradient(#127d78, #064f54); box-shadow: 0 4px 10px #17333040; color: white;
-  font-weight: 800; line-height: 1.15; font-size: clamp(1.55rem, 3.4vw, 3rem); letter-spacing: -.035em;
+  font-weight: 800; line-height: 1.2; font-size: clamp(1.4rem, 5.6cqw, 1.85rem); letter-spacing: -.025em;
 }
 .sbs-poster .hero-question-role { margin-block: .15em .1em; font-size: .94rem; font-weight: 650; line-height: 1.3; letter-spacing: 0; }
 .sbs-poster .hero-question::before, .sbs-poster .hero-question::after {
@@ -123,16 +130,17 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
 }
 .sbs-poster .hero-question::after { left: auto; right: -.75em; transform: scaleX(-1); }
 .sbs-poster .poster-overview {
-  padding: var(--inset); display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 2fr);
-  align-items: center; gap: var(--inset);
+  padding: var(--inset); display: grid; grid-template-columns: minmax(0, 1fr);
+  align-content: center; gap: 1.25rem;
 }
-.sbs-poster #overview-title { margin: 0 0 .48em; font-size: clamp(1.18rem, 2vw, 1.85rem); line-height: 1.14; letter-spacing: -.035em; color: var(--ink); }
-.sbs-poster .poster-lead { margin: 0; max-inline-size: 52ch; padding-inline-start: .7em; border-inline-start: .24em solid #359d98; color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.sbs-poster #overview-title { margin: 0; font-size: clamp(1.25rem, 2vw, 1.8rem); line-height: 1.22; letter-spacing: -.025em; color: var(--ink); }
+.sbs-poster .poster-lead { margin: 0; max-inline-size: 52ch; color: var(--ink); font-size: 1rem; line-height: 1.6; }
 .sbs-poster .perspective-grid, .sbs-poster .role-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
 .sbs-poster .perspective-card {
   display: grid; position: relative; isolation: isolate; grid-template-rows: auto 1fr; align-items: stretch;
   min-block-size: 5.5rem; padding: 0;
-  overflow: hidden; border: 2px solid white; border-radius: 1.2rem; background: white;
+  overflow: hidden; border: 2px solid #96bfc2; border-radius: .9rem; background: white;
+  box-shadow: 0 3px 0 #c2dddf;
 }
 .sbs-poster .perspective-scene {
   --scene-ratio: 1.76;
@@ -172,8 +180,10 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
 }
 .sbs-poster .perspective-label {
   display: grid; place-items: center; min-inline-size: 0; min-block-size: 44px; width: 100%; max-inline-size: 100%;
-  padding: .4em .65em; background: white; font-size: 1rem; font-weight: 750; line-height: 1.35; text-align: center;
+  padding: .65em .55em; background: white; font-size: 1rem; font-weight: 750; line-height: 1.4; text-align: center;
 }
+.sbs-poster .perspective-card[data-role-tone="public"] .perspective-label { color: #064f54; background: #edf9f6; }
+.sbs-poster .perspective-card[data-role-tone="garda"] .perspective-label { color: #153e68; background: #edf4fc; }
 .sbs-poster .poster-learning { padding: 0 var(--inset) var(--inset); }
 .sbs-poster .learning-steps {
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); list-style: none;
@@ -208,9 +218,21 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
 .sbs-poster .poster-landing-action:hover { background: #043f43; }
 .sbs-poster .perspective-card:hover { border-color: var(--sea); }
 
+/* Keep the exact same hero column during the early paint and the completed
+   page. The overview then fills the reserved neighbouring column. */
+@media (min-width: 64rem) {
+  html[data-perspective] .sbs-poster.reference-landing {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+  .sbs-poster .poster-hero {
+    border-start-end-radius: 0;
+    border-end-start-radius: inherit;
+    border-inline-end: 1px solid var(--edge);
+  }
+  .sbs-poster .poster-overview { align-self: stretch; }
+}
+
 @container (max-width: 52rem) {
-  .sbs-poster .poster-overview { grid-template-columns: 1fr; }
-  .sbs-poster .poster-overview__text { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; align-items: center; }
   .sbs-poster .learning-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @container (max-width: 34rem) {
@@ -226,8 +248,6 @@ html[data-perspective] .sbs-poster.poster-perspective-section { padding: var(--i
     letter-spacing: 0;
   }
   .sbs-poster .hero-question::before, .sbs-poster .hero-question::after { display: none; }
-  .sbs-poster .poster-overview__text { display: block; }
-  .sbs-poster .perspective-grid { order: -1; }
   /* Captions grow below the scene, so wrapping never covers the characters. */
   .sbs-poster .perspective-card {
     grid-template-rows: auto 1fr;
@@ -298,6 +318,7 @@ html.contrast-high[data-perspective] .sbs-poster.poster-guide-section { --sea: #
 .contrast-high .sbs-poster :is(.brand-eyebrow,#paired-title,.brand-subtitle,#overview-title,.poster-lead,.learning-card h3) { color: #fff; }
 .contrast-high .sbs-poster :is(.learning-card,.perspective-card,.role-picker__item,.story-preview,.response-picker li) { color: white; background: #10171b; border-color: white; }
 .contrast-high .sbs-poster :is(.hero-question,.perspective-label,.poster-landing-action,.step-number,.response-picker b) { color: #000; background: #fff; }
+.contrast-high .sbs-poster .perspective-card[data-role-tone] .perspective-label { color: #000; background: #fff; }
 .contrast-high .sbs-poster .hero-question { margin-block-start: .5em; }
 @media (forced-colors: active) {
   .sbs-poster .brand-subtitle::after { content: none; }

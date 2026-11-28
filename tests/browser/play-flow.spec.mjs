@@ -5,7 +5,7 @@ const sharedState=page=>decodeState(new URL(page.url()).hash.slice(11));
 const currentTopic=page=>page.locator('.topic-filter[aria-pressed="true"]');
 
 for(const [entry,role] of [['./','public'],['garda/','garda']]){
- test(`${role} can start on Home and reach a decision before the illustration`,async({page})=>{
+ test(`${role} can start on Home, understand the scene and jump to its response controls`,async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(entry+'?lang=en');
@@ -19,14 +19,18 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   expect(sharedState(page).id).toBe(role+'-street');
   await expect(page.locator('.flow-role-bar')).toContainText(role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective');
   const first=page.locator('[data-action="paired-answer"]').first();
-  await expect(first).toBeInViewport();
+  const jump=page.locator('[data-decision-jump]');
+  await expect(jump).toBeVisible();
   const illustration=page.locator('.scene-explorer');
   const question=await page.locator('#choice-title').boundingBox();
   const panel=await illustration.boundingBox();
-  expect(question.y+question.height).toBeLessThan(panel.y);
-  await illustration.locator('summary').press('Enter');
+  expect(panel.y+panel.height).toBeLessThan(question.y);
+  await jump.press('Enter');
+  await expect(page.locator('#choice-title')).toBeFocused();
+  await expect(first).toBeInViewport();
+  await illustration.locator(':scope > summary').press('Enter');
   await expect(illustration.locator('.encounter-scene')).toBeHidden();
-  await illustration.locator('summary').press('Space');
+  await illustration.locator(':scope > summary').press('Space');
   await expect(illustration.locator('.encounter-scene')).toBeVisible();
  });
 
@@ -45,7 +49,10 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   await expect(page.locator('#feedback')).toBeFocused();
   await expect(page.locator('[data-action="paired-next"]')).toHaveText('Next decision');
   const answered=sharedState(page);
-  await page.getByRole('button',{name:'Compare the other side',exact:true}).click();
+  await page.locator('[data-action="paired-compare"]').click();
+  await expect(page.locator('.decision-comparison')).toHaveAttribute('open','');
+  expect(sharedState(page)).toEqual(answered);
+  await page.getByRole('button',{name:'Switch to the public perspective',exact:true}).click();
   await expect(page.locator('#choice-title')).toBeFocused();
   await expect(page.locator('.flow-role-bar')).toContainText('Exploring the public perspective');
   expect(sharedState(page)).toEqual({...answered,role:'public'});

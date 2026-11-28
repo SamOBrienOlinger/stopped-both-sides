@@ -1,6 +1,7 @@
 import {openNavigation} from './navigation.mjs';
 import {test,expect} from '@playwright/test';
 import {startEncounter,stateHash,decodeState,answer,continueEncounter} from '../../encounters/engine.mjs?v=site-repairs-20261125';
+import {translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 const cast={public:'public-2',garda:'garda-5'};
 for(const role of ['public','garda'])test(`${role}: facts, identity and variation precede decisions at phone and desktop widths`,async({page},testInfo)=>{
@@ -32,7 +33,13 @@ for(const role of ['public','garda'])test(`${role}: facts, identity and variatio
  }
  await page.locator('[data-action="paired-answer"]').first().click();const before=current(page);
  await page.locator('[data-action="paired-compare"]').click();
- expect(current(page).answers).toEqual(before.answers);expect(current(page).cast).toEqual(cast);expect(current(page).nodeId).toBe(before.nodeId);
+ await expect(page.locator('.decision-comparison')).toHaveAttribute('open','');
+ await expect(page.locator('.decision-comparison > summary')).toBeFocused();
+ expect(current(page)).toEqual(before);
+ expect(current(page).cast).toEqual(cast);
+ await page.locator('[data-action="paired-switch"]').click();
+ await expect(page.locator('#choice-title')).toBeFocused();
+ expect(current(page)).toEqual({...before,role:role==='public'?'garda':'public'});
  await page.locator('[data-action="paired-answer"]').first().click();
  await page.locator('[data-action="paired-next"]').click();
  while(!current(page).complete){await page.locator('[data-action="paired-answer"]').first().click();await page.locator('[data-action="paired-next"]').click();}
@@ -59,7 +66,11 @@ test('Topics, source navigation and returning-player actions are usable with enl
  await expect(youngTopic.locator('.source-card').first()).toBeVisible();
  await page.locator('.session-return a').click();expect(current(page)).toEqual(saved);
  await openNavigation(page);await page.locator('.header [data-reading-open]').click();await page.locator('#reading-size').selectOption('150');await page.locator('#reading-language').selectOption('ga');await page.locator('#reading-form [type="submit"]').click();
- await expect(page.locator('[data-action="paired-compare"]')).toHaveText('Déan comparáid leis an taobh eile');expect(current(page)).toEqual(saved);
+ await expect(page.locator('[data-action="paired-compare"]')).toHaveText(translateText('Compare this decision','ga'));expect(current(page)).toEqual(saved);
+ await page.locator('[data-action="paired-compare"]').click();
+ await expect(page.locator('.decision-comparison')).toHaveAttribute('open','');
+ await expect(page.locator('.decision-comparison > summary')).toBeFocused();
+ expect(current(page)).toEqual(saved);
  for(const width of [320,390,844]){await page.setViewportSize({width,height:width===844?390:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:testInfo.outputPath('irish-large-text.png'),fullPage:true});
  await openNavigation(page);await page.locator('.header [data-nav="play"]').click();

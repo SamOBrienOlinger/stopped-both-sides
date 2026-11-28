@@ -15,23 +15,26 @@ async function expectReadingOrder(page){
   const rect=node=>node.getBoundingClientRect();
   const art=rect(lead),story=rect(context),responses=rect(choices),root=rect(main);
   const oneScene=lead.querySelectorAll(':scope>.encounter-scene').length===1&&
-    main.querySelectorAll(':scope>.paired-game .encounter-scene').length===0;
+    main.querySelectorAll(':scope>.paired-game .encounter-scene').length===1;
+  const columns=story.right<=responses.left+1||responses.right<=story.left+1;
   return {
    present:true,
-   order:Boolean(context.compareDocumentPosition(choices)&Node.DOCUMENT_POSITION_FOLLOWING)&&
-    story.top<=responses.top+1&&Math.max(story.bottom,responses.bottom)<=art.top+1,
+   order:Boolean(context.compareDocumentPosition(lead)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+    Boolean(lead.compareDocumentPosition(choices)&Node.DOCUMENT_POSITION_FOLLOWING)&&
+    story.bottom<=art.top+1&&
+    (columns?Math.abs(story.top-responses.top)<=2:art.bottom<=responses.top+1),
    contained:art.left>=root.left-2&&art.right<=root.right+2,
    oneScene,
    fullWidth:document.documentElement.scrollWidth<=document.documentElement.clientWidth+2
   };
- }),{message:'story and responses appear before the illustration, with no horizontal overflow'}).toEqual({
+ }),{message:'context and its scene precede responses in reading order and sit beside them on desktop, without overflow'}).toEqual({
   present:true,order:true,contained:true,oneScene:true,fullWidth:true
  });
 }
 
 for(const path of ['./','garda/']){
  const role=path==='garda/'?'garda':'public';
- test(path+' all shared situations show the situation and choices before the illustration',async({page})=>{
+ test(path+' all shared situations pair their scene with context beside or before the response panel',async({page})=>{
   test.setTimeout(240000);
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const id of Object.keys(encounters)){

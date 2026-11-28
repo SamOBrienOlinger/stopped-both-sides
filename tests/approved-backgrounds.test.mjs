@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {backgroundImage,approvedBackgrounds,interiorBackground} from '../encounters/backgrounds.mjs?v=public-enquiry-20261125';
-import {renderScene,renderScenePreview,sceneDirections} from '../encounters/scenes.mjs?v=site-repairs-20261125';
+import {renderScene,renderScenePreview,sceneDirections} from '../encounters/scenes.mjs?v=redesign-20261128';
 import {startEncounter} from '../encounters/engine.mjs?v=site-repairs-20261125';
 import {encounters} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 test('All five background illustrations match their recorded responsive assets',()=>{

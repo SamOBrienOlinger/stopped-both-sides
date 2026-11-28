@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=readFileSync(new URL('../accessibility/start-position.js',import.meta.url),'utf8');
+const scopeSource=readFileSync(new URL('../storage-scope.js',import.meta.url),'utf8');
 
 function surface(){
  const listeners=new Map();
@@ -23,7 +24,7 @@ function surface(){
 // Execute the production classic script against a small browser host. These
 // tests vary lifecycle/input ordering; browser tests cover real trusted input
 // and layout. No controller logic is reimplemented in the fixture.
-function browser(type='reload',offset=480,{perspective='public',preferences={},sessionStorage,entryKey}={}){
+function browser(type='reload',offset=480,{perspective='public',preferences={},sessionStorage,entryKey,url='https://samobrienolinger.github.io/stopped-both-sides/'}={}){
  const attributes=new Set(type==='reload'?['data-start-position']:[]);
  let pendingOffset=null,initialShell=false;
  const parserObservers=new Set();
@@ -44,7 +45,7 @@ function browser(type='reload',offset=480,{perspective='public',preferences={},s
  const frames=new Map(),writes=[];let nextFrame=0;
  const host={...surface(),document,history:{scrollRestoration:type==='reload'?'manual':'auto'},
   localStorage:{getItem:key=>preferences[key]??null},sessionStorage,
-  location:{pathname:'/stopped-both-sides/',hash:'#encounter/choices'},
+  location:new URL(url+'#encounter/choices'),
   navigation:entryKey?{currentEntry:{key:entryKey}}:undefined,
   performance:{getEntriesByType:()=>[{type}]},innerHeight:800,scrollX:0,scrollY:offset,
   visualViewport:surface(),
@@ -61,6 +62,7 @@ function browser(type='reload',offset=480,{perspective='public',preferences={},s
   }
  };
  host.window=host;
+ runInNewContext(scopeSource,host,{filename:'storage-scope.js'});
  runInNewContext(source,host,{filename:'accessibility/start-position.js'});
  return {host,root,document,fonts,finishFonts,writes,controller:host.__stoppedPageStart,
   paint(){const callbacks=[...frames.values()];frames.clear();for(const callback of callbacks)callback();},
@@ -83,6 +85,31 @@ test('the initial layout uses the saved display preferences for its own edition'
   const {root}=browser('navigate',0,{preferences:{'garda-encounter-reading-v1:public':value}});
   assert.equal(root.style.getPropertyValue('--reading-size'),'');
  }
+});
+
+test('preview first paint and history hints use only the preview namespace',()=>{
+ const prefix='stopped-both-sides:redesign:',url='https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/review/';
+ const preferences={
+  'garda-encounter-reading-v1:public':'{"size":150,"contrast":"high","spacing":true,"motion":true}',
+  [prefix+'garda-encounter-reading-v1:public']:'{"size":115,"contrast":"standard","spacing":false,"motion":false}'
+ };
+ const hints=new Map([['stopped-history-range:entry','900']]);
+ const options={url,preferences,entryKey:'entry',sessionStorage:{
+  getItem:key=>hints.get(key)??null,setItem:(key,value)=>hints.set(key,value),removeItem:key=>hints.delete(key)
+ }};
+ const visit=browser('navigate',280,options);
+ assert.equal(visit.root.style.getPropertyValue('--reading-size'),'115%');
+ assert.deepEqual([...visit.root.classList],[],'production contrast and motion settings are not imported');
+ visit.host.emit('pagehide');
+ assert.equal(hints.get(prefix+'stopped-history-range:entry'),'280');
+ assert.equal(hints.get('stopped-history-range:entry'),'900');
+ const back=browser('back_forward',280,options);
+ assert.equal(back.root.style.getPropertyValue('--history-scroll-offset'),'280px');
+ assert.equal(hints.has(prefix+'stopped-history-range:entry'),false);
+ assert.equal(hints.get('stopped-history-range:entry'),'900');
+ delete preferences[prefix+'garda-encounter-reading-v1:public'];
+ const fresh=browser('navigate',0,options);
+ assert.equal(fresh.root.style.getPropertyValue('--reading-size'),'','a fresh preview does not fall back to production preferences');
 });
 
 test('parser readiness corrects a restored offset synchronously before the next frame',()=>{

@@ -1,5 +1,5 @@
-import {decodeState} from '../encounters/engine.mjs?v=casting-logos-20261127';
-import {createPreferences,defaults} from './preferences.mjs?v=learning-language-20261120';
+import {decodeState} from '../encounters/engine.mjs?v=redesign-20261128';
+import {createPreferences,defaults} from './preferences.mjs?v=redesign-20261128';
 import {createDialogController} from './dialog.mjs?v=learning-language-20261120';
 import {translateText,translateHTML,loadLanguage,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=casting-logos-20261127';
 import {languages,languageInfo,normaliseLanguage} from '../locales/languages.mjs';

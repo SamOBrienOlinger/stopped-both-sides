@@ -1,7 +1,8 @@
 import {encounters,roles} from './catalog.mjs?v=site-repairs-20261125';
-import {decodeState,encodeState} from './engine.mjs?v=casting-logos-20261127';
+import {decodeState,encodeState} from './engine.mjs?v=redesign-20261128';
 import {hasOwn} from '../compatibility.mjs';
 import {playLocation} from './play-navigation.mjs?v=site-repairs-20261125';
+import '../storage-scope.js?v=redesign-20261128';
 // This validated storage schema contains only JSON values; never requires structuredClone.
 const cloneProgress=progress=>JSON.parse(JSON.stringify(progress));
 export const STORAGE_KEY='garda-encounter-progress-v1';
@@ -120,7 +121,7 @@ export function mergeProgress(a,b){
  p.saved=[...(b.saved||[]),...(p.saved||[]).filter(entry=>!b.saved?.some(item=>sameSlot(item,entry)))];
  return p;
 }
-export const progressStorageKey=(siteRole='')=>STORAGE_KEY+(['public','garda'].includes(siteRole)?':'+siteRole:'');
+export const progressStorageKey=(siteRole='')=>globalThis.__stoppedStorage.key(STORAGE_KEY+(['public','garda'].includes(siteRole)?':'+siteRole:''));
 export function createProgressStore(storage,siteRole=''){
  const key=progressStorageKey(siteRole);
  let value=emptyProgress(),available=true;

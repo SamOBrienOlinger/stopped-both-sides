@@ -4,7 +4,7 @@ import {characters,charactersForSituation,changeCharacter,createCharacterPrefere
 import {discriminationEncounters} from '../encounters/discrimination.mjs?v=site-repairs-20261125';
 import {situationParticipants,participantLayout} from '../encounters/situation-cast.mjs?v=nia-public-20261123';
 import {startEncounter,answer,continueEncounter,switchRole,encodeState,decodeState} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {renderScene,renderScenePreview} from '../encounters/scenes.mjs?v=site-repairs-20261125';
+import {renderScene,renderScenePreview} from '../encounters/scenes.mjs?v=redesign-20261128';
 import {supportingCharacters} from '../encounters/supporting-characters.mjs';
 import {encounters} from '../encounters/catalog.mjs';
 import {originalSceneDetails} from '../encounters/original-scene-props.mjs';

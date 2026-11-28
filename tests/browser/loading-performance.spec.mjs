@@ -22,6 +22,8 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
      await expect(hero.locator('#paired-title')).toHaveAttribute('data-landing-reveal','complete');
      await hero.evaluate(element=>{
       window.__initialHero=element;
+      const bounds=element.getBoundingClientRect();
+      window.__initialHeroSize={width:bounds.width,height:bounds.height};
       window.__titleReplayed=false;
       const title=element.querySelector('#paired-title');
       new MutationObserver(()=>{if(title.dataset.landingReveal!=='complete')window.__titleReplayed=true;})
@@ -36,6 +38,10 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
     await expect(page.locator('#loading')).toHaveCount(0);
     await expect(page.locator('#paired-title')).toBeVisible();
     expect(await page.locator('.poster-hero').evaluate(element=>element===window.__initialHero)).toBe(true);
+    await expect.poll(()=>page.locator('.poster-hero').evaluate(element=>{
+     const bounds=element.getBoundingClientRect(),initial=window.__initialHeroSize;
+     return Math.max(Math.abs(bounds.width-initial.width),Math.abs(bounds.height-initial.height));
+    }),{message:'completing the homepage preserves the painted hero dimensions'}).toBeLessThanOrEqual(1);
     await expect(page.locator('.reference-landing .perspective-card')).toHaveCount(2);
     expect(await page.evaluate(()=>window.__titleReplayed)).toBe(false);
     expect(errors).toEqual([]);

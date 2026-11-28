@@ -1,20 +1,20 @@
-import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=scene-grounding-20261127';
-import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=scene-grounding-20261127';
+import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
+import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=redesign-20261128';
 import {hasOwn} from '../compatibility.mjs';
 import {focusControl,focusContext} from '../accessibility/focus.mjs?v=responsive-fixes-20261127';
 import {
  checkEvidenceResponse, decisionComparison, discussionGuide, discussionLink, evidenceCheck,
  practiceGoal, progressSkills, recapPractice, reviewExploration, situationStory, termsInDecision
-} from '../learning/play.mjs?v=casting-logos-20261127';
+} from '../learning/play.mjs?v=redesign-20261128';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=scene-grounding-20261127';
+import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=redesign-20261128';
 import {encounters,roles,roleLabels,sites,references} from './catalog.mjs?v=site-repairs-20261125';
-import {startEncounter,currentStage,switchRole,otherRole,answer,continueEncounter,revisit,changeAnswer,decodeState,encodeState,stateHash,fromOriginal} from './engine.mjs?v=casting-logos-20261127';
-import {createProgressStore,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,practiceState} from './progress.mjs?v=casting-logos-20261127';
-import {characters,characterFor,characterArtwork,createCast,changeCharacter,createCharacterPreferences} from './characters.mjs?v=casting-logos-20261127';
-import {renderScene,renderScenePreview} from './scenes.mjs?v=scene-grounding-20261127';
-import {situationRoleLabel} from './situation-cast.mjs?v=scene-grounding-20261127';
-import {characterContext,personalizeHTML} from './narrative.mjs?v=scene-grounding-20261127';
+import {startEncounter,currentStage,switchRole,otherRole,answer,continueEncounter,revisit,changeAnswer,decodeState,encodeState,stateHash,fromOriginal} from './engine.mjs?v=redesign-20261128';
+import {createProgressStore,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,practiceState} from './progress.mjs?v=redesign-20261128';
+import {characters,characterFor,characterArtwork,createCast,changeCharacter,createCharacterPreferences} from './characters.mjs?v=redesign-20261128';
+import {renderScene,renderScenePreview} from './scenes.mjs?v=redesign-20261128';
+import {situationRoleLabel} from './situation-cast.mjs?v=redesign-20261128';
+import {characterContext,personalizeHTML} from './narrative.mjs?v=redesign-20261128';
 import {variationFor,learningStatus,remainingDecisions,topicGroups} from './presentation.mjs?v=site-repairs-20261125';
 import {playHash,playLocation,topicsForPlay,topicForSituation,availableInPractice} from './play-navigation.mjs?v=site-repairs-20261125';
 import {ihrecGroundsUrl} from './discrimination.mjs?v=site-repairs-20261125';
@@ -172,11 +172,12 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  }
  function scenePanel(s,legacy=false){
   const open=main.querySelector?.('details.scene-explorer')?.open??true;
+  const castOpen=main.querySelector?.('details.scene-cast-details')?.open??false;
   return `<details class="scene-explorer" ${open||characterPickerTarget?'open':''}>
    <summary>Scene and characters</summary>
    ${characterPickerTarget?characterPicker(characterPickerTarget.role,storyCharacter(s,characterPickerTarget.role).id,true):''}
-   ${castDisplay(s)}
-   <div class="${legacy?'legacy-illustration':'paired-scene-lead'}">${renderScene(s,{compact:legacy})}</div>
+   <div class="${legacy?'legacy-illustration':'paired-scene-lead'}">${renderScene(s,{compact:legacy,layout:legacy?'wide':'column'})}</div>
+   <details class="scene-cast-details"${castOpen?' open':''}><summary>Characters in this situation</summary>${castDisplay(s)}</details>
   </details>`;
  }
  function modeOptions(mode,role,topic){
@@ -330,12 +331,16 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const comparisonOpen=previousComparison?.dataset.decision===encounter.id+'/'+stage.id&&previousComparison.open;
   return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">My progress</a></div>
    <div class="game-grid paired-game flow-game">
+    <div class="decision-overview">
     <section class="decision-context" aria-labelledby="scene-title">
      <p class="eyebrow">${esc(encounter.title)} · SHARED SCENE</p>
      ${variation?`<div class="variation-notice"><strong>${variation.label}</strong><p>${variation.detail}</p></div>`:''}
      <h1 id="scene-title">${esc(stage.title)}</h1>
      ${situationStory(encounter.id,stage.id,stage.scene)}
+     <button class="decision-jump" type="button" data-decision-jump data-action="paired-question">${esc(view.prompt)}</button>
     </section>
+    ${scenePanel(state)}
+    </div>
     <section class="decision-choices" aria-labelledby="choice-title">
      ${roleBar(state)}
      ${encounter.kind==='colleague-witness'?`<p class="witness-role-context">${esc(view.context)}</p>`:''}
@@ -350,7 +355,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
       <h2 id="feedback-title" class="feedback-takeaway">${esc(choice.feedback)}</h2>
       <div class="flow-feedback-actions">
        <button class="primary" data-action="paired-next">${choice.next==='end'?'View recap':'Next decision'}</button>
-       <div class="flow-secondary-actions"><button class="text-button" data-action="paired-compare">Compare the other side</button><button class="text-button" data-action="paired-change">Try another answer</button></div>
+       <div class="flow-secondary-actions"><button class="text-button" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button><button class="text-button" data-action="paired-change">Try another answer</button></div>
        
       </div>
       ${view.phrase?`<div class="phrase"><span>${state.role==='garda'?'A QUESTION TO CARRY FORWARD':encounter.originalId==='fair-treatment'?'SOMETHING TO REMEMBER':'WORDS YOU COULD USE'}</span>${esc(view.phrase)}</div>`:''}
@@ -363,7 +368,6 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    </div>
    ${decisionComparison(state,stage,comparisonOpen)}
    ${state.history.length?`<div class="paired-stage-footer">${routeTrail(state)}<button class="text-button" data-action="paired-back">← Revisit the previous stage</button></div>`:''}
-   ${scenePanel(state)}
    ${playHelp()}`;
  }
  function recap(){
@@ -481,6 +485,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(back&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)returnFocus=back.dataset.returnToPlay;
   const button=event.target.closest('button[data-action]');if(!button||!button.dataset.action.startsWith('paired-'))return false;
   const action=button.dataset.action,role=button.dataset.role||siteRole;
+  if(action==='paired-question'){focusControl(document.querySelector('#choice-title'));return true;}
   if(action==='paired-topic'){
    const list=playLocation(location.hash,siteRole)||{mode:'shared',role};
    const topic=list&&topicsForPlay(list.mode,list.role).find(item=>item.id===button.dataset.topic);
@@ -539,7 +544,15 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    document.querySelector('[data-character="'+state.cast[target]+'"]')?.focus({preventScroll:true});
    announce('Character changed. Your progress is unchanged.');return true;
   }
-  if(action==='paired-switch'||action==='paired-compare'){
+  if(action==='paired-compare'){
+   const comparison=main.querySelector('.decision-comparison');
+   if(comparison){
+    comparison.open=true;
+    comparison.scrollIntoView?.({block:'start',behavior:'instant'});
+    focusControl(comparison.querySelector('summary'));
+   }
+  }
+  else if(action==='paired-switch'){
    characterPickerTarget=null;navigate(switchRole(state),true,false);
    focusControl(document.querySelector(state.complete?'main h1':'#choice-title'));
    announce(state.role==='garda'?'Garda perspective':'Public perspective');

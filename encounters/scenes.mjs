@@ -1,13 +1,13 @@
-import {storyCharacter,fixedStoryCharacter} from './story-cast.mjs?v=scene-grounding-20261127';
-import {originalSceneDetails} from './original-scene-props.mjs?v=scene-grounding-20261127';
+import {storyCharacter,fixedStoryCharacter} from './story-cast.mjs?v=redesign-20261128';
+import {originalSceneDetails} from './original-scene-props.mjs?v=redesign-20261128';
 import {renderGroupAction} from './group-staging.mjs?v=scene-grounding-20261127';
 import {sceneActorLayout,sceneAnchorStyle,checkSceneArtwork} from './scene-layout.mjs?v=scene-grounding-20261127';
 import {backgroundImage,interiorBackground} from './backgrounds.mjs?v=gpo-flags-20261125';
 import {encounters,roles,roleLabels} from './catalog.mjs?v=site-repairs-20261125';
-import {characterFor,defaultCast} from './characters.mjs?v=casting-logos-20261127';
+import {characterFor,defaultCast} from './characters.mjs?v=redesign-20261128';
 import {sceneCharacterArtwork} from './scene-artwork.mjs?v=responsive-fixes-20261127';
 import {discriminationEncounters} from './discrimination.mjs?v=site-repairs-20261125';
-import {situationParticipants,participantLayout} from './situation-cast.mjs?v=scene-grounding-20261127';
+import {situationParticipants,participantLayout} from './situation-cast.mjs?v=redesign-20261128';
 
 // Selected characters share a setting only while the written encounter places
 // them together. Later notes and confidential advice use independent panels.
@@ -109,8 +109,13 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const places={'street':'On the street','bus-stop':'At the bus stop',station:'At the station','advice-room':'Time to reflect','meeting-room':'Reviewing the encounter',square:'In the community','football-ground':'Outside the football ground','bicycle-workshop':'At the bicycle repair workshop','exhibition-entrance':'At the exhibition entrance','community-fair':'At the community fair','food-festival':'At the food festival entrance','community-hall':'At the community hall','closed-shop':'Outside the closed shop','flat-entrance':'Outside the flats'};
 export const sceneAssets=Object.keys(places);
 
-function stageImageSizes(compact,outdoorSplit=false){
+function stageImageSizes(compact,outdoorSplit=false,column=false){
  if(compact)return 'auto, (max-width: 38rem) calc(100vw - 3rem), 35rem';
+ // The redesign places the shared scene in the narrative column on desktop.
+ // Keep full-width hints for practice, recap and standalone scene renderers.
+ if(column)return outdoorSplit
+  ? '(min-width: 80rem) 16rem, (min-width: 56rem) calc(22.25vw - 1.5rem), (min-width: 41.25rem) calc(50vw - 2rem), calc(100vw - 4rem)'
+  : '(min-width: 80rem) 32rem, (min-width: 56rem) calc(44.5vw - 3rem), calc(100vw - 4rem)';
  // Outdoor split panels stack on phones. Portrait indoor panels crop a
  // full-width source horizontally to preserve its height behind the cast.
  if(outdoorSplit)return '(max-width: 41.25rem) calc(100vw - 3rem), (max-width: 71rem) calc(50vw - 1.5rem), 34rem';
@@ -123,9 +128,10 @@ function backdrop(place,art,{sizes,lazy}){
  return `<img class="scene-backdrop" src="${image.src}"${responsive} alt="" width="${image.width}" height="${image.height}" decoding="async"${lazy?' loading="lazy"':''}>`;
 }
 
-function sceneActor(role,id,anchor,lazy,{key=role,number=null,character=characterFor(role,id)}={}){
+function sceneActor(role,id,anchor,lazy,{key=role,number=null,character=characterFor(role,id),column=false}={}){
  const art=sceneCharacterArtwork(character);
- const responsive=art.srcset?` srcset="${art.srcset}" sizes="${lazy?'auto, ':''}(max-width: 71rem) ${anchor.width}vw, ${anchor.width*.68}rem"`:'';
+ const sizes=column?`(min-width: 80rem) ${anchor.width*.32}rem, (min-width: 56rem) ${anchor.width*.445}vw, ${anchor.width}vw`:`(max-width: 71rem) ${anchor.width}vw, ${anchor.width*.68}rem`;
+ const responsive=art.srcset?` srcset="${art.srcset}" sizes="${lazy?'auto, ':''}${sizes}"`:'';
  return `<div class="scene-actor scene-actor--${role}" data-scene-character="${id}" data-scene-role="${key}" style="${sceneAnchorStyle(anchor)}${anchor.layer?'z-index:'+anchor.layer+';':''}" aria-hidden="true"><div class="scene-sprite"><img src="${art.src}"${responsive} width="${art.width}" height="${art.height}" alt="" decoding="async"${lazy?' loading="lazy"':''} style="${art.style}"></div>${number?'<span class="scene-person-number">'+number+'</span>':''}</div>`;
 }
 
@@ -152,17 +158,17 @@ export function renderScenePreview(id,{cast=defaultCast(),authored=false}={}){
  });
 }
 
-function supportingActors(details,lazy){
- return details.supporting.map(({role,key,character,anchor})=>sceneActor(role,character.id,anchor,lazy,{key,character})).join('')+details.props;
+function supportingActors(details,lazy,column=false){
+ return details.supporting.map(({role,key,character,anchor})=>sceneActor(role,character.id,anchor,lazy,{key,character,column})).join('')+details.props;
 }
 
-function renderSituationScene(state,m,compact){
+function renderSituationScene(state,m,compact,column=false){
  const participants=situationParticipants(state.id,state.cast,{nodeId:m.nodeId});
  if(!participants)return null;
  const art=backgroundImage(m.place,{group:true});
  checkSceneArtwork(m.place,art?.name||null);
- const actors=participants.map((participant,index)=>sceneActor(participant.role,participant.characterId,participantLayout(m.place,participants,index),compact,participant)).join('')+renderGroupAction(state.id,m.nodeId,participants,m.place);
- const image=locationArt(m.place,art,actors,{className:'scene-location--group',sizes:stageImageSizes(compact),lazy:compact});
+ const actors=participants.map((participant,index)=>sceneActor(participant.role,participant.characterId,participantLayout(m.place,participants,index),compact,{...participant,column})).join('')+renderGroupAction(state.id,m.nodeId,participants,m.place);
+ const image=locationArt(m.place,art,actors,{className:'scene-location--group',sizes:stageImageSizes(compact,false,column),lazy:compact});
  const cards=participants.map(participant=>{
   const {key,role,label,character,number,playable}=participant;
   const badge='<span class="scene-roster-number" aria-hidden="true">'+number+'</span>';
@@ -191,8 +197,8 @@ export function sceneModel(state,{step=null}={}){
 }
 
 export function renderScene(state,options={}){
- const m=sceneModel(state,options),compact=!!options.compact;
- const situationScene=renderSituationScene(state,m,compact);
+ const m=sceneModel(state,options),compact=!!options.compact,column=options.layout==='column';
+ const situationScene=renderSituationScene(state,m,compact,column);
  if(situationScene)return situationScene;
  const outdoorSplit=m.separate&&!!(backgroundImage(m.place)||backgroundImage(m.otherPlace));
  const location=(place,members,side='')=>{
@@ -214,11 +220,11 @@ export function renderScene(state,options={}){
   }).join('');
   const actors=members.map(role=>{
    const character=people[role];
-   return sceneActor(role,character.id,anchors[role],compact,{character});
-  }).join('')+supportingActors(details,compact);
+   return sceneActor(role,character.id,anchors[role],compact,{character,column});
+  }).join('')+supportingActors(details,compact,column);
   const image=locationArt(place,art,actors,{
    className:(members.length===1?'scene-location--solo ':'')+side,
-   sizes:stageImageSizes(compact,outdoorSplit),lazy:compact
+   sizes:stageImageSizes(compact,outdoorSplit,column),lazy:compact
   });
   return '<figure class="scene-panel">'+image+'<figcaption class="scene-cast-names" data-scene-label-track data-label-layout="stacked">'+names+'</figcaption></figure>';
  };

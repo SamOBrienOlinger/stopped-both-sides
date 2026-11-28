@@ -1,4 +1,4 @@
-import {characters,characterFor,charactersForSituation,castForSituation} from './characters.mjs?v=casting-logos-20261127';
+import {characters,characterFor,charactersForSituation,castForSituation} from './characters.mjs?v=redesign-20261128';
 import {supportingCharacters} from './supporting-characters.mjs?v=scene-grounding-20261127';
 import {stageGroup,groupMark} from './group-staging.mjs?v=scene-grounding-20261127';
 import {sceneGroupLayout} from './scene-layout.mjs?v=scene-grounding-20261127';

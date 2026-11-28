@@ -198,6 +198,7 @@ for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${lan
   expect(switcher.y).toBeGreaterThanOrEqual(bar.y+bar.height);
   expect(switcher.x).toBeGreaterThanOrEqual(bar.x);
   expect(switcher.x+switcher.width).toBeLessThanOrEqual(bar.x+bar.width);
+  await page.locator('.scene-cast-details > summary').click();
   const castGroup=page.locator('.scene-explorer .encounter-cast'),castWidth=(await castGroup.boundingBox()).width;
   const names=await castGroup.locator('.cast-character').evaluateAll(cards=>cards.map(card=>{
    const name=card.querySelector('strong'),box=card.getBoundingClientRect(),text=name.getBoundingClientRect();

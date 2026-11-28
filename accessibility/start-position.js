@@ -5,7 +5,8 @@
  root.setAttribute('data-scripted','');
  // Honor the reader's display preferences as soon as CSS arrives.
  try{
-  const saved=JSON.parse(localStorage.getItem('garda-encounter-reading-v1:'+root.dataset.perspective));
+  const key=globalThis.__stoppedStorage.key('garda-encounter-reading-v1:'+root.dataset.perspective);
+  const saved=JSON.parse(localStorage.getItem(key));
   if([115,130,150].includes(saved?.size))root.style.setProperty('--reading-size',saved.size+'%');
   if(saved?.contrast==='high')root.classList.add('contrast-high');
   if(saved?.spacing===true)root.classList.add('reading-spacious');
@@ -17,7 +18,7 @@
  // document enough height for the browser's saved offset without scrolling it.
  function historyRange(){
   const entry=window.navigation?.currentEntry?.key;
-  return {key:'stopped-history-range:'+(entry||location.pathname),perEntry:!!entry};
+  return {key:globalThis.__stoppedStorage.key('stopped-history-range:'+(entry||location.pathname)),perEntry:!!entry};
  }
  if(restoringHistory){
   try{
