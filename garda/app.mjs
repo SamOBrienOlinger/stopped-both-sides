@@ -1,11 +1,11 @@
-import {createSiteSearch} from "../search/site-search.mjs?v=scene-grounding-20261127";
+import {createSiteSearch} from "../search/site-search.mjs?v=about-link-20261128";
 import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=responsive-fixes-20261127';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=casting-logos-20261127';
 import {createLayout} from '../accessibility/layout.mjs?v=responsive-fixes-20261127';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
 import {learningAbout,prototypeInput,firstTimeGuide} from '../learning/about.mjs?v=mobile-grounded-20261127';
 import {hasOwn} from '../compatibility.mjs';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=casting-logos-20261127';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=about-link-20261128';
 import {createMotion} from '../accessibility/motion.mjs?v=casting-logos-20261127';
 import {createEncounterMode} from '../encounters/ui.mjs?v=scene-grounding-20261127';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
@@ -62,7 +62,7 @@ ${prototypeInput('garda')}${learningAbout()} <section class="info-block importan
  <section class="info-block"><h2>Connected to the Garda Decision Making Model</h2><p>The learning prompts support gathering and checking information, assessing risk, considering the operational environment and legal powers, comparing options, and reviewing action. Human rights and ethics run through the decision.</p><p>This is an educational interpretation of the public framework. Members should use the current official model, policy and training in their work.</p>${sourceLinks(['model','ethics'])}</section>
  
  <details class="info-block privacy-disclosure"><summary>Information and privacy</summary><p>The resource asks for no account or incident details. Fictional choices, scores and a resume point are saved in this browser. The resource-site link carries this learning record to the companion site in the link. Review or clear local records under Scores & progress. Separate browsers do not automatically sync. There are no analytics or submissions to a application server. The hosting provider may keep standard access logs; external sources have their own privacy arrangements.</p></details>
- <section class="info-block"><h2>Two perspectives on an encounter</h2><p>Created by Sam O’Brien-Olinger / Sam Tim Solutions as a companion to the human and civil rights learning resource. The scenarios are invented and do not reproduce participants’ experiences from any cited study.</p><a class="text-button" href="${PUBLIC_COMPANION}" target="_blank" rel="noopener noreferrer">Visit the public perspective ↗</a></section><a href="#encounters" class="primary">Choose a situation →</a><p class="contribution-link"><a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer">Contact the project creator or contribute feedback ↗</a></p></div>`;
+ <section class="info-block"><h2>Two perspectives on an encounter</h2><p>Created by Sam O’Brien-Olinger / Sam Tim Solutions as a companion to the human and civil rights learning resource. The scenarios are invented and do not reproduce participants’ experiences from any cited study.</p><a class="text-button" href="${PUBLIC_COMPANION}" target="_blank" rel="noopener noreferrer">Visit the public perspective ↗</a></section><a href="#encounters" class="primary">Choose a situation →</a><p class="contribution-link">For more information go to <a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer"><strong>Sam Tim Solutions</strong></a></p></div>`;
 }
 function notFound(){return '<div class="content-page"><h1>This page was not found.</h1><p>Choose a situation or explore the evidence library.</p><a class="primary" href="#play">All situations</a></div>';}
 function render(focus=true,{position=focus}={}){

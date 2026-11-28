@@ -1,8 +1,8 @@
 import {encounters,references} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {accessibilityPage} from '../accessibility/ui.mjs?v=casting-logos-20261127';
+import {accessibilityPage} from '../accessibility/ui.mjs?v=about-link-20261128';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
-import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=casting-logos-20261127';
+import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=about-link-20261128';
 import {learningAbout,prototypeInput,firstTimeGuide} from '../learning/about.mjs?v=mobile-grounded-20261127';
 import {communitySources} from '../learning/community-resources.mjs?v=site-repairs-20261125';
 
