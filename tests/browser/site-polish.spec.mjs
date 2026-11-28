@@ -172,17 +172,27 @@ for(const {path,role} of cases){
     await page.setViewportSize({width,height});
     await expect.poll(()=>page.evaluate(()=>{
      const section=document.querySelector('.reference-landing');
-     const children=['#paired-title','#perspectives-title','.hero-question','.poster-overview','.learning-steps','.landing-role-actions']
-      .map(selector=>document.querySelector(selector)?.getBoundingClientRect());
+     const bounds=selector=>document.querySelector(selector)?.getBoundingClientRect();
+     const hero=bounds('.poster-hero'),overview=bounds('.poster-overview');
+     const guide=bounds('.poster-guide-section'),steps=bounds('.learning-steps'),actions=bounds('.landing-role-actions');
+     const heroChildren=['#paired-title','#perspectives-title','.hero-characters','.hero-question'].map(bounds);
+     const children=[...heroChildren,hero,overview,guide,steps,actions];
      const root=document.documentElement;
      const box=section.getBoundingClientRect();
+     const desktop=matchMedia('(min-width:64rem)').matches,rtl=getComputedStyle(section).direction==='rtl';
      return {
-      present:children.every(Boolean),
-      verticalOrder:children.every((rect,i)=>rect?.height>0&&(!i||children[i-1].bottom<=rect.top+2)),
+      present:children.every(rect=>rect?.height>0),
+      heroOrder:heroChildren.every((rect,i)=>rect&&(!i||heroChildren[i-1]?.bottom<=rect.top+2)),
+      overviewLayout:!!hero&&!!overview&&(desktop
+       ?(rtl?overview.right<=hero.left+2:hero.right<=overview.left+2)&&
+        Math.min(hero.bottom,overview.bottom)>Math.max(hero.top,overview.top)
+       :hero.bottom<=overview.top+2),
+      followingOrder:!!guide&&!!steps&&!!actions&&box.bottom<=guide.top+2&&
+       box.bottom<=actions.top+2&&guide.bottom<=actions.top+2&&steps.bottom<=actions.top+2,
       withinViewport:box.left>=-2&&box.right<=root.clientWidth+2,
       withinPage:section.scrollWidth<=section.clientWidth+2&&root.scrollWidth<=root.clientWidth+2
      };
-    })).toEqual({present:true,verticalOrder:true,withinViewport:true,withinPage:true});
+    })).toEqual({present:true,heroOrder:true,overviewLayout:true,followingOrder:true,withinViewport:true,withinPage:true});
    }
   }
  });

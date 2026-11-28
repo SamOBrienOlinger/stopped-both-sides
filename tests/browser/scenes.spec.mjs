@@ -149,7 +149,7 @@ test('Visual review: all characters, locations and separate perspectives',async(
   await page.setViewportSize({width:1366,height:900});
  }
 });
-for(const path of ['./','garda/'])test(`${path} medication scene shows the story and choices before the artwork on phones`,async({page},testInfo)=>{
+for(const path of ['./','garda/'])test(`${path} medication scene keeps the story, artwork and response controls in mobile reading order`,async({page},testInfo)=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  const state=reachStage('public-custody','custody-health',{public:'public-3',garda:'garda-4'});
  for(const width of [320,430]){
@@ -158,8 +158,8 @@ for(const path of ['./','garda/'])test(`${path} medication scene shows the story
   await expect(page.locator('.story-text')).toHaveText('Robin is due prescribed medication and is beginning to feel unwell. Robin has not yet told custody staff.');
   await expect(page.locator('#main')).not.toContainText('The learner knows this');
   const art=await page.locator('.paired-scene-lead').boundingBox(),context=await page.locator('.decision-context').boundingBox(),choices=await page.locator('.decision-choices').boundingBox();
-  expect(context.y+context.height,'the choices follow the situation text').toBeLessThanOrEqual(choices.y+1);
-  expect(choices.y+choices.height,'the illustration follows the responses').toBeLessThanOrEqual(art.y+1);
+  expect(context.y+context.height,'the illustration follows the situation text').toBeLessThanOrEqual(art.y+1);
+  expect(art.y+art.height,'the response controls follow the illustration').toBeLessThanOrEqual(choices.y+1);
   await page.locator('.decision-context').scrollIntoViewIfNeeded();
   await page.screenshot({path:testInfo.outputPath(`medication-decision-${width}.png`)});
   const scene=page.locator('.paired-scene-lead>.encounter-scene');await scene.scrollIntoViewIfNeeded();await loaded(scene);await characterGeometry(scene);

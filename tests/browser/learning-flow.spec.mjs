@@ -61,11 +61,22 @@ test('facts and the two perspectives are available without losing the decision',
  await expect(page.locator('#feedback')).toBeFocused();
  await expect(compare.locator('[data-role-tone="public"]')).not.toContainText('No answer yet');
  await expect(compare.locator('[data-role-tone="garda"]')).toContainText('No answer yet');
- await page.getByRole('button',{name:'Compare the other side',exact:true}).click();
- await expect(page.locator('#choice-title')).toBeFocused();
+ const before=decodeState(new URL(page.url()).hash.slice(11));
+ await compare.locator(':scope > summary').press('Enter');
+ await expect(compare).not.toHaveAttribute('open','');
+ const compareButton=page.locator('[data-action="paired-compare"]');
+ await expect(compareButton).toHaveText('Compare this decision');
+ await compareButton.click();
+ await expect(compare).toHaveAttribute('open','');
+ await expect(compare.locator(':scope > summary')).toBeFocused();
  const state=decodeState(new URL(page.url()).hash.slice(11));
+ expect(state).toEqual(before);
+ expect(state.role).toBe('public');
  expect(state.answers).toEqual({public:0,garda:null});
  expect(state.nodeId).toBe('search-start');
+ await page.locator('[data-action="paired-switch"]').click();
+ await expect(page.locator('#choice-title')).toBeFocused();
+ expect(decodeState(new URL(page.url()).hash.slice(11))).toEqual({...before,role:'garda'});
 });
 
 for(const [mode,url,answer] of [

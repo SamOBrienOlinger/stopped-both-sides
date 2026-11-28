@@ -1,12 +1,12 @@
 import {sites} from '../site.mjs';
-import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=scene-grounding-20261127';
+import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=redesign-20261128';
 
 const roles = ['public', 'garda'];
 const labels = {public: 'Public perspective', garda: 'Garda perspective'};
 const roleHref = role => new URL(`#encounters/${role}`, sites.public).href;
 
 function panel(role) {
-  return `<a class="perspective-card" href="${roleHref(role)}">
+  return `<a class="perspective-card" data-role-tone="${role}" href="${roleHref(role)}">
     <span class="perspective-scene perspective-scene--${role}" aria-hidden="true">
       <img class="panel-backdrop" src="${gpo(480)}" width="480" height="270" alt="" loading="lazy">
       ${figure(role === 'garda' ? 'publicBack' : 'public', 'panel-public')}
@@ -42,9 +42,9 @@ export function renderPosterLanding({siteRole, perspectiveIcon}) {
     <section class="poster-overview" aria-labelledby="overview-title">
       <div class="poster-overview__text">
         <h2 id="overview-title">Interactive learning about rights, choices and perspectives.</h2>
-        <p class="poster-lead landing-deck" data-poster-reveal>Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.</p>
       </div>
       <div class="perspective-grid">${roles.map(panel).join('')}</div>
+      <p class="poster-lead landing-deck" data-poster-reveal>Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.</p>
     </section>
   </article>
   <div class="sbs-poster poster-guide-section">

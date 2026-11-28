@@ -1,4 +1,4 @@
-import {characterFor,characters,charactersForSituation} from './characters.mjs?v=casting-logos-20261127';
+import {characterFor,characters,charactersForSituation} from './characters.mjs?v=redesign-20261128';
 
 // Register the opaque sole row of each source on the shared 97.5% floor.
 // This moves only transparent canvas padding; each figure keeps its size.

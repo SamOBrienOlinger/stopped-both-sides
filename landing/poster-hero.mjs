@@ -19,7 +19,7 @@ export function renderPosterHero() {
   return `<section class="poster-hero" aria-labelledby="paired-title">
       <picture class="scene-backdrop" aria-hidden="true">
         <img src="${gpo(960)}" srcset="${gpo(480)} 480w, ${gpo(960)} 960w, ${gpo(1600)} 1600w"
-          sizes="(min-width: 75rem) 72rem, 100vw" width="1600" height="900" fetchpriority="high" alt="">
+          sizes="(min-width: 64rem) 34rem, 100vw" width="1600" height="900" fetchpriority="high" alt="">
       </picture>
       <header class="poster-brand">
         <p class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56"></p>
@@ -45,7 +45,7 @@ export async function showEarlyHero() {
   if (!loading) return;
   const requested = new URLSearchParams(location.search).get('lang');
   if (requested !== 'en' && requested !== 'en-IE') {
-    const {createPreferences} = await import('../accessibility/preferences.mjs?v=learning-language-20261120');
+    const {createPreferences} = await import('../accessibility/preferences.mjs?v=redesign-20261128');
     let storage;
     try { storage = localStorage; } catch {}
     const preferences = createPreferences(storage, location.search, document.documentElement.dataset.perspective);

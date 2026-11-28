@@ -1,5 +1,6 @@
 import {gardaArtwork} from './garda-artwork.mjs?v=responsive-fixes-20261127';
 import {publicArtwork} from './public-artwork.mjs?v=responsive-fixes-20261127';
+import '../storage-scope.js?v=redesign-20261128';
 
 // Most situations allow any portrait. A stated age or gender must also match
 // the public character in the few situations where that person is the target.
@@ -60,11 +61,13 @@ export function changeCharacter(state,id,role=state?.role){
  return {...state,cast:{...state.cast,[role]:id}};
 }
 export const CHARACTER_STORAGE_KEY='stopped-both-sides:characters:v1';
+export const characterStorageKey=()=>globalThis.__stoppedStorage.key(CHARACTER_STORAGE_KEY);
 export function createCharacterPreferences(storage){
+ const key=characterStorageKey();
  let value=defaultCast();
- try{const saved=JSON.parse(storage?.getItem(CHARACTER_STORAGE_KEY)||'null');if(validCast(saved))value={public:saved.public,garda:saved.garda};}catch{}
+ try{const saved=JSON.parse(storage?.getItem(key)||'null');if(validCast(saved))value={public:saved.public,garda:saved.garda};}catch{}
  return {
   get value(){return value;},
-  choose(role,id){if(!characterFor(role,id))return;value={...value,[role]:id};try{storage?.setItem(CHARACTER_STORAGE_KEY,JSON.stringify(value));}catch{}}
+  choose(role,id){if(!characterFor(role,id))return;value={...value,[role]:id};try{storage?.setItem(key,JSON.stringify(value));}catch{}}
  };
 }

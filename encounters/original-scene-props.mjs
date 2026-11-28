@@ -1,5 +1,5 @@
 import {publicGestureArtwork} from './group-staging.mjs?v=scene-grounding-20261127';
-import {characterFor,charactersForSituation} from './characters.mjs?v=casting-logos-20261127';
+import {characterFor,charactersForSituation} from './characters.mjs?v=redesign-20261128';
 import {sceneActorLayout} from './scene-layout.mjs?v=scene-grounding-20261127';
 
 const position=(x,width,bottom)=>({x,width,bottom,labelSpace:2*Math.min(x,100-x)});

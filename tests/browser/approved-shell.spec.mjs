@@ -6,7 +6,7 @@ const actors = {public: 'alex', garda: 'aisling'};
 for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
   test(role + ': poster uses the approved pair, four learning steps and real role links', async ({page}, info) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    for (const [width, height] of [[390, 844], [1536, 1024]]) {
+    for (const [width, height] of [[390, 844], [1366, 768]]) {
       await page.setViewportSize({width, height});
       await page.goto(path + '?lang=en#play');
       const poster = page.getByRole('article', {name: 'Stopped: Both Sides'});
@@ -18,6 +18,16 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       await expect(subtitle).toBeVisible();
       await expect(question).toBeVisible();
       await expect(hero.getByRole('img', {name: /Alex and Garda Aisling.*GPO/})).toBeVisible();
+
+      if (width === 1366) {
+        for (const card of await poster.locator('.perspective-card').all()) {
+          await expect(card).toBeInViewport({ratio: 1});
+        }
+        const [scene, overview] = await Promise.all([
+          hero.boundingBox(), poster.locator('.poster-overview').boundingBox()
+        ]);
+        expect(overview.x, 'the invitation sits beside the illustrated scene').toBeGreaterThanOrEqual(scene.x + scene.width - 1);
+      }
 
       if (width === 390) {
         await poster.locator('.perspective-grid').scrollIntoViewIfNeeded();

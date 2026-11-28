@@ -13,7 +13,7 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
  assert.equal(pkg.name,'stopped-both-sides');
  const subtitle='An interactive learning resource for the public and Gardaí.';
- const shared=readFileSync(new URL('../encounters/ui.mjs?v=site-repairs-20261125',import.meta.url),'utf8');
+ const shared=readFileSync(new URL('../encounters/ui.mjs?v=redesign-20261128',import.meta.url),'utf8');
  assert.ok(shared.includes(subtitle));
  const landing=renderPosterLanding({siteRole:'public',perspectiveIcon:()=>''});
  assert.ok(landing.includes('Interactive learning about rights, choices and perspectives.'));

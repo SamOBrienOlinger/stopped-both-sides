@@ -1,7 +1,9 @@
 import {escapeHTML as esc} from '../locales/html.mjs';
 import {encounters, roles, roleLabels} from '../encounters/catalog.mjs?v=site-repairs-20261125';
-import {decodeState} from '../encounters/engine.mjs?v=casting-logos-20261127';
+import {decodeState} from '../encounters/engine.mjs?v=redesign-20261128';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
+import {characterArtwork} from '../encounters/characters.mjs?v=redesign-20261128';
+import {storyCharacter} from '../encounters/story-cast.mjs?v=redesign-20261128';
 import {
  discussionQuestions, evidenceTasks, openingPerspectives, practiceGoals, reviewBackground,
  reviewExamples, reviewQuestions, reviewScene, searchFigures, termFor
@@ -89,15 +91,28 @@ export function decisionComparison(state,stage,open=false){
   const view=stage.views[role];
   const index=state.answers[role];
   const context=opening?.[role]||view.context;
-  return '<section data-role-tone="'+role+'" class="decision-comparison-role">'+
-    '<h3>'+esc(roleLabels[role])+'</h3>'+
+  // The authored person can differ from the learner's avatar, and can change
+  // at a particular stage. Match the illustration rather than the saved ID.
+  const person=storyCharacter(state,role,stage.id),art=characterArtwork(person);
+  const titleId='comparison-role-'+role;
+  const name=person.descriptive?'<span>'+esc(person.name)+'</span>':'<bdi data-no-translate>'+esc(person.name)+'</bdi>';
+  return '<section data-role-tone="'+role+'" class="decision-comparison-role" aria-labelledby="'+titleId+'"'+(role===state.role?' data-current-role="true"':'')+'>'+
+    '<div class="comparison-person">'+
+      '<span class="comparison-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
+       '<span class="character-image"><img src="'+esc(art.src)+'" width="'+art.width+'" height="'+art.height+'" alt="" loading="lazy" decoding="async" style="'+esc(art.style)+'"></span>'+
+      '</span>'+
+      '<div class="comparison-person-copy"><h3 id="'+titleId+'">'+esc(roleLabels[role])+'</h3>'+
+       '<p class="comparison-name">'+name+'</p>'+
+       (role===state.role?'<span class="comparison-current">Current perspective</span>':'')+
+      '</div>'+
+    '</div>'+
     (context&&context!==stage.scene?'<p class="comparison-role-context">'+esc(context)+'</p>':'')+
-    '<p><strong>This role’s question</strong><br>'+esc(view.prompt)+'</p>'+
-    '<p><strong>Your answer</strong><br>'+
+    '<p class="comparison-prompt"><strong>This role’s question</strong><br>'+esc(view.prompt)+'</p>'+
+    '<p class="comparison-answer"><strong>Your answer</strong><br>'+
     (index===null?'No answer yet':esc(view.choices[index].text))+'</p>'+
    '</section>';
  }).join('');
- return '<details class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
+ return '<details id="decision-comparison" class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
   '<summary>Compare this decision</summary>'+
   (opening?'':'<p class="comparison-context">'+esc(stage.scene)+'</p>')+
   '<div class="comparison-roles">'+columns+'</div></details>';
