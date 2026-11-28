@@ -175,12 +175,17 @@ for(const [path,role] of editions)test(`${role} landing: hero, both perspective 
  await page.setViewportSize(devices[0]);await ready(page,path);
  const locations=page.locator('.poster-hero,.perspective-scene,.story-preview__scene');
  await expect(locations).toHaveCount(4);
- await page.locator('.sbs-poster img').evaluateAll(async images=>{
-  images.forEach(image=>image.loading='eager');await Promise.all(images.map(image=>image.decode()));
- });
+ const posterImages=page.locator('.sbs-poster img');
+ await posterImages.evaluateAll(images=>{images.forEach(image=>image.loading='eager');});
  for(const device of devices){
   await page.setViewportSize(device);
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  // A responsive replacement can be pending while the old image still decodes.
+  // Wait for that request, then decode the selected images before measurement.
+  await expect.poll(()=>posterImages.evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0)),{
+   message:'Landing images must finish loading for the current viewport'
+  }).toBe(true);
+  await posterImages.evaluateAll(images=>Promise.all(images.map(image=>image.decode())));
   const result=await locations.evaluateAll(measureSceneGrounding,{surfaces:SCENE_GROUND_SURFACES,landing:true});
   expect(result.measurements.length+result.errors.filter(error=>error.issue==='scene measurement failed').length).toBe(4);
   errors.push(...result.errors.map(error=>({...error,viewport:device})));measurements.push({viewport:device,locations:result.measurements});
