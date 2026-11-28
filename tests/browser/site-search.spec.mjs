@@ -7,6 +7,29 @@ const phoneTest=test.extend({
  isMobile:async({browserName},use)=>use(browserName!=='firefox')
 });
 
+async function loadingPrivacySearchPoint(page){
+ // WebKit can suspend animation-frame actionability and fonts.ready while
+ // a deferred module is held. Poll the actual styled hit target with a timer.
+ const point=await page.waitForFunction(()=>{
+  const parsed=sheet=>{
+   try{
+    const rules=sheet?.cssRules;
+    return !!rules?.length&&[...rules].every(rule=>rule.type!==CSSRule.IMPORT_RULE||parsed(rule.styleSheet));
+   }catch{return false;}
+  };
+  const button=document.querySelector('html.privacy-page #site-search-trigger');
+  const links=[...document.querySelectorAll('link[rel~="stylesheet"]')];
+  if(!button||button.disabled||!links.length||!links.every(link=>parsed(link.sheet)))return false;
+  const style=getComputedStyle(button),box=button.getBoundingClientRect();
+  const font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  if(style.visibility!=='visible'||Number(style.opacity)===0||box.width<=0||box.height<=0||
+   !document.fonts.check(font))return false;
+  const x=box.left+box.width/2,y=box.top+box.height/2;
+  return button.contains(document.elementFromPoint(x,y))?{x,y}:false;
+ },undefined,{polling:50,timeout:10000});
+ return point.jsonValue();
+}
+
 for(const [path,role] of [['./','public'],['garda/','garda']]){
  phoneTest(`${role}: enlarged navigation leaves reading space and Search keeps its focused field visible on resize`,async({page})=>{
   await page.setViewportSize({width:280,height:653});
@@ -193,7 +216,8 @@ for(const role of ['public','garda']){
   try{
    await page.goto('privacy.html?perspective='+role+'&lang=fr',{waitUntil:'commit'});
    const privacy=page.locator('html.privacy-page');
-   await privacy.locator('#site-search-trigger').click();
+   const point=await loadingPrivacySearchPoint(page);
+   await page.mouse.click(point.x,point.y);
    await expect(privacy).toHaveAttribute('data-search-pending','');
    await expect(privacy.locator('#site-search-input')).toHaveCount(0);
   }finally{release();}
@@ -207,6 +231,68 @@ for(const role of ['public','garda']){
   await input.fill('legitimate interest in responding');
   await expect(dialog.locator('.site-search-result[href*="privacy.html"]')).toBeVisible();
   expect(errors).toEqual([]);
+ });
+ test(`${role}: privacy Search retains a pointer click while navigation is translated`,async({page},testInfo)=>{
+  await page.setViewportSize({width:1440,height:900});
+  // Let the document finish loading before splitting the native pointer
+  // sequence. A held head-module response can suspend WebKit's mouse.move.
+  // The later import still executes the unmodified production translation.
+  await page.route(url=>url.pathname.endsWith('/search/privacy-search.mjs')&&
+   !url.searchParams.has('pointer-transition'),async route=>{
+   const url=new URL(route.request().url());url.searchParams.set('pointer-transition','1');
+   await route.fulfill({contentType:'text/javascript',
+    body:`window.__startPrivacyTranslation=()=>import(${JSON.stringify(url.href)});`});
+  });
+  await page.goto('privacy.html?perspective='+role+'&lang=fr');
+  await page.evaluate(()=>document.fonts.ready);
+  const privacy=page.locator('html.privacy-page'),trigger=privacy.locator('#site-search-trigger');
+  const point=await loadingPrivacySearchPoint(page);
+  const pressedLabel=await trigger.evaluateHandle(button=>button.firstChild);
+  const sample=()=>page.evaluate(({point,label})=>{
+   const button=document.querySelector('#site-search-trigger'),box=button.getBoundingClientRect();
+   const hit=document.elementFromPoint(point.x,point.y);
+   return {language:document.documentElement.lang,text:button.textContent,box:box.toJSON(),
+    containsPoint:point.x>=box.left&&point.x<=box.right&&point.y>=box.top&&point.y<=box.bottom,
+    hitTarget:hit?.id||hit?.nodeName,labelConnected:label.isConnected,labelUnchanged:button.firstChild===label};
+  },{point,label:pressedLabel});
+  await page.evaluate(()=>{
+   window.__privacyPointerEvents=[];
+   for(const type of ['pointerdown','mousedown','pointerup','mouseup','click'])
+    document.addEventListener(type,event=>window.__privacyPointerEvents.push({
+     type:event.type,target:event.target.id||event.target.nodeName,isTrusted:event.isTrusted,
+     x:event.clientX,y:event.clientY,language:document.documentElement.lang
+    }),true);
+  });
+  const samples={point};let pointerDown=false;
+  try{
+   await expect(privacy).toHaveAttribute('lang','en-IE');
+   await expect(trigger).toHaveText('Search');
+   samples.english=await sample();
+   expect(samples.english).toMatchObject({containsPoint:true,hitTarget:'site-search-trigger',
+    labelConnected:true,labelUnchanged:true});
+   await page.mouse.move(point.x,point.y);
+   await page.mouse.down();pointerDown=true;
+   expect(await page.evaluate(()=>window.__privacyPointerEvents.find(event=>event.type==='mousedown')))
+    .toMatchObject({target:'site-search-trigger',isTrusted:true});
+   await page.evaluate(async()=>{await window.__startPrivacyTranslation();});
+   await expect(privacy).toHaveAttribute('lang','fr');
+   samples.translated=await sample();
+   expect(samples.translated).toMatchObject({containsPoint:true,hitTarget:'site-search-trigger',
+    labelConnected:true,labelUnchanged:true});
+   // Release at the original English target, without following its new label.
+   await page.mouse.up();pointerDown=false;
+   expect(await page.evaluate(()=>window.__privacyPointerEvents.find(event=>event.type==='click')))
+    .toMatchObject({target:'site-search-trigger',isTrusted:true,language:'fr'});
+   await expect(privacy.locator('#site-search-input')).toBeFocused();
+   await expect(privacy.locator('#site-search-dialog')).toHaveAttribute('lang','fr');
+  }finally{
+   if(pointerDown&&!page.isClosed())await page.mouse.up();
+   samples.events=await page.evaluate(()=>window.__privacyPointerEvents).catch(error=>({error:error.message}));
+   await testInfo.attach('privacy-pointer-translation.json',{
+    body:Buffer.from(JSON.stringify(samples)),contentType:'application/json'
+   });
+   await pressedLabel.dispose();
+  }
  });
 }
 
@@ -276,7 +362,8 @@ test('A first click on the loading privacy notice opens search after the request
  await page.route(/\/privacy-search\.mjs(?:\?|$)/,async route=>{await hold;await route.continue();});
  await page.goto('privacy.html?lang=ar&perspective=garda',{waitUntil:'commit'});
  try{
-  await page.locator('#site-search-trigger').click();
+  const point=await loadingPrivacySearchPoint(page);
+  await page.mouse.click(point.x,point.y);
   await expect(page.locator('html')).toHaveAttribute('data-search-pending','');
  }finally{release();}
  await expect(page.locator('#site-search-input')).toBeFocused();

@@ -24,7 +24,7 @@
 <p align="center">
   <strong>34</strong> shared situations &nbsp; · &nbsp;
   <strong>99</strong> decision stages &nbsp; · &nbsp;
-  <strong>19</strong> characters &nbsp; · &nbsp;
+  <strong>19</strong> selectable characters &nbsp; · &nbsp;
   <strong>9</strong> languages
 </p>
 
