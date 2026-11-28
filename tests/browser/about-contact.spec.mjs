@@ -41,13 +41,24 @@ for(const path of ['./','garda/']){
     await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));
     for(const width of [320,1366]){
      await page.setViewportSize({width,height:844});
+     await note.evaluate(element=>{
+      const bounds=element.getBoundingClientRect();
+      window.scrollTo({left:window.scrollX,top:window.scrollY+bounds.top-(window.innerHeight-bounds.height)/2,behavior:'instant'});
+     });
      await expect.poll(()=>note.evaluate(element=>{
       const bounds=element.getBoundingClientRect(),viewport=document.documentElement.clientWidth;
-      const fragments=[...element.querySelector('a').getClientRects()];
-      return element.clientWidth>0&&element.scrollWidth<=element.clientWidth+2&&
-       bounds.left>=-1&&bounds.right<=viewport+1&&fragments.length>0&&
-       fragments.every(box=>box.width>0&&box.left>=bounds.left-1&&box.right<=bounds.right+1);
-     }),{message:`${id} information link fits at ${width}px with enlarged text`}).toBe(true);
+      const paragraph={left:bounds.left,right:bounds.right,clientWidth:element.clientWidth,scrollWidth:element.scrollWidth};
+      const rectangles=[...element.querySelector('a').getClientRects()].map(({left,right,width,height})=>({left,right,width,height}));
+      // Inline layout can include empty continuation fragments, including in RTL text.
+      const fragments=rectangles.filter(box=>box.width>0&&box.height>0),issues=[];
+      if(paragraph.clientWidth<=0||paragraph.scrollWidth>paragraph.clientWidth+2)issues.push({issue:'paragraph is collapsed or scrolls horizontally',paragraph});
+      if(paragraph.left< -1||paragraph.right>viewport+1)issues.push({issue:'paragraph leaves viewport',paragraph,viewport});
+      if(!fragments.length)issues.push({issue:'link has no nonempty fragments',rectangles});
+      for(const fragment of fragments){
+       if(fragment.left<paragraph.left-1||fragment.right>paragraph.right+1)issues.push({issue:'link fragment leaves paragraph',paragraph,fragment});
+      }
+      return issues;
+     }),{message:`${id} information link fits at ${width}px with enlarged text`}).toEqual([]);
     }
    });
   }
