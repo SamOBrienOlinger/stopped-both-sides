@@ -2,6 +2,7 @@ import {encounters,roles} from './catalog.mjs?v=site-repairs-20261125';
 import {decodeState,encodeState} from './engine.mjs?v=redesign-20261128';
 import {hasOwn} from '../compatibility.mjs';
 import {playLocation} from './play-navigation.mjs?v=site-repairs-20261125';
+import {validPathwayReturn} from '../learning/pathways-data.mjs?v=civic-redesign-20261129-1';
 import '../storage-scope.js?v=redesign-20261128';
 // This validated storage schema contains only JSON values; never requires structuredClone.
 const cloneProgress=progress=>JSON.parse(JSON.stringify(progress));
@@ -30,7 +31,7 @@ function savedEntry(mode,token,returnTo){
  const state=mode==='practice'?practiceState(token):mode==='shared'?decodeState(token):null;
  if(!state)return null;
  const list=typeof returnTo==='string'?playLocation(returnTo,state.role):null;
- const matchesList=list&&(mode==='shared'||list.mode==='practice'&&list.role===state.role);
+ const matchesList=list&&(mode==='shared'||list.mode==='practice'&&list.role===state.role)||mode==='shared'&&validPathwayReturn(returnTo,state.id);
  return {mode,token,id:state.id,role:state.role,complete:state.complete,returnTo:matchesList?returnTo:''};
 }
 

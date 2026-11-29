@@ -8,7 +8,7 @@ const arrest=stateHash(startEncounter('public-arrest','garda',{cast:{public:'pub
 const invitation=[
  'Stopped: Both Sides',
  'One situation. Two perspectives.',
- 'Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.'
+ 'Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.'
 ];
 const invitationText='#paired-title, #perspectives-title, .landing-deck';
 async function captureLanding(page,path){
@@ -310,10 +310,10 @@ for(const path of paths){
   }),'the actual Home return exposes the focused heading before any capture scroll').toEqual({belowHeader:true,withinViewport:true});
   await captureLanding(page,testInfo.outputPath(`${label}-landing-return-focus-375.png`));
   await page.keyboard.press('Tab');
-  const firstLink=group.locator('.reference-landing .perspective-card').first();
-  await expect(firstLink).toBeFocused();
-  await expect(firstLink).toHaveCSS('outline-style','solid');
-  expect(await firstLink.evaluate(link=>parseFloat(getComputedStyle(link).outlineWidth))).toBeGreaterThanOrEqual(2);
+  const firstControl=group.locator('.reference-landing .poster-first-step');
+  await expect(firstControl).toBeFocused();
+  await expect(firstControl).toHaveCSS('outline-style','solid');
+  expect(await firstControl.evaluate(control=>parseFloat(getComputedStyle(control).outlineWidth))).toBeGreaterThanOrEqual(2);
 
   for(const lang of ['en','ar']){
    await page.goto(path+'?lang='+lang+'#play');

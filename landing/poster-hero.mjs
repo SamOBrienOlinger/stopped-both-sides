@@ -15,23 +15,35 @@ export function figure(role, className, hero = false) {
     ${hero ? 'data-poster-reveal' : 'loading="lazy"'}>`;
 }
 
-export function renderPosterHero() {
+export function renderPosterHero(siteRole = 'public') {
+  const role = siteRole === 'garda' ? 'garda' : 'public';
   return `<section class="poster-hero" aria-labelledby="paired-title">
-      <picture class="scene-backdrop" aria-hidden="true">
-        <img src="${gpo(960)}" srcset="${gpo(480)} 480w, ${gpo(960)} 960w, ${gpo(1600)} 1600w"
-          sizes="(min-width: 64rem) 34rem, 100vw" width="1600" height="900" fetchpriority="high" alt="">
-      </picture>
       <header class="poster-brand">
-        <p class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56"></p>
-        <h1 id="paired-title" lang="en-IE" dir="ltr" data-no-translate data-poster-reveal>Stopped: Both Sides</h1>
+        <div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
+          <h1 id="paired-title" lang="en-IE" dir="ltr" data-no-translate data-poster-reveal>Stopped: Both Sides</h1>
+        </div>
         <p class="brand-subtitle" id="perspectives-title" data-poster-reveal>One situation. Two perspectives.</p>
+        <p class="hero-intro landing-deck" data-poster-reveal>Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.</p>
+        <div class="hero-start">
+          <div class="hero-start-actions">
+            <button class="primary poster-first-step" data-action="paired-quick-start" data-id="${role}-street" data-role="${role}" data-role-tone="${role}" aria-describedby="hero-start-role">Try your first situation</button>
+            <a class="poster-browse" href="#encounters/${role}">Browse situations</a>
+          </div>
+          <p class="hero-start-role" id="hero-start-role">${role === 'garda' ? 'Garda perspective' : 'Public perspective'}</p>
+        </div>
       </header>
-      <div class="hero-characters" role="img" aria-label="Alex and Garda Aisling outside the GPO on O’Connell Street, Dublin.">
-        ${figure('public', 'hero-public', true)}${figure('garda', 'hero-garda', true)}
-      </div>
-      <div class="hero-question">
-        <span>What will you do?</span>
-      </div>
+      <figure class="hero-scene">
+        <div class="hero-artwork">
+          <picture class="scene-backdrop" aria-hidden="true">
+            <img src="${gpo(960)}" srcset="${gpo(480)} 480w, ${gpo(960)} 960w, ${gpo(1600)} 1600w"
+              sizes="(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 100vw" width="1600" height="900" fetchpriority="high" alt="">
+          </picture>
+          <div class="hero-characters" role="img" aria-label="Alex and Garda Aisling outside the GPO on O’Connell Street, Dublin.">
+            ${figure('public', 'hero-public', true)}${figure('garda', 'hero-garda', true)}
+          </div>
+        </div>
+        <figcaption class="hero-question"><span>What will you do?</span></figcaption>
+      </figure>
     </section>`;
 }
 
@@ -56,7 +68,23 @@ export async function showEarlyHero() {
   poster.className = 'reference-landing sbs-poster';
   poster.setAttribute('aria-labelledby', 'paired-title');
   poster.setAttribute('data-initial-poster', '');
-  poster.innerHTML = renderPosterHero();
+  poster.innerHTML = renderPosterHero(document.documentElement.dataset.perspective);
+  const start = poster.querySelector('.poster-first-step');
+  start.disabled = true;
+  start.setAttribute('aria-busy', 'true');
+  start.setAttribute('aria-describedby', 'hero-start-role loading');
   loading.parentElement.replaceWith(poster, loading);
+  // The normal renderer retains this exact hero and removes its early-paint
+  // marker only after event handlers exist. Keep the first action unavailable
+  // until that handover; its text and dimensions remain stable throughout.
+  const readiness = new MutationObserver(() => {
+    if (!poster.isConnected) { readiness.disconnect(); return; }
+    if (poster.hasAttribute('data-initial-poster')) return;
+    start.disabled = false;
+    start.removeAttribute('aria-busy');
+    start.setAttribute('aria-describedby', 'hero-start-role');
+    readiness.disconnect();
+  });
+  readiness.observe(poster.parentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-initial-poster']});
   syncLandingReveal(poster.parentElement);
 }

@@ -5,7 +5,7 @@ import {sources as gardaSources} from '../garda/sources.mjs?v=site-repairs-20261
 import {encounters,references,roles} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {pabiReport} from '../learning/pabi.mjs?v=pabi-privacy-20261122';
 import {languages} from '../locales/languages.mjs';
-import {loadLanguage,translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 test('The distinct 2025 PABI report has shared bibliographic details and explicit limits',()=>{
  assert.equal(publicSources.pabi.url,pabiReport.url);

@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {decodeState,startEncounter,stateHash} from '../../encounters/engine.mjs?v=casting-logos-20261127';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=casting-logos-20261127';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const cast={public:'public-9',garda:'garda-5'};
 const stateFrom=page=>decodeState(new URL(page.url()).hash.slice('#encounter/'.length).split('~')[0]);

@@ -121,7 +121,7 @@ test('Switching, answering, saving and recaps retain updated Garda characters',(
 test('Scene anchors, approved backgrounds and name dialogs are retained',()=>{
  const source=readFileSync(new URL('../encounters/scenes.mjs?v=redesign-20261128',import.meta.url),'utf8');
  const css=readFileSync(new URL('../encounters/scenes.css',import.meta.url),'utf8');
- const caption=readFileSync(new URL('../encounters/scene-labels.mjs?v=site-repairs-20261125',import.meta.url),'utf8');
+ const caption=readFileSync(new URL('../encounters/scene-labels.mjs?v=civic-redesign-20261129-1',import.meta.url),'utf8');
  assert.match(source,/backgroundImage\(place\)/);
  assert.match(source,/sceneActorLayout\(place,role/);
  assert.match(source,/scene-character-label/);

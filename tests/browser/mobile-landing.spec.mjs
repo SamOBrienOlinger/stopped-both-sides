@@ -140,6 +140,8 @@ function mobileLayout(view){
   const tagline=document.querySelector('#perspectives-title');
   const characters=document.querySelector('.hero-characters');
   readable(tagline,'home tagline');
+  readable(document.querySelector('.hero-intro'),'home introduction');
+  control(document.querySelector('.poster-first-step'),'first situation');
   if(!characters||!visible(characters))errors.push('home character art is missing');
   else if(box(tagline).bottom>box(characters).top+tolerance)errors.push('tagline covers home character art');
   const cards=[...document.querySelectorAll('.reference-landing .perspective-card')];
@@ -150,7 +152,7 @@ function mobileLayout(view){
    const sceneBox=box(scene),captionBox=box(caption),cardBox=box(card);
    if(sceneBox.width<44||sceneBox.height<44)errors.push('perspective '+index+': artwork collapsed');
    if(captionBox.height<43.5)errors.push('perspective '+index+': caption target smaller than 44px');
-   if(captionBox.top<sceneBox.bottom-tolerance)errors.push('perspective '+index+': caption covers artwork');
+   if(overlaps(captionBox,sceneBox))errors.push('perspective '+index+': caption covers artwork');
    if(!inside(sceneBox,cardBox)||!inside(captionBox,cardBox))errors.push('perspective '+index+': art or caption leaves card');
    readable(caption,'perspective '+index+' caption',{vertical:true});
    control(card,'perspective '+index+' link');

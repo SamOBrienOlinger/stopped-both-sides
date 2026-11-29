@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {encounters,roles,sites} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {decodeState,switchRole,stateHash,startEncounter,answer,continueEncounter} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {unpackProgress,progressTotals,progressStorageKey} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {unpackProgress,progressTotals,progressStorageKey} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {storyIdentity} from '../encounters/narrative.mjs?v=nia-public-20261123';
 import {siteRole,siteBase} from './site-fixture.mjs';
 const {scenarios}=await import(new URL(siteRole==='garda'?'data.mjs?v=link-audit-20261123':'data.mjs',siteBase));

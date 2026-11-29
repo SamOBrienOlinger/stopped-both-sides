@@ -1,16 +1,16 @@
 import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
-import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=redesign-20261128';
+import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=civic-redesign-20261129-1';
 import {hasOwn} from '../compatibility.mjs';
 import {focusControl,focusContext} from '../accessibility/focus.mjs?v=responsive-fixes-20261127';
 import {
- checkEvidenceResponse, decisionComparison, discussionGuide, discussionLink, evidenceCheck,
+ checkEvidenceResponse, comparisonRoleCards, decisionComparison, discussionGuide, discussionLink, evidenceCheck,
  practiceGoal, progressSkills, recapPractice, reviewExploration, situationStory, termsInDecision
-} from '../learning/play.mjs?v=redesign-20261128';
+} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=redesign-20261128';
+import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=civic-redesign-20261129-1';
 import {encounters,roles,roleLabels,sites,references} from './catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,currentStage,switchRole,otherRole,answer,continueEncounter,revisit,changeAnswer,decodeState,encodeState,stateHash,fromOriginal} from './engine.mjs?v=redesign-20261128';
-import {createProgressStore,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,practiceState} from './progress.mjs?v=redesign-20261128';
+import {createProgressStore,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,practiceState} from './progress.mjs?v=civic-redesign-20261129-1';
 import {characters,characterFor,characterArtwork,createCast,changeCharacter,createCharacterPreferences} from './characters.mjs?v=redesign-20261128';
 import {renderScene,renderScenePreview} from './scenes.mjs?v=redesign-20261128';
 import {situationRoleLabel} from './situation-cast.mjs?v=redesign-20261128';
@@ -18,6 +18,8 @@ import {characterContext,personalizeHTML} from './narrative.mjs?v=redesign-20261
 import {variationFor,learningStatus,remainingDecisions,topicGroups} from './presentation.mjs?v=site-repairs-20261125';
 import {playHash,playLocation,topicsForPlay,topicForSituation,availableInPractice} from './play-navigation.mjs?v=site-repairs-20261125';
 import {ihrecGroundsUrl} from './discrimination.mjs?v=site-repairs-20261125';
+import {renderPathways,renderTerms,homeLearningResources,learningLinks,pathwayFor} from '../learning/pathways.mjs?v=civic-redesign-20261129-1';
+import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=civic-redesign-20261129-1';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const resultText=r=>r?`${r[0]} / ${r[1]} · ${Math.round(r[0]/r[1]*100)}%`:'No completed route yet';
 const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>${ids.map(id=>{const s=references[id];return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`;}).join('')}</ul></details>`;
@@ -38,8 +40,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  const store=createProgressStore(browserStorage,siteRole);
  const characterPreferences=createCharacterPreferences(browserStorage),legacyCasts=new Map();
  let state=null,clearPending=false,clearChoice=null,characterPickerTarget=null,setupCharacterOpen=false;
+ let evidenceFigures; // Fictional slider values survive in-app reading changes; never persisted as learner records.
  let sharedReturn='',practiceReturn='',reopenedPractice=false,returnFocus=null;
- const handles=hash=>/^(encounters|encounter|practice|progress|discussion)(?:$|[~/])/.test(hash);
+ const handles=hash=>/^(encounters|encounter|practice|progress|discussion|pathways|research|terms)(?:$|[~/])/.test(hash);
  const defaultList=(mode,id,role)=>playHash(mode,role,topicForSituation(id));
  function siteHref(role,hash){
   if(role===siteRole)return hash;
@@ -70,6 +73,16 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   navigate(startEncounter(id,role,{characterId:characterPreferences.value[role]}));
   return true;
  }
+ function startPathwaySituation(pathwayId,id,role=siteRole){
+  if(!roles.includes(role)||!pathwayFor(pathwayId)?.encounters.includes(id))return false;
+  sharedReturn=`#pathways/${pathwayId}/${role}`;
+  characterPickerTarget=null;setupCharacterOpen=false;
+  const saved=store.value.saved.find(entry=>entry.mode==='shared'&&entry.id===id&&!entry.complete);
+  const previous=saved&&decodeState(saved.token);
+  const next=previous?(previous.role===role?previous:switchRole(previous)):startEncounter(id,role,{characterId:characterPreferences.value[role]});
+  navigate(next);
+  return true;
+ }
  function returnLink(label,mode='shared',original=getOriginalSession(),secondary=false){
   const role=mode==='shared'?state.role:siteRole;
   const id=mode==='shared'?state.id:siteRole+'-'+original.scenarioId;
@@ -77,7 +90,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const list=playLocation(href,role);
   const target=list?listHref(list.mode,list.role,list.topic):href;
   const cardId=list?.mode==='practice'&&encounters[id].origin===role?(encounters[id].originalId||id):id;
-  return `<a class="${label?`primary${secondary?' secondary':''}`:'text-button'}" data-return-to-play="${esc(cardId)}" href="${esc(target)}">${label||`← Back to browsing situations`}</a>`;
+  return `<a class="${label?`primary${secondary?' secondary':''}`:'text-button'}" data-return-to-play="${esc(cardId)}" href="${esc(target)}">${label||(target.startsWith('#pathways/')?'Back to your pathway':'← Back to browsing situations')}</a>`;
  }
  function focusReturnedList(){
   const returned=returnFocus;
@@ -135,6 +148,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  }
  main.addEventListener('scene-character-change',openCharacterPicker);
  main.addEventListener('change',checkEvidenceResponse);
+ main.addEventListener('input',event=>{
+  if(event.target.matches?.('[data-figure-input]')){const next=updateEvidenceExplorer(event.target,getLanguage());if(next)evidenceFigures=next;}
+ });
  function legacyState(original,targetRole=siteRole){
   const key=siteRole+'-'+original.scenarioId;
   if(!legacyCasts.has(key)){
@@ -223,7 +239,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    .map(group=>practice?{...group,encounters:group.encounters.filter(id=>availableInPractice(encounters[id],role))}:group);
   const openTopic=selectedTopic?.id||topicForSituation(practice&&returnFocus&&!encounters[returnFocus]?role+'-'+returnFocus:returnFocus)||'';
   const heading=selectedTopic?.title||(practice?'Practise one role at a time':returning?'Choose your next situation.':'Try your first situation.');
-  return `<section class="paired-picker simple-setup ${selectedTopic?'topic-selected':''}">
+  return `${learningLinks()}<section class="paired-picker simple-setup ${selectedTopic?'topic-selected':''}">
    <h1>${heading}</h1>
    <div class="setup-role"><strong>${perspectiveIcon(role)}<span>${role==='public'?'Public perspective':'Garda perspective'}</span></strong>
     <details><summary>Change starting role</summary><div class="role-picker" role="group" aria-label="Starting role">
@@ -311,6 +327,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      </div>
     </details>
    </section>
+   ${homeLearningResources()}
    ${topicExplorer(topicGroups,siteRole,group=>topicCards(group,siteRole,'h3'))}
    <div class="practice-panel">
    <details class="single-mode practice-shortcut">
@@ -341,10 +358,11 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
     </section>
     ${scenePanel(state)}
     </div>
-    <section class="decision-choices" aria-labelledby="choice-title">
+    <section class="decision-choices" aria-labelledby="choice-title" data-role-tone="${state.role}">
      ${roleBar(state)}
      ${encounter.kind==='colleague-witness'?`<p class="witness-role-context">${esc(view.context)}</p>`:''}
      <div class="prompt">
+      <p class="eyebrow decision-prompt-label">YOUR DECISION</p>
       <h2 id="choice-title" tabindex="-1">${esc(view.prompt)}</h2>
       ${choice?'<p>Your answer is recorded for this role.</p>':''}
      </div>
@@ -353,15 +371,16 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      ${choice?`<section class="feedback ${choice.review?'revisit':''}" id="feedback" tabindex="-1" aria-labelledby="feedback-title">
       <p class="eyebrow">YOUR LEARNING POINT</p>
       <h2 id="feedback-title" class="feedback-takeaway">${esc(choice.feedback)}</h2>
+      <div class="feedback-principle"><h3>Why this matters</h3><p>${esc(view.lesson)}</p></div>
+      ${view.phrase?`<div class="phrase"><span>${state.role==='garda'?'A QUESTION TO CARRY FORWARD':encounter.originalId==='fair-treatment'?'SOMETHING TO REMEMBER':'WORDS YOU COULD USE'}</span>${esc(view.phrase)}</div>`:''}
+      ${sourceLinks(view.refs)}
       <div class="flow-feedback-actions">
        <button class="primary" data-action="paired-next">${choice.next==='end'?'View recap':'Next decision'}</button>
        <div class="flow-secondary-actions"><button class="text-button" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button><button class="text-button" data-action="paired-change">Try another answer</button></div>
        
       </div>
-      ${view.phrase?`<div class="phrase"><span>${state.role==='garda'?'A QUESTION TO CARRY FORWARD':encounter.originalId==='fair-treatment'?'SOMETHING TO REMEMBER':'WORDS YOU COULD USE'}</span>${esc(view.phrase)}</div>`:''}
-      <details class="lesson"><summary>Why this matters</summary><p>${esc(view.lesson)}</p></details>
-      ${sourceLinks(view.refs)}
      </section>`:''}
+     ${!choice?'<button class="text-button comparison-prompt-trigger" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button>':''}
      ${choice?reviewExploration(encounter.id,stage.id):''}
      ${termsInDecision(encounter.id)}
     </section>
@@ -375,9 +394,35 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const last=state.history.at(-1);
   const lastAnswer=e.nodes[last.nodeId].views[last.continuedAs].choices[last.answers[last.continuedAs]].text;
   const highlights=[...new Set([0,Math.floor((state.history.length-1)/2),state.history.length-1])].map(i=>e.nodes[state.history[i].nodeId].views[state.role].lesson);
-  return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">Saved progress</a></div>${roleBar(state)}${characterPickerTarget?characterPicker(characterPickerTarget.role,storyCharacter(state,characterPickerTarget.role).id,true):''}<div class="summary-heading"><p class="eyebrow">YOUR LEARNING RECAP</p><h1>One situation.<br>What did each side reveal?</h1><p>${esc(e.title)} · ${state.history.length} stages on this route.</p><div class="flow-recap-actions">${returnLink('Choose another situation')}</div></div><details class="scene-explorer recap-characters"><summary>Characters in this situation</summary>${castDisplay(state)}</details><section class="recap-takeaways info-block"><h2>What to take with you</h2><ul>${highlights.map(lesson=>`<li>${esc(lesson)}</li>`).join('')}</ul><div class="recap-next"><button class="primary" data-action="paired-replay-role" data-role="${other}">${other==='garda'?'Try the Garda perspective':'Try the public perspective'}</button>${returnLink('Choose another situation','shared',null,true)}</div></section>${recapPractice(e.id,state.role,lastAnswer)}${supportRecap(siteRole)}<details class="recap-scores"><summary>Scores and role completion</summary>${scoreStrip(state)}<div class="role-results">${roles.map(role=>{const saved=store.value.records[state.id+'/'+role];return `<section class="info-block" data-role-tone="${role}"><h2>${roleLabels[role]}</h2><p>${scores[role].complete?'Route completed in this role.':`${scores[role].answered} of ${state.history.length} stages answered in this role. Answer each stage to complete this role’s route.`}</p><p><strong>Best completed route:</strong> ${resultText(saved?.best)}</p><button class="text-button" data-action="paired-replay-role" data-role="${role}">Explore the ${role==='garda'?'Garda':'public'} perspective</button></section>`;}).join('')}</div>${scoreExplanation}</details><h2 class="recap-review-title">Review each decision</h2><ol class="summary-list paired-recap">${state.history.map((step,i)=>{
-   const stage=e.nodes[step.nodeId],variation=variationFor(e.id,stage.id);return `<li class="summary-item" data-narrative-node="${step.nodeId}"><div class="recap-overview">${renderScene(state,{step,compact:true})}<div>${variation?`<p class="eyebrow">${variation.label}</p>`:''}<h2>${i+1}. ${esc(stage.title)}</h2><p>${esc(stage.views[state.role].lesson)}</p></div></div><details class="recap-detail"><summary>Compare answers and sources</summary><p>${esc(stage.scene)}</p><div class="recap-comparison">${roles.map(role=>{const index=step.answers[role],v=stage.views[role],c=index===null?null:v.choices[index];return `<section class="recap-role ${state.role===role?'active':''}" data-role-tone="${role}"><h3>${roleLabels[role]}${step.continuedAs===role?' · continued this stage':''}</h3>${c?`<p class="chosen">${esc(c.text)}</p><p>${esc(c.feedback)}</p>`:'<p>You did not answer this stage in this role.</p>'}<p>${esc(v.lesson)}</p>${sourceLinks(v.refs)}</section>`;}).join('')}</div></details><button class="text-button" data-action="paired-revisit" data-index="${i}">Revisit this decision from the ${state.role==='garda'?'Garda':'public'} perspective</button></li>`;
-  }).join('')}</ol><details class="facilitator-note"><summary>Discuss this situation together</summary>${discussionLink(e.id,state.role)}</details><div class="paired-stage-footer"><a class="primary secondary" href="#progress">View all progress</a></div>${storageNote()}`;
+  return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">Saved progress</a></div>
+   ${roleBar(state)}${characterPickerTarget?characterPicker(characterPickerTarget.role,storyCharacter(state,characterPickerTarget.role).id,true):''}
+   <div class="summary-heading learning-recap-heading">
+    <p class="eyebrow">YOUR LEARNING RECAP</p><h1>One situation.<br>What did each side reveal?</h1>
+    <p class="recap-situation-title">${esc(e.title)} · ${state.history.length} stages on this route.</p>
+    <div class="recap-learning-goal"><span>What you have practised</span><strong>${practiceGoal(e.id)}</strong></div>
+    <div class="flow-recap-actions">${returnLink('Choose another situation')}</div>
+   </div>
+   <div class="recap-learning-grid">
+    <section class="recap-takeaways info-block"><p class="eyebrow">KEY IDEAS</p><h2>What to take with you</h2>
+     <ul>${highlights.map((lesson,i)=>`<li><span class="recap-idea-number" aria-hidden="true">${i+1}</span><span>${esc(lesson)}</span></li>`).join('')}</ul>
+     <div class="recap-next"><button class="primary" data-action="paired-replay-role" data-role="${other}">${other==='garda'?'Try the Garda perspective':'Try the public perspective'}</button>${returnLink('Choose another situation','shared',null,true)}</div>
+    </section>
+    ${recapPractice(e.id,state.role,lastAnswer)}
+   </div>
+   <div class="recap-review-heading"><p class="eyebrow">YOUR ROUTE</p><h2 class="recap-review-title">Review each decision</h2><p>Revisit the reasons, compare both perspectives and try a different response.</p></div>
+   <ol class="summary-list paired-recap">${state.history.map((step,i)=>{
+    const stage=e.nodes[step.nodeId],variation=variationFor(e.id,stage.id);
+    return `<li class="summary-item" data-narrative-node="${step.nodeId}">
+     <div class="recap-overview">${renderScene(state,{step,compact:true})}<div>${variation?`<p class="eyebrow">${variation.label}</p>`:''}<h2><span class="recap-step-number">${i+1}.</span> ${esc(stage.title)}</h2><p>${esc(stage.views[state.role].lesson)}</p></div></div>
+     <details class="recap-detail"><summary>Compare answers and sources</summary><p>${esc(stage.scene)}</p><div class="recap-comparison">${comparisonRoleCards(state,stage,{answers:step.answers,prefix:'recap-'+i,recap:true,continuedAs:step.continuedAs})}</div></details>
+     <button class="text-button recap-revisit" data-action="paired-revisit" data-index="${i}">Revisit this decision from the ${state.role==='garda'?'Garda':'public'} perspective</button>
+    </li>`;
+   }).join('')}</ol>
+   <details class="scene-explorer recap-characters"><summary>Characters in this situation</summary>${castDisplay(state)}</details>
+   ${supportRecap(siteRole)}
+   <details class="recap-scores"><summary>Scores and role completion</summary>${scoreStrip(state)}<div class="role-results">${roles.map(role=>{const saved=store.value.records[state.id+'/'+role];return `<section class="info-block" data-role-tone="${role}"><h2>${roleLabels[role]}</h2><p>${scores[role].complete?'Route completed in this role.':`${scores[role].answered} of ${state.history.length} stages answered in this role. Answer each stage to complete this role’s route.`}</p><p><strong>Best completed route:</strong> ${resultText(saved?.best)}</p><button class="text-button" data-action="paired-replay-role" data-role="${role}">Explore the ${role==='garda'?'Garda':'public'} perspective</button></section>`;}).join('')}</div>${scoreExplanation}</details>
+   <details class="facilitator-note"><summary>Discuss this situation together</summary>${discussionLink(e.id,state.role)}</details>
+   <div class="paired-stage-footer"><a class="primary secondary" href="#progress">View all progress</a></div>${storageNote()}`;
  }
  function storageNote(){return store.available?'':'<p class="storage-note">Browser saving is unavailable. Your progress is kept for this visit.</p>';}
  function savedList(complete){
@@ -403,6 +448,12 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(extra.length)return missing();
   if(carried){const imported=unpackProgress(carried);if(!imported)return missing('The progress in this link could not be read.');store.save(mergeProgress(store.value,imported));history.replaceState(null,'','#'+route);}
   if(route==='progress')return progress();
+  if(route==='research')return renderResearch(siteRole,{libraryHref:siteHref('garda','#evidence'),rightsHref:siteHref('public','#rights'),figures:evidenceFigures,language:getLanguage()});
+  if(route==='terms')return renderTerms(siteRole);
+  if(route==='pathways'||route.startsWith('pathways/')){
+   const [,id='all',role=siteRole,...extraParts]=route.split('/');
+   return extraParts.length?missing():renderPathways({progress:store.value,role,id})||missing();
+  }
   if(route.startsWith('discussion/')){
    const [,role,id,...extraParts]=route.split('/');
    return !extraParts.length&&roles.includes(role)&&hasOwn(encounters,id)
@@ -483,7 +534,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  function handleClick(event){
   const back=event.target.closest('a[data-return-to-play]');
   if(back&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)returnFocus=back.dataset.returnToPlay;
-  const button=event.target.closest('button[data-action]');if(!button||!button.dataset.action.startsWith('paired-'))return false;
+  const button=event.target.closest('button[data-action]');
+  if(button?.dataset.action==='reset-evidence-example'){const next=updateEvidenceExplorer(button,getLanguage(),true);if(next)evidenceFigures=next;return !!next;}
+  if(!button||!button.dataset.action.startsWith('paired-'))return false;
   const action=button.dataset.action,role=button.dataset.role||siteRole;
   if(action==='paired-question'){focusControl(document.querySelector('#choice-title'));return true;}
   if(action==='paired-topic'){
@@ -501,6 +554,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(action==='paired-start'||action==='paired-quick-start'){
    return startSituation(button.dataset.id,role);
   }
+  if(action==='paired-pathway-start')return startPathwaySituation(button.dataset.pathway,button.dataset.id,role);
   if(action==='paired-avatar-change'){openCharacterPicker({target:button},true);return true;}
   if(action==='paired-transfer'){characterPickerTarget=null;transferOriginal(getOriginalSession(),true,otherRole(siteRole),false);return true;}
   if(action==='paired-setup-characters'){setupCharacterOpen=!setupCharacterOpen;rerender(false);if(setupCharacterOpen)focusCharacterPicker();else document.querySelector('[data-action="paired-setup-characters"]')?.focus({preventScroll:true});return true;}

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
 import {encounters} from '../encounters/catalog.mjs?v=site-repairs-20261125';
-import {discriminationGrounds} from '../encounters/visuals.mjs?v=site-repairs-20261125';
-import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {discriminationGrounds} from '../encounters/visuals.mjs?v=civic-redesign-20261129-1';
+import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const grounds=['gender','civil-status','family-status','sexual-orientation','age','religious-belief','traveller-community','race','disability','housing-assistance'];
 const topic=topicGroups.find(group=>group.id==='discrimination');

@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {messages} from '../locales/messages.mjs?v=site-repairs-20261125';
 import {languages,normaliseLanguage,languageInfo} from '../locales/languages.mjs';
-import {loadLanguage,translateText,translateHTML,escapeHTML} from '../locales/active-language.mjs?v=about-link-20261128';
+import {loadLanguage,translateText,translateHTML,escapeHTML} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
 import {createPreferences,defaults,LANGUAGE_KEY,preferencesStorageKey} from '../accessibility/preferences.mjs';
 import {encounters,roles,stageCount} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,answer,continueEncounter,switchRole,stateHash,decodeState} from '../encounters/engine.mjs?v=site-repairs-20261125';
 import {personalizeText,storyIdentity} from '../encounters/narrative.mjs?v=nia-public-20261123';
-import {progressStorageKey} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {progressStorageKey} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {siteRole,siteBase} from './site-fixture.mjs';
 
 const added=languages.filter(language=>!['en','ga'].includes(language.id));
@@ -210,11 +210,13 @@ test('Poster headings, scene descriptions and example responses translate in eve
  route('#play');
  const phrases = [
   'What will you do?',
-  'Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.',
+  'Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.',
   'Start as a member of the public or a Garda.',
   'Interact with a member of the public and/or with a Garda.',
   'One situation. Two perspectives.',
-  'Interactive learning about rights, choices and perspectives.',
+  'Try your first situation',
+  'Consider the encounter as a member of the public.',
+  'Consider the decisions a Garda needs to make.',
   'Alex and Garda Aisling outside the GPO on O’Connell Street, Dublin.',
   'How it works',
   'Choose a perspective',

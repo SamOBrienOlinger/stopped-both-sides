@@ -5,7 +5,7 @@ const state=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 for(const role of ['public','garda'])test(`${role} can start immediately or browse, then learn from a choice`,async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto(role==='public'?'./':'garda/');
- await expect(page.locator('.landing-deck')).toHaveText("Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.");
+ await expect(page.locator('.landing-deck')).toHaveText("Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.");
  await expect(page.locator('#paired-title')).toHaveText('Stopped: Both Sides');
  await expect(page.locator('#perspectives-title')).toHaveText('One situation. Two perspectives.');
  await expect(page.locator('.about-opening')).toHaveCount(0);

@@ -1,0 +1,68 @@
+# Civic redesign verification record
+
+Prepared on 29 November 2026. This record separates observations from the implementation workspace, checks still required for the exact candidate, and evaluations that need external participants or reviewers. **Candidate CI and the new production publication remain pending here.** Release identifiers belong in [RELEASE.md](RELEASE.md).
+
+## Observed implementation checks
+
+| Check | Observed result | Scope and limit |
+| --- | --- | --- |
+| JavaScript syntax | `npm run check` reported **193 checked JavaScript files**, passing | Working-tree scan across app, tests and maintenance scripts; repeat on the recorded candidate in CI |
+| Full Node suite | **278 public cases passed; 59 Garda cases passed; 0 failed** | The captured `npm test` output contains 337 executed cases. The Garda run repeats a common integration subset, so these are not 337 distinct test definitions |
+| Focused locale audit | **25/25 cases passed**; 123 unique redesign keys with eight non-English values each | Covers fixed new UI and accessible-label inventory, dictionary completeness and rendered lookup; does not certify translation quality |
+| Desktop core journey | Home, situation, choice, feedback, comparison and recap inspected | Implementation-session browser observation, not the final candidate's full compatibility matrix |
+| Learning pathways | Entry, resume and reload inspected | Recorded desktop flow; remaining responsive/browser coverage follows CI |
+| Research figures | Keyboard operation inspected | Functional interaction observation; no claim of assistive-technology or learning-outcome validation |
+| About | Updated content and structure inspected | Public-facing material and proposed review routes inspected; publication/download checks still pending |
+| Heading colour | One CSS colour conflict found and fixed | **Recheck pending**; the fix is not yet recorded as visually verified |
+
+The full Node counts above were read from the implementation run captured in `/tmp/sbs-tests.txt`. That temporary log is provenance for this working record, not a durable release artifact. Replace or supplement it with the exact candidate's linked CI run when available. The script runs the complete Node suite once and then reruns the common accessibility, encounter-route and language integration suites for the Garda entrypoint; see [scripts/test.mjs](../../scripts/test.mjs).
+
+The locale audit covers new landing, decision, comparison, recap, About, pathway, term and research copy while retaining existing authored legal and source material. The translations remain working translations awaiting independent review; see [LOCALE-REVIEW.md](LOCALE-REVIEW.md).
+
+## Exact-candidate evidence still to record
+
+| Evidence | Expected coverage | Current status |
+| --- | --- | --- |
+| Core workflow | Syntax and Node checks, with checkout asserted against the candidate SHA | **Pending**: run URL, SHA and result |
+| General browser jobs | Chromium, Firefox and WebKit, three shards each: nine jobs | **Pending** |
+| Mobile rendering jobs | Layout, refresh and first paint in three engines: three jobs | **Pending** |
+| Scene composition jobs | Character and prop grounding in three engines: three jobs | **Pending** |
+| Landing image recovery | Chromium and Firefox: two jobs | **Pending** |
+| Repeated landing interactions | WebKit: one job | **Pending** |
+| Comparison evidence workflow | One candidate-resolution job and four capture jobs at 360, 390, 768 and 1440 CSS pixels | **Pending**: resolved SHA, artifact links and review |
+| Final manual recheck | Heading colour, responsive reading order, focus, expanded text, Arabic direction and relevant primary journeys | **Pending** for the recorded candidate |
+| Production publication | Exact Pages release, served-byte gate, live smoke and supporting downloads | **Pending** |
+
+The compatibility matrix contains **18 jobs**. The separate comparison workflow contributes four viewport capture jobs plus its candidate-resolution job; it is not an additional compatibility shard. A cancelled superseded run is not a pass or a failure of a newer candidate. Record the completed run for the exact source revision. The workflow definitions are [core checks](../../.github/workflows/checks.yml), [browser compatibility](../../.github/workflows/browsers.yml) and [comparison evidence](../../.github/workflows/redesign-evidence.yml).
+
+The comparison baseline is [`5dfeffa5df776659e8eb8c4584d99a93258d5adc`](https://github.com/SamOBrienOlinger/stopped-both-sides/commit/5dfeffa5df776659e8eb8c4584d99a93258d5adc). Existing desktop reference captures are retained in [evidence/](evidence/); their recorded viewport is 1363 × 936 CSS pixels. They are initial visual references, not a matched four-width performance study.
+
+The new [evidence protocol](EVIDENCE-PROTOCOL.md) specifies seven views per width: home, decision, feedback, comparison, recap, About and research. A complete run produces 28 paired JSON records and 112 screenshots. The scenario pairs use identical encoded states and cast. The research pair compares the previous evidence library with the new research experience and is labelled accordingly. Inspect both full-page and focused images, retain the raw measurements and preserve selected artifacts before their 14-day retention expires. No before/after performance improvement is claimed until those results exist and have been reviewed.
+
+## Startup failure and recovery
+
+The previous production [live browser run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46181307249) completed with 17 of 18 jobs successful. The failed [Chromium job](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46181307249/job/141091253101) retained a trace showing an HTTP 503 for a static scene-layout dependency before application startup. The initial Arabic request never began, so the test's route wait timed out. That evidence does not support treating the problem as a language-selection defect or simply extending the test timeout.
+
+The new startup handler provides an accessible error state and explicit reload action when the marked app module fails while the loading view remains. It keeps existing progress and the requested URL, without an automatic retry loop. The [startup recovery spec](../../tests/browser/startup-recovery.spec.mjs) injects a dependency 503 and exercises a user retry for both perspectives, with saved progress and reading preferences. **Its candidate browser results are pending.** This handles a failure visibly; it does not claim to repair the hosting service or prevent future 503 responses. The trace and implementation boundaries are documented in [STARTUP-RECOVERY.md](STARTUP-RECOVERY.md).
+
+## Accessibility and performance benchmarks
+
+**WCAG 2.2 Level AA is the design and review target, not a conformance claim.** Verification should cover complete journeys, including keyboard access, focus order and visibility, names and status announcements, contrast, reflow, text enlargement, spacing, motion preferences and language direction. Automated and manual checks are useful evidence, but the current record does not establish that every applicable Level A and AA criterion is satisfied across complete pages and processes. The authoritative scope and requirements are the [W3C WCAG 2.2 recommendation](https://www.w3.org/TR/WCAG22/) and its [conformance requirements](https://www.w3.org/TR/WCAG22/#conformance-reqs).
+
+| Metric | Reference target | Evidence available for this candidate |
+| --- | --- | --- |
+| Largest Contentful Paint | At most **2.5 seconds** | Lab observations pending; no production field assessment |
+| Interaction to Next Paint | At most **200 milliseconds** | No field INP assessment; a scripted Event Timing sample is not INP |
+| Cumulative Layout Shift | At most **0.1** | Lab observations pending; no production field assessment |
+
+These [Core Web Vitals targets](https://web.dev/articles/vitals) apply to the **75th percentile** of field page loads, with mobile and desktop considered separately. A small local lab sample cannot establish those field results.
+
+The comparison harness uses separate local servers and fresh browser contexts, the same Chromium settings, fixed routes and three repetitions per revision by default. It records viewport, browser, commits and trees, cache conditions and observation windows. Network and CPU are not throttled; shared runner load and operating-system caches remain uncontrolled. Its JSON preserves each result with median, minimum and maximum. Compare like-for-like views under those recorded conditions and report exceptions or missing observations, rather than presenting the fastest load as representative.
+
+Lab LCP and CLS are finite-window observations. Scripted interaction timings describe only the recorded action and may be absent below the API's reporting threshold. They are not field INP, and missing samples are not zero. No production analytics or field dataset has been added for this redesign. A future field assessment needs an appropriate evidence source and its own documented collection method.
+
+## Review and evaluation beyond this implementation
+
+Independent accessibility and assistive-technology review, physical-device evaluation, native-speaker review and specialist review of legal content and representation remain **pending**. Browser-engine automation does not substitute for observing a person using a screen reader or a physical phone. The [specialist review brief](SPECIALIST-REVIEW.md) identifies bounded review tasks without claiming that reviewers have already completed them.
+
+No participant study, learning improvement, transfer result or retention result is reported. The [facilitator guide](FACILITATOR-GUIDE.md) and [evaluation protocol](EVALUATION-PROTOCOL.md) support a proposed pilot that separates usability, understanding, transfer and later retention. The [design case study](DESIGN-CASE-STUDY.md) distinguishes implemented changes from evidence still needed. Update this record when actual findings are available, with the method, source revision, sample and limitations attached to each claim.

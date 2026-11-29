@@ -1,17 +1,18 @@
 import {encounters,references} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {accessibilityPage} from '../accessibility/ui.mjs?v=redesign-integrated-20261128';
+import {accessibilityPage} from '../accessibility/ui.mjs?v=civic-redesign-20261129-1';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
-import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=about-link-20261128';
-import {learningAbout,prototypeInput,firstTimeGuide} from '../learning/about.mjs?v=mobile-grounded-20261127';
+import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
+import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
 import {communitySources} from '../learning/community-resources.mjs?v=site-repairs-20261125';
 
 import {privacyNotices} from '../locales/privacy-notice.mjs?v=site-repairs-20261125';
 import {sourceTopics} from '../learning/rights-topics.mjs?v=site-repairs-20261125';
 import {services} from '../learning/support.mjs?v=rights-topics-20261126';
 import {practiceGoals} from '../learning/play-content.mjs?v=learning-language-20261120';
-import {renderPosterLanding} from '../landing/poster-landing.mjs?v=redesign-20261128';
+import {renderPosterLanding} from '../landing/poster-landing.mjs?v=civic-redesign-20261129-1';
 import {groups as evidenceGroups} from '../garda/sources.mjs?v=site-repairs-20261125';
+import {pathways} from '../learning/pathways-data.mjs?v=civic-redesign-20261129-1';
 
 const fold=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase().replace(/ł/g,'l').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const indexes=new Map();
@@ -60,6 +61,10 @@ function searchIndex(language,siteRole){
  page('Home','#play','Stopped: Both Sides',['Stopped: Both Sides','One situation. Two perspectives.'],
   visibleText(renderPosterLanding({siteRole,perspectiveIcon:()=>''})));
  page('Browse all situations','#encounters','Explore',['Explore','Browse all situations']);
+ page('Guided pathways','#pathways','Choose a learning goal. Follow a short sequence of existing situations, then compare and reflect.');
+ for(const pathway of pathways)page(pathway.title,'#pathways/'+pathway.id+'/'+siteRole,pathway.objective,['Guided pathways'],[pathway.sequence,...pathway.encounters.map(id=>encounters[id].title)]);
+ page('Explore the evidence','#research','Try an interactive example and follow the sources.',['Counts and proportions','Find rate','Group A','Group B','Research']);
+ page('Key terms','#terms','Read a short explanation, then explore the situation and its sources.',['Observation','Grounds for a search','In custody','Support needs','An account of an encounter','Find rate']);
  for(const encounter of Object.values(encounters)){
   if(!encounter.originalId)continue;
   const text=[encounter.title,practiceGoals[encounter.id]];
@@ -70,7 +75,7 @@ function searchIndex(language,siteRole){
   entries.push({kind:'practice',title:encounter.title,description:encounter.origin==='public'?'Public perspective':'Garda perspective',
    href:sideHref(encounter.origin,'#scenario/'+encounter.originalId),text});
  }
- page('About','#about','A prototype with space for input',[],visibleText(learningAbout()+prototypeInput(siteRole)+firstTimeGuide()));
+ page('About','#about','A prototype with space for input',[],visibleText(renderAboutRedesign({siteRole})));
  page('Accessibility','#accessibility','Language & reading',['Language & reading'],visibleText(accessibilityPage()));
  page('Scores & progress','#progress','Your learning record',['Progress']);
  page('Human and Civil Rights & sources',sideHref('public','#rights'),'Human and Civil Rights',['Human and Civil Rights','Sources']);

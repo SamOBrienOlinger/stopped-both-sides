@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {encounters,roles} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,answer,continueEncounter,switchRole} from '../encounters/engine.mjs?v=site-repairs-20261125';
 import {remainingDecisions,variations,topicGroups,learningStatus} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {recordProgress,emptyProgress} from '../encounters/progress.mjs?v=site-repairs-20261125';
-import {translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {recordProgress,emptyProgress} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
+import {translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 test('Remaining-decision ranges bound every possible continuation, including perspective changes',()=>{
  for(const e of Object.values(encounters)){

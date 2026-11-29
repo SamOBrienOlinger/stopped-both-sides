@@ -1,13 +1,13 @@
-import {createSiteSearch} from "../search/site-search.mjs?v=redesign-integrated-20261128";
+import {createSiteSearch} from "../search/site-search.mjs?v=civic-redesign-20261129-1";
 import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=responsive-fixes-20261127';
-import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=redesign-20261128';
+import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=responsive-fixes-20261127';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {learningAbout,prototypeInput,firstTimeGuide} from '../learning/about.mjs?v=mobile-grounded-20261127';
+import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
 import {hasOwn} from '../compatibility.mjs';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=redesign-integrated-20261128';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=civic-redesign-20261129-1';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=redesign-20261128';
+import {createEncounterMode} from '../encounters/ui.mjs?v=civic-redesign-20261129-1';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -26,10 +26,10 @@ function game(){
  return `<div class="topline flow-topline practice-mode-topline"><h1 class="practice-mode-title">Practise one role at a time</h1>${paired.returnLink(null,'practice',session)}</div><div class="progress" role="progressbar" aria-label="Decisions completed on this path" aria-valuenow="${session.history.length}" aria-valuemin="0" aria-valuemax="${total}" aria-valuetext="${session.history.length} completed; ${remaining.min===remaining.max?remaining.min:`${remaining.min} to ${remaining.max}`} remaining"><span style="width:${session.history.length/total*100}%"></span></div>
  <div class="game-grid"><section class="story" aria-labelledby="scene-title"><p class="eyebrow">${esc(s.context)}</p><h2 id="scene-title">${esc(node.title)}</h2>${situationStory('garda-'+s.id,session.nodeId,node.story)}${node.facts.length?`<div class="facts"><h2>Keep these facts in view</h2><ul>${node.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}</section>
  <section class="decision-choices" aria-labelledby="choice-title">${paired.legacyBar(session,remaining)}<div class="prompt"><h2 id="choice-title" tabindex="-1">${esc(node.prompt)}</h2><p>${choice?'Read the reasoning, then continue.':'Choose a response to examine its reasoning.'}</p></div>${evidenceCheck('garda-'+s.id,session.nodeId)}<div class="choices">${node.choices.map((c,i)=>`<button class="choice ${i===selected?'selected':''}" data-action="choose" data-index="${i}" ${choice?'disabled':''} aria-pressed="${i===selected}"><span class="choice-letter" aria-hidden="true">${String.fromCharCode(65+i)}</span><span>${esc(c.text)}${i===selected?'<span class="choice-selected">Selected</span>':''}</span></button>`).join('')}</div>
- ${choice?`<section class="feedback ${choice.review?'revisit':''}" id="feedback" tabindex="-1" aria-labelledby="feedback-title"><p class="eyebrow">${esc(node.concept)}</p><h2 id="feedback-title" class="feedback-takeaway">${esc(choice.feedback)}</h2><div class="flow-feedback-actions">
+ ${choice?`<section class="feedback ${choice.review?'revisit':''}" id="feedback" tabindex="-1" aria-labelledby="feedback-title"><p class="eyebrow">${esc(node.concept)}</p><h2 id="feedback-title" class="feedback-takeaway">${esc(choice.feedback)}</h2><div class="feedback-principle"><h3>Why this matters</h3><p>${esc(node.lesson)}</p></div><div class="phrase"><span>A QUESTION TO CARRY FORWARD</span>${esc(node.phrase)}</div>${sourceLinks(node.sources)}<div class="flow-feedback-actions">
      <button class="primary" data-action="next">${choice.next==='end'?'View recap':'Next decision'}</button>
      <button class="text-button" data-action="change">Try another answer</button>
-    </div><details class="lesson"><summary>Why this matters</summary><p>${esc(node.lesson)}</p></details><div class="phrase"><span>A QUESTION TO CARRY FORWARD</span>${esc(node.phrase)}</div>${sourceLinks(node.sources)}</section>`:''}${choice?reviewExploration('garda-'+s.id,session.nodeId):''}${termsInDecision('garda-'+s.id)}</section></div>${paired.legacyPanel(session)}
+    </div></section>`:''}${choice?reviewExploration('garda-'+s.id,session.nodeId):''}${termsInDecision('garda-'+s.id)}</section></div>${paired.legacyPanel(session)}
  <div class="topline game-note">${session.history.length?'<button class="text-button" data-action="back">← Revisit the previous decision</button>':'<span>No timer. Take time to examine the facts.</span>'}<a href="#evidence">Evidence & sources</a></div><p class="game-note">The explanations concern the facts stated in this exercise. They do not determine a real incident’s lawfulness or diagnose a learner’s attitudes.</p>`;
 }
 function summary(){
@@ -54,16 +54,7 @@ function evidence(open=''){
  <section class="info-block"><h2>Three distinctions worth keeping</h2><dl class="evidence-distinctions"><dt>A pattern and its cause</dt><dd>A disparity calls for careful inquiry. Counts alone cannot identify every mechanism or determine an individual case.</dd><dt>A fair explanation and a lawful power</dt><dd>Respectful communication matters alongside a valid basis for the action. One does not replace the other.</dd><dt>Learning and changed practice</dt><dd>Knowing more or completing a learning activity does not establish lasting changes in real encounters.</dd></dl>${sourceLinks(['carvalho','petersen','fraRacism'])}</section>
  </div>`;
 }
-function about(){
- return `<div class="content-page">${paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']})}<p class="page-lead">Stopped: Both Sides helps Garda learners recognise assumptions, examine their evidence and reflect on fair treatment during stop-and-search decisions.</p>${paired.resumeLink()}${returnToSession()}
- <section class="info-block"><h2>How it works</h2><p>Explore fictional situations involving members of the public and Gardaí. Choose a response, then reflect on the human and civil rights, police powers and responsibilities involved.</p>${firstTimeGuide()}<p>The aim is to improve the quality of reasoning. There are no points for searches, arrests or avoiding every intervention, and no personal bias score. A scenario can have more than one reasonable next step.</p></section>
-${prototypeInput('garda')}${learningAbout()} <section class="info-block important"><h2>A learning companion</h2><p>This independent prototype is for reflection between encounters. It cannot assess live incidents, provide operational authorisation or certify that a Garda’s decisions are free from bias.</p><p>The Irish examples include section 23 of the Misuse of Drugs Act and the distinction between voluntary enquiries and specific legal demands. Other powers, case law, urgent threats, custody and search procedures need their own current professional guidance.</p><p>It is not official Garda training. Legal, operational and community review remain outstanding.</p></section>
- <section class="info-block"><h2>Use it in a short learning discussion</h2><ol class="discussion-steps"><li><strong>Explore one situation.</strong> Say which facts matter before looking at the feedback.</li><li><strong>Compare the reasoning.</strong> Discuss the grounds, alternative explanations, identity cues and the person’s experience.</li><li><strong>Return later.</strong> Revisit the situation and consider one practical question for briefing or supervision.</li></ol><p>Facilitators should use fictional or appropriately anonymised examples and make room for disagreement supported by law and evidence. The activity should not be used as a staff appraisal.</p>${sourceLinks(['miller','wouters','merla'])}</section>
- <section class="info-block"><h2>Connected to the Garda Decision Making Model</h2><p>The learning prompts support gathering and checking information, assessing risk, considering the operational environment and legal powers, comparing options, and reviewing action. Human rights and ethics run through the decision.</p><p>This is an educational interpretation of the public framework. Members should use the current official model, policy and training in their work.</p>${sourceLinks(['model','ethics'])}</section>
- 
- <details class="info-block privacy-disclosure"><summary>Information and privacy</summary><p>The resource asks for no account or incident details. Fictional choices, scores and a resume point are saved in this browser. The resource-site link carries this learning record to the companion site in the link. Review or clear local records under Scores & progress. Separate browsers do not automatically sync. There are no analytics or submissions to a application server. The hosting provider may keep standard access logs; external sources have their own privacy arrangements.</p></details>
- <section class="info-block"><h2>Two perspectives on an encounter</h2><p>Created by Sam O’Brien-Olinger / Sam Tim Solutions as a companion to the human and civil rights learning resource. The scenarios are invented and do not reproduce participants’ experiences from any cited study.</p><a class="text-button" href="${PUBLIC_COMPANION}" target="_blank" rel="noopener noreferrer">Visit the public perspective ↗</a></section><a href="#encounters" class="primary">Choose a situation →</a><p class="contribution-link">For more information go to <a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer"><strong>Sam Tim Solutions</strong></a></p></div>`;
-}
+function about(){return renderAboutRedesign({siteRole:'garda',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']}),resume:paired.resumeLink(),returnToSession:returnToSession()});}
 function notFound(){return '<div class="content-page"><h1>This page was not found.</h1><p>Choose a situation or explore the evidence library.</p><a class="primary" href="#play">All situations</a></div>';}
 function render(focus=true,{position=focus}={}){
  let html;
@@ -74,7 +65,7 @@ function render(focus=true,{position=focus}={}){
  if(paired.handles(hash)){
   html=paired.view(hash);
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===(hash.startsWith('progress')?'progress':'encounters'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.title='Explore | Stopped: Both Sides';paired.updateSiteLink(hash);reading.decorate(hash,html);if(position&&(!focus||!paired.focusReturnedList()))focusMain(focus);return;
+  document.title=(hash.startsWith('pathways')?'Guided pathways':hash==='research'?'Explore the evidence':hash==='terms'?'Key terms':'Explore')+' | Stopped: Both Sides';paired.updateSiteLink(hash);reading.decorate(hash,html);if(position&&(!focus||!paired.focusReturnedList()))focusMain(focus);return;
  }
  let view='play',target='';
   if(hash.startsWith('scenario/')){

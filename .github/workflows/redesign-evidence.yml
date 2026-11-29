@@ -1,0 +1,114 @@
+name: Redesign comparison evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: Branch, tag or commit to compare with the recorded production baseline
+        type: string
+        required: true
+        default: redesign
+      lab_runs:
+        description: Fresh lab loads per revision, screen and viewport
+        type: choice
+        required: true
+        default: '3'
+        options: ['1', '3', '5']
+  push:
+    branches: [redesign]
+    paths:
+      - tests/browser/redesign-evidence*
+      - .github/workflows/redesign-evidence.yml
+      - learning/**
+      - landing/**
+      - assets/brand/**
+      - encounters/ui.mjs
+      - index.html
+      - garda/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redesign-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve-candidate:
+    name: Record one candidate commit for every viewport
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      candidate_sha: ${{ steps.revision.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_ref || github.sha }}
+          persist-credentials: false
+      - name: Resolve and record the exact revision
+        id: revision
+        env:
+          EXPECTED_PUSH_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {appendFileSync} from 'node:fs';
+          const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          if(process.env.EXPECTED_PUSH_SHA)assert.equal(sha,process.env.EXPECTED_PUSH_SHA);
+          appendFileSync(process.env.GITHUB_OUTPUT,'sha='+sha+'\n');
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            '## Source revisions\n\nCandidate: `'+sha+'`\n\n'+
+            'Baseline: `5dfeffa5df776659e8eb8c4584d99a93258d5adc`\n\n'+
+            'Every viewport checks out this same candidate commit.\n');
+          NODE
+
+  evidence:
+    name: Matched evidence at ${{ matrix.width }} CSS pixels
+    needs: resolve-candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [360, 390, 768, 1440]
+    defaults:
+      run:
+        working-directory: candidate
+    env:
+      EVIDENCE_BASELINE_ROOT: ${{ github.workspace }}/baseline
+      EVIDENCE_CANDIDATE_SHA: ${{ needs.resolve-candidate.outputs.candidate_sha }}
+      EVIDENCE_WIDTH: ${{ matrix.width }}
+      EVIDENCE_LAB_RUNS: ${{ inputs.lab_runs || '3' }}
+    steps:
+      - name: Check out the candidate
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.resolve-candidate.outputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Check out the recorded production baseline
+        uses: actions/checkout@v6
+        with:
+          ref: 5dfeffa5df776659e8eb8c4584d99a93258d5adc
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Capture both local revisions and measure isolated lab loads
+        run: npx playwright test --config=tests/browser/redesign-evidence.config.mjs
+      - name: Preserve captures, raw context and the browser report
+        uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: redesign-evidence-${{ matrix.width }}px-${{ needs.resolve-candidate.outputs.candidate_sha }}
+          path: |
+            candidate/test-results/redesign-evidence/
+            candidate/playwright-report/redesign-evidence/
+          if-no-files-found: warn
+          retention-days: 14

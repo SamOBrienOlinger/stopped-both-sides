@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {startEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const contrast=([foreground,background])=>{
  const linear=channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;

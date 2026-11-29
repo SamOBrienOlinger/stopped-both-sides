@@ -1,0 +1,824 @@
+{
+  "baseline": "5dfeffa5df776659e8eb8c4584d99a93258d5adc",
+  "situations": 34,
+  "stages": 99,
+  "characters": {
+    "public": [
+      {
+        "id": "public-1",
+        "name": "Alex"
+      },
+      {
+        "id": "public-2",
+        "name": "Noor"
+      },
+      {
+        "id": "public-3",
+        "name": "Robin"
+      },
+      {
+        "id": "public-4",
+        "name": "Maya"
+      },
+      {
+        "id": "public-5",
+        "name": "Daniel"
+      },
+      {
+        "id": "public-6",
+        "name": "Jo"
+      },
+      {
+        "id": "public-7",
+        "name": "Erin"
+      },
+      {
+        "id": "public-8",
+        "name": "Hassan"
+      },
+      {
+        "id": "public-9",
+        "name": "Pat"
+      },
+      {
+        "id": "public-10",
+        "name": "Nia"
+      }
+    ],
+    "garda": [
+      {
+        "id": "garda-1",
+        "name": "Garda Sergeant Ciara"
+      },
+      {
+        "id": "garda-2",
+        "name": "Garda Rory"
+      },
+      {
+        "id": "garda-3",
+        "name": "Garda Jamie"
+      },
+      {
+        "id": "garda-4",
+        "name": "Garda Lee"
+      },
+      {
+        "id": "garda-5",
+        "name": "Garda Aisling"
+      },
+      {
+        "id": "garda-6",
+        "name": "Garda Sergeant Kai"
+      },
+      {
+        "id": "garda-7",
+        "name": "Garda Conor"
+      },
+      {
+        "id": "garda-8",
+        "name": "Garda Orla"
+      },
+      {
+        "id": "garda-9",
+        "name": "Garda Sergeant Charlie"
+      }
+    ]
+  },
+  "layouts": [
+    "street",
+    "bus-stop",
+    "square",
+    "football-ground",
+    "bicycle-workshop",
+    "exhibition-entrance",
+    "community-fair",
+    "food-festival",
+    "community-hall",
+    "closed-shop",
+    "flat-entrance",
+    "station",
+    "advice-room",
+    "meeting-room"
+  ],
+  "encounters": [
+    {
+      "id": "public-street",
+      "title": "Stopped on the street",
+      "stages": [
+        {
+          "id": "street-start",
+          "title": "“Can I have a word?”",
+          "scene": "Alex is walking home after a late shift. A Garda stops beside Alex and asks where Alex is going. No suspected offence or requirement to remain has been explained."
+        },
+        {
+          "id": "street-status",
+          "title": "What changes the situation?",
+          "scene": "The Garda explains that this is a general enquiry and Alex is not detained. The exercise now asks what could make a different request compulsory."
+        },
+        {
+          "id": "street-voluntary",
+          "title": "A voluntary conversation",
+          "scene": "Alex has answered some questions. The Garda confirms Alex is free to leave and asks whether Alex will attend the station to help with general enquiries."
+        },
+        {
+          "id": "street-details",
+          "title": "Now there is a legal demand",
+          "scene": "Separate variation: the Garda says there is reasonable cause to suspect Alex used threatening behaviour under section 6 of the Public Order Act and demands a name and address under section 24. Alex disputes the allegation. Whether the statutory conditions are met matters."
+        },
+        {
+          "id": "street-end",
+          "title": "Leaving with clarity",
+          "scene": "The encounter has ended and Alex has been told they can go. Alex still feels unsettled about the treatment and is considering what to do afterwards."
+        }
+      ]
+    },
+    {
+      "id": "public-search",
+      "title": "Asked to open your bag",
+      "stages": [
+        {
+          "id": "search-start",
+          "title": "“Open your bag, please.”",
+          "scene": "Niamh is waiting for a bus. A Garda says they want to search Niamh’s bag. No reason or legal power has yet been explained."
+        },
+        {
+          "id": "search-power",
+          "title": "A specific search power",
+          "scene": "The Garda gives a reason for suspecting unlawful possession of a controlled drug and invokes section 23. Niamh disputes the suspicion. This scene does not provide enough detail to independently determine whether the asserted grounds are sufficient."
+        },
+        {
+          "id": "search-disagree",
+          "title": "You disagree with the search",
+          "scene": "The Garda says the search will proceed under section 23. Niamh feels anxious and wants to object. The exercise asks about responding to disagreement; it does not independently establish the disputed search’s lawfulness."
+        },
+        {
+          "id": "search-end",
+          "title": "The search is over",
+          "scene": "No controlled drug is found in the fictional search. Niamh is told they can leave and wants the justification and treatment assessed."
+        }
+      ]
+    },
+    {
+      "id": "public-arrest",
+      "title": "Told you are under arrest",
+      "stages": [
+        {
+          "id": "arrest-start",
+          "title": "“You are under arrest.”",
+          "scene": "Daniel is told by a Garda that Daniel is under arrest in connection with a theft from a shop nearby. Daniel believes there has been a mistaken identification. The exercise does not stipulate that the allegation is correct."
+        },
+        {
+          "id": "arrest-lawyer",
+          "title": "“Let’s clear this up.”",
+          "scene": "At the station, Daniel is asked about the incident before an interview. Daniel privately worries that requesting a solicitor might look guilty. That worry is information for the learner, not a fact the Garda can assume."
+        },
+        {
+          "id": "arrest-reconsider",
+          "title": "You can ask again",
+          "scene": "Daniel initially declined advice but now feels unsure before the interview. The question is how to handle a renewed request for a solicitor."
+        },
+        {
+          "id": "arrest-silence",
+          "title": "What about staying silent?",
+          "scene": "Daniel is consulting a solicitor privately about silence and any applicable warning. The Garda is not part of that confidential conversation. Each role now reflects on its own responsibilities."
+        },
+        {
+          "id": "arrest-time",
+          "title": "How long can this last?",
+          "scene": "Daniel has spent several hours at the station and wants the detention time explained. No specific detention power or extension has been supplied in this exercise."
+        }
+      ]
+    },
+    {
+      "id": "public-custody",
+      "title": "Understanding the station",
+      "stages": [
+        {
+          "id": "custody-start",
+          "title": "The words are unfamiliar",
+          "scene": "Maya understands everyday English but is struggling with a legal explanation at the station. Maya is worried about agreeing to something without understanding it."
+        },
+        {
+          "id": "custody-lawyer",
+          "title": "Worried about the cost",
+          "scene": "Maya wants a solicitor, does not know one and is worried about the cost. Eligibility and arrangements for legal assistance have not been discussed."
+        },
+        {
+          "id": "custody-health",
+          "title": "You need your medication",
+          "scene": "Maya is due prescribed medication and is beginning to feel unwell. Maya has not yet told custody staff."
+        },
+        {
+          "id": "custody-contact",
+          "title": "Someone is waiting for you",
+          "scene": "Maya’s sister is expecting Maya home. Maya wants the sister told that Maya is detained and which station is involved."
+        }
+      ]
+    },
+    {
+      "id": "public-young-person",
+      "title": "You are sixteen",
+      "stages": [
+        {
+          "id": "youth-start",
+          "title": "You do not want to worry anyone",
+          "scene": "Jamie is 16 and has been arrested and brought to a station. Jamie is embarrassed and is thinking about claiming to be 18. This private thought is not information available to the Garda."
+        },
+        {
+          "id": "youth-adult",
+          "title": "An interview is mentioned",
+          "scene": "An interview with 16-year-old Jamie is planned. A parent has not arrived and no other adult has been arranged. No urgent exception is stated in this exercise."
+        },
+        {
+          "id": "youth-solicitor",
+          "title": "“Your parent can advise you.”",
+          "scene": "Jamie’s parent has arrived and wants to help. Jamie still wants independent legal advice about the allegation."
+        },
+        {
+          "id": "youth-understand",
+          "title": "A document you do not understand",
+          "scene": "Jamie is asked to sign a written account and notices a sentence that does not express what Jamie meant."
+        }
+      ]
+    },
+    {
+      "id": "public-fair-treatment",
+      "title": "“Why was I singled out?”",
+      "stages": [
+        {
+          "id": "fair-start",
+          "title": "An encounter that stays with you",
+          "scene": "Amina, a Black Irish woman, has been questioned while other people nearby were not approached. Amina is free to leave and feels singled out. This brief account does not by itself determine the cause or lawfulness of the encounter."
+        },
+        {
+          "id": "fair-record",
+          "title": "Before the details fade",
+          "scene": "Amina is now somewhere safe and is making a personal note. Amina does not know the Garda’s name. The Garda separately considers the official record; neither role sees the other’s private notes."
+        },
+        {
+          "id": "fair-route",
+          "title": "Two reporting routes",
+          "scene": "Amina finds iReport and Fiosrú and is considering their different purposes. The Garda considers how to respond if asked about a concern."
+        },
+        {
+          "id": "fair-deadline",
+          "title": "You are not sure when to act",
+          "scene": "Several months have passed since the encounter. Amina is now considering a formal complaint. The exercise asks both roles about accurate information on timing."
+        }
+      ]
+    },
+    {
+      "id": "garda-street",
+      "title": "A hunch on the street",
+      "stages": [
+        {
+          "id": "street-start",
+          "title": "What caught your attention?",
+          "scene": "Alex stands beside a closed shop looking at a phone and looks away as a patrol Garda approaches. A briefing mentioned thefts but supplied no relevant description. There is no immediate threat or specific link to an offence."
+        },
+        {
+          "id": "street-reset",
+          "title": "You can change course",
+          "scene": "Alex asks, “Do I have to stay?” The Garda has not identified a power requiring Alex to remain and recognises that the earlier wording sounded compulsory."
+        },
+        {
+          "id": "street-enquiry",
+          "title": "A choice to decline",
+          "scene": "The Garda says the enquiry is voluntary and Alex is free to leave. Alex declines to discuss the evening and starts walking away. No other fact has changed."
+        },
+        {
+          "id": "street-information",
+          "title": "A different explanation",
+          "scene": "The shop’s cleaner explains that Alex is waiting to collect a bicycle after a shift. The explanation fits what can be seen. Nothing links Alex to a specific offence."
+        },
+        {
+          "id": "street-identity",
+          "title": "Same facts. Different identity cue.",
+          "scene": "Compare two versions: Alex is Black Irish in one and White Irish in the other. Age, clothing, location, behaviour and available information are identical. Neither identity comes from a relevant suspect description."
+        }
+      ]
+    },
+    {
+      "id": "garda-description",
+      "title": "“Matches the description”",
+      "stages": [
+        {
+          "id": "description-start",
+          "title": "A very broad description",
+          "scene": "A caller reports a stolen bag and describes “a Black woman in a dark jacket”. Amina fits those broad features among many people nearby. There are no further identifying details or observed acts linking Amina to the theft."
+        },
+        {
+          "id": "description-repair",
+          "title": "Pause the general sweep",
+          "scene": "A Garda colleague asks what power would authorise a proposed general search and why particular people were selected. The caller remains available. No new individual grounds have been supplied."
+        },
+        {
+          "id": "description-detail",
+          "title": "A detail that does not fit",
+          "scene": "The caller adds a yellow jacket panel, a red bicycle and departure towards the river several minutes earlier. Amina has neither the panel nor a bicycle and has remained at the café during that time."
+        },
+        {
+          "id": "description-power",
+          "title": "When the match is stronger",
+          "scene": "Separate variation: a different person matches the fuller description, direction and timing, and a reliable witness gives further specific information. In this variation you explore that person’s perspective. Their role label changes only at this explicit scene transition."
+        }
+      ]
+    },
+    {
+      "id": "garda-search",
+      "title": "Grounds for a drug search",
+      "stages": [
+        {
+          "id": "search-start",
+          "title": "“There is drug activity here”",
+          "scene": "A briefing mentions drug activity near a bus stop. Niamh waits there with a bag and appears restless. There is no specific information about Niamh, a drug or an exchange. A Garda considers section 23."
+        },
+        {
+          "id": "search-check",
+          "title": "“Do I have a choice?”",
+          "scene": "Niamh asks whether opening the bag is optional. No further evidence has emerged. In this version, no statutory or other valid basis for a search has been established."
+        },
+        {
+          "id": "search-specific",
+          "title": "A separate case with specific evidence",
+          "scene": "Separate fictional variation: a Garda directly hears Niamh offer a packet as cocaine and sees a cash exchange. For this exercise only, those observations are stipulated to be reliable, current and sufficient for section 23. There is no urgent threat."
+        },
+        {
+          "id": "search-explain",
+          "title": "A challenge to your decision",
+          "scene": "Niamh asks why they were selected and says earlier searches felt humiliating. The stipulated lawful grounds remain. There is no threat or physical obstruction."
+        },
+        {
+          "id": "search-result",
+          "title": "Nothing is found",
+          "scene": "The search finds no controlled drug. It is finished and no other detention basis has arisen. A Garda colleague suggests that finding nothing automatically proves the search was unlawful."
+        }
+      ]
+    },
+    {
+      "id": "garda-communication",
+      "title": "When behaviour is misread",
+      "stages": [
+        {
+          "id": "communication-start",
+          "title": "“They seem evasive”",
+          "scene": "A Garda asks Maya a general question about a local report. Maya looks down, takes time to answer and asks for repetition. No specific evidence links Maya to an offence. A colleague calls the behaviour evasive."
+        },
+        {
+          "id": "communication-repair",
+          "title": "The interaction is getting harder",
+          "scene": "As the questions speed up, Maya becomes quieter. No new information about an offence has emerged and there is no urgent safety threat."
+        },
+        {
+          "id": "communication-clarify",
+          "title": "A request for time",
+          "scene": "Maya says, “I am autistic. Please ask one question at a time.” The conversation is voluntary. Maya asks whether it is necessary to continue. No specific grounds for a coercive intervention have emerged."
+        },
+        {
+          "id": "communication-review",
+          "title": "What belongs in the debrief?",
+          "scene": "The encounter has ended. The Garda reviews communication with a supervisor. Maya separately reflects on the experience and what would have helped; the exercise does not place Maya inside the private Garda debrief."
+        }
+      ]
+    },
+    {
+      "id": "garda-young-person",
+      "title": "A young person, an adult assumption",
+      "stages": [
+        {
+          "id": "young-start",
+          "title": "“Old enough to know better”",
+          "scene": "Jamie, a tall Black Irish 16-year-old, waits for a bus with two friends. The Garda knows Jamie’s age. There is no reported threatening conduct or link to an offence. A colleague assumes Jamie is an adult and proposes searching the group."
+        },
+        {
+          "id": "young-contact",
+          "title": "“Why is it always us?”",
+          "scene": "Jamie says the group has been questioned several times at the same bus stop. Jamie sounds frustrated but not threatening. There is still no specific evidence of an offence."
+        },
+        {
+          "id": "young-review",
+          "title": "An identity comparison",
+          "scene": "Compare the same facts with Jamie as a White Irish 16-year-old. Age, clothes, friends, words and behaviour remain unchanged. No identity cue comes from a relevant suspect description."
+        }
+      ]
+    },
+    {
+      "id": "garda-colleague",
+      "title": "“We know that family”",
+      "stages": [
+        {
+          "id": "colleague-start",
+          "title": "A familiar surname",
+          "scene": "Patrick, an Irish Traveller, unloads tools for a scheduled repair. A Garda colleague recognises the surname and mentions past trouble with the family. No information connects Patrick or these tools to an offence."
+        },
+        {
+          "id": "colleague-pressure",
+          "title": "“Back me up”",
+          "scene": "One Garda says questioning the proposed search undermines the team. No new facts are supplied. Patrick asks whether the search is compulsory."
+        },
+        {
+          "id": "colleague-specific",
+          "title": "What survives a closer look?",
+          "scene": "The past incident involved someone else several years ago. A customer confirms Patrick’s scheduled repair. No current offence is linked to Patrick, although a Garda remains uneasy."
+        },
+        {
+          "id": "colleague-review",
+          "title": "A useful team debrief",
+          "scene": "The encounter has ended. Gardaí consider a team debrief. Patrick separately considers whether and how to share the experience; this does not mean Patrick has joined or consented to identifiable use in training."
+        }
+      ]
+    },
+    {
+      "id": "garda-new-evidence",
+      "title": "When the facts change",
+      "stages": [
+        {
+          "id": "update-start",
+          "title": "You have already announced a search",
+          "scene": "For this exercise, the original search basis concerning Daniel was lawful. Before the search begins, its source corrects a key identification error and that basis falls away. No separate ground or urgent threat arises."
+        },
+        {
+          "id": "update-repair",
+          "title": "A colleague asks you to review",
+          "scene": "A Garda colleague points out that the correction arrived before the search. The situation is stable and the proposed action can still be stopped."
+        },
+        {
+          "id": "update-explain",
+          "title": "Explain what changed",
+          "scene": "The Garda decides not to proceed. Daniel asks why the search was announced in the first place."
+        },
+        {
+          "id": "update-record",
+          "title": "The record matters too",
+          "scene": "Later the Garda records the encounter. Daniel may separately make a personal note. The initial information and the correction were both relevant; no search actually took place."
+        }
+      ]
+    },
+    {
+      "id": "garda-supervision",
+      "title": "What the numbers leave out",
+      "stages": [
+        {
+          "id": "supervision-start",
+          "title": "An apparently reassuring dashboard",
+          "scene": "At a local community meeting, several residents said they felt singled out when Gardaí stopped and searched them.\n\nThe group asked one of its members to bring their concerns to the supervising Garda sergeant. At a follow-up meeting, the sergeant shares a summary of recent searches so they can decide together what to look into.\n\nIn this review, Gardaí found something in 12 of 60 searches in Group A and 3 of 15 in Group B. That’s one in five searches in both groups.\n\nThe reviewers want to know who Gardaí encountered, why they searched people and how those people were treated."
+        },
+        {
+          "id": "supervision-deployment",
+          "title": "Where patrols are sent",
+          "scene": "The review finds more patrol time in one area and a focus on search numbers as “success”. The records do not distinguish residents, people present and people connected to incidents by reliable evidence."
+        },
+        {
+          "id": "supervision-training",
+          "title": "Everyone completed the learning activity",
+          "scene": "A team completes the learning resource and improves its quiz answers. Someone proposes announcing that bias in actual Garda searches has been reduced. Both the sergeant and the representative of a local community group see this same proposed claim."
+        },
+        {
+          "id": "supervision-plan",
+          "title": "A stronger next step",
+          "scene": "The group considers follow-up learning, supervisory review and evaluation. The aim is better decisions and public experience. No operational incident data is collected in this resource."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-gender",
+      "title": "Gender",
+      "goal": "Ask what the booking decision was based on.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A confirmed place at the repair stall",
+          "scene": "A public bike repair workshop is taking place in the square. A woman shows a booking confirmation. The organiser says the advanced session is for men and offers the place to the next man in the queue. A Garda on duty nearby hears the exchange."
+        },
+        {
+          "id": "follow-up",
+          "title": "The advertised rule",
+          "scene": "The poster says that anyone with a booking can attend. The organiser says they changed their mind about who should take the advanced session. The participant wants the decision reviewed."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-gender",
+      "title": "Gender: talking over a complainant",
+      "goal": "Support the person’s own account and challenge a gender-based assumption as a witness.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "“Let the man explain”",
+          "scene": "At the station desk, a woman starts reporting the theft of her bicycle. Her male companion was not present at the theft. A Garda interrupts: “Women exaggerate these things. Let the man explain.” A second Garda and a member of the public waiting nearby both hear the remark. These two witnesses are the playable characters; neither is the complainant or the Garda making the remark."
+        },
+        {
+          "id": "follow-up",
+          "title": "An apology and an accurate record",
+          "scene": "The woman is given time to finish. The colleague apologises, then says within both witnesses’ hearing: “There is no need to mention my first comment now.” The woman asks the public witness what they heard."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-civil-status",
+      "title": "Civil status",
+      "goal": "Identify when marital or civil partnership status is part of the decision.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "Two tickets for the exhibition",
+          "scene": "Two adults booked the advertised two-person pass for an exhibition. When the ticket attendant asks, one of them says they are divorced. The attendant refuses the pass and says it is for married couples. A Garda at the event is asked to speak to the customers after a disagreement at the desk."
+        },
+        {
+          "id": "follow-up",
+          "title": "The terms on the receipt",
+          "scene": "The receipt describes the pass as admission for any two adults. A venue supervisor asks the customers for a written account. They want to know what to include."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-civil-status",
+      "title": "Civil status: a report written off",
+      "goal": "Separate the facts of a report from assumptions about a person’s civil status.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A private detail becomes a stereotype",
+          "scene": "An adult reporting threatening messages from a neighbour explains that they are separated and asks that their former spouse not be used as a contact. A Garda replies: “Separated people are always trying to score points. This is probably nothing.” The messages have not been examined. Another Garda and a public witness hear the exchange."
+        },
+        {
+          "id": "follow-up",
+          "title": "Who can raise the concern?",
+          "scene": "The person shows the messages. The colleague now agrees they need attention but tells the public witness: “You cannot complain; the comment was not about you.” Both witnesses heard the original remark."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-family-status",
+      "title": "Family status",
+      "goal": "Separate attendance requirements from assumptions about parenting.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A place on the evening course",
+          "scene": "At a community learning fair, an adult asks to join a short bookkeeping course and confirms they can attend the listed evenings. After learning the applicant has a child, the organiser says parents of young children are too likely to miss sessions. A steward asks a Garda at the fair to help calm a growing disagreement at the stand."
+        },
+        {
+          "id": "follow-up",
+          "title": "A place is still available",
+          "scene": "The timetable and attendance rules are the same for all applicants. The organiser confirms a place is still open. The applicant asks for the reason for the refusal in writing."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-family-status",
+      "title": "Family status: a parent turned away",
+      "goal": "Challenge assumptions about parenting while making practical arrangements for a report.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "“Come back without your child”",
+          "scene": "A parent arrives at the station to report damage to their front door after repeated harassment. Their seven-year-old child is with them. Before asking about risk or what happened, a Garda says: “Parents who bring children here never have a serious complaint. Come back without your child.” A second Garda and a member of the public witness the exchange."
+        },
+        {
+          "id": "follow-up",
+          "title": "Keeping the child out of public discussion",
+          "scene": "A suitable conversation is arranged. Afterwards, the parent says the remark made it harder to ask for help. The colleague asks both witnesses to describe the exchange only as a childcare problem."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-sexual-orientation",
+      "title": "Sexual orientation",
+      "goal": "Raise a concern while choosing what personal information to share.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A booking for two",
+          "scene": "Two people arrive at an outdoor food festival with valid paired tickets. The gate steward has admitted other couples. When the two say they are partners, the steward tells them same-sex couples cannot enter together. A colleague calls a Garda because people have started gathering at the gate."
+        },
+        {
+          "id": "follow-up",
+          "title": "A witness offers to help",
+          "scene": "Another visitor says they heard the steward’s explanation and offers to give an account. The couple wants a supervisor to look at the refusal."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-sexual-orientation",
+      "title": "Sexual orientation: blaming the couple",
+      "goal": "Respond as a witness while respecting the couple’s privacy and control over their account.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "Blamed for asking for help",
+          "scene": "In the square, two women tell a Garda that someone followed them and shouted abuse after seeing them hold hands. The Garda responds: “Same-sex couples bring that attention on themselves.” A colleague and a member of the public nearby both hear the remark. The person who followed the couple has moved away."
+        },
+        {
+          "id": "follow-up",
+          "title": "Privacy is part of the response",
+          "scene": "The couple is offered a quieter place to speak. One says they do not want their names or relationship discussed online. The colleague calls the original remark “just a joke” and asks the witnesses to forget it."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-age",
+      "title": "Age",
+      "goal": "Ask for the purpose and evidence behind an age rule.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "An age limit at the booking desk",
+          "scene": "A 67-year-old applicant attends a community fair to book a daytime photography course advertised for adults. The organiser says the course only accepts people under 60, citing the need to carry a camera on a short walk. The applicant questions the rule. A Garda on duty nearby is asked to listen after a disagreement."
+        },
+        {
+          "id": "follow-up",
+          "title": "The walk is optional",
+          "scene": "The printed timetable says the short walk is optional and most sessions are indoors. The applicant asks for the age rule in writing."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-age",
+      "title": "Age: an account dismissed as confusion",
+      "goal": "Support direct communication without treating age as evidence of incapacity.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "“You are probably confused”",
+          "scene": "A 72-year-old adult comes to the station to report a stolen phone. They can describe when and where it was taken. A Garda says: “At your age you are probably confused. Get a younger relative to tell us.” No question about the theft has been asked. A second Garda and a public witness hear the exchange."
+        },
+        {
+          "id": "follow-up",
+          "title": "Specific words rather than a label",
+          "scene": "The person gives a clear description. The colleague now agrees to take the report but asks that the first exchange be recorded simply as “assistance offered”. The public witness has heard both conversations."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-religious-belief",
+      "title": "Religious belief",
+      "goal": "Check whether religious belief or lack of belief affected access to a service.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "The music class in the public hall",
+          "scene": "A volunteer checks bookings at a public hall. The council’s notice advertises a music class open to any adult. The volunteer asks whether a person on the list belongs to a local church. When the person says they have no religion, the volunteer refuses the booking. A Garda helping at a public event outside hears a request for assistance."
+        },
+        {
+          "id": "follow-up",
+          "title": "The organiser checks the notice",
+          "scene": "The organiser confirms that the class was advertised to the general public. The volunteer says they thought the hall booking was for church members. The person wants the incident reviewed."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-religious-belief",
+      "title": "Religious belief: a report brushed aside",
+      "goal": "Recognise religious stereotyping while keeping attention on the reported conduct.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "The place of worship becomes an excuse",
+          "scene": "An adult tells a Garda in the square that someone shouted anti-Muslim abuse and threatened them as they left a mosque. The Garda says: “If you go there, you should expect that. I am not dealing with religious complaints.” Another Garda and a public witness hear this refusal. The reported threat has not been assessed."
+        },
+        {
+          "id": "follow-up",
+          "title": "A witness has limits as well as responsibilities",
+          "scene": "The report is now heard. The colleague asks the witnesses to describe the refusal as a misunderstanding about religion. The public witness still has no direct knowledge of the earlier threatening incident."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-traveller-community",
+      "title": "Traveller community",
+      "goal": "Record the actual reason given and challenge assumptions about a community.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "The booking at the community centre",
+          "scene": "A Traveller resident has a confirmed room booking for a family gathering at a community centre. The caretaker says the centre will not let rooms to Traveller families and asks the resident to leave. A Garda attends after the caretaker reports an argument at the entrance."
+        },
+        {
+          "id": "follow-up",
+          "title": "A second reason is given",
+          "scene": "The centre manager is asked to review the booking. The caretaker now says the room was double-booked. The confirmation remains on the resident’s phone."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-traveller-community",
+      "title": "Traveller community: a colleague prejudges the report",
+      "goal": "Challenge a group stereotype and preserve an individual account.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "“Your community is always the problem”",
+          "scene": "At a community event, an adult from a Traveller family reports repeated abuse by another visitor. The adult has identified themselves as a Traveller while explaining what was said to them. A Garda replies: “Your community is always the problem. I am not taking this further.” A second Garda and a public witness hear the remark; neither witnessed the earlier abuse."
+        },
+        {
+          "id": "follow-up",
+          "title": "An omission would change the account",
+          "scene": "The colleague agrees to hear the report but asks the witnesses to leave out the comment about the Traveller community. The person says the dismissal has affected their confidence in asking for help."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-race",
+      "title": "Race",
+      "goal": "Ask whether the same entry conditions were applied to comparable ticket holders.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "Extra questions at the match",
+          "scene": "An Irish spectator shows a valid ticket for a local match. People with the same ticket were admitted after a scan. The steward hears the spectator’s accent, says “you sound foreign” and asks for proof of nationality. A Garda on duty outside approaches when the queue stops moving."
+        },
+        {
+          "id": "follow-up",
+          "title": "The same ticket, a different check",
+          "scene": "A supervisor confirms that the only advertised entry check was a ticket scan. The steward says the nationality request was their own decision. The spectator wants the club to follow up."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-race",
+      "title": "Race: a colleague singles someone out",
+      "goal": "Distinguish a group stereotype from lawful grounds and respond as a witness.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A stereotype presented as grounds",
+          "scene": "At a bus stop, a Garda tells a Black adult to open their bag for a drug search. The Garda says to a colleague, within the person’s and a public witness’s hearing: “People of their race are more likely to carry drugs.” The Garda identifies no observation or other information linking this person to drugs. The colleague and the public witness are the two playable characters."
+        },
+        {
+          "id": "follow-up",
+          "title": "The result cannot rewrite the reason",
+          "scene": "The proposed search is paused. The colleague identifies no further grounds and the person is told they may leave. The colleague asks that the initial reason be recorded as “routine activity” instead of the racial statement both witnesses heard."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-disability",
+      "title": "Disability",
+      "goal": "Agree a way to communicate directly and check that it works.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "Taking a report at the station",
+          "scene": "A Deaf person arrives at a Garda station with a friend to report damage to their bicycle. In the busy reception area, the Garda directs questions to the friend. The person shows a note asking the Garda to write the questions down and speak to them directly."
+        },
+        {
+          "id": "follow-up",
+          "title": "A longer account needs more support",
+          "scene": "Writing works for the basic contact details. The person says they would prefer an Irish Sign Language interpreter to give the more detailed account. The Garda considers how to arrange that follow-up."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-disability",
+      "title": "Disability: communication support refused",
+      "goal": "Restore accessible communication without making a public witness interpret a sensitive account.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "“If you cannot hear me, I cannot help”",
+          "scene": "A Deaf adult arrives at the station to report an assault. They use a written message to request an Irish Sign Language interpreter for the detailed account. A Garda reads it and says: “If you cannot hear me, I cannot help you.” A second Garda and a public witness observe the request and the refusal."
+        },
+        {
+          "id": "follow-up",
+          "title": "Initial contact is not the full account",
+          "scene": "The person’s immediate needs are checked using a method they can understand, and interpreting arrangements are being made. The colleague says the brief written contact details should be treated as the complete assault account and that the refusal need not be recorded."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-housing-assistance",
+      "title": "Housing assistance",
+      "goal": "Distinguish the accommodation concern from the Garda’s response at the property.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "Turned away from a viewing",
+          "scene": "A person arrives for a confirmed viewing of a privately rented flat and mentions that they receive the Housing Assistance Payment (HAP). The letting agent says the flat is available but refuses to show it to HAP applicants. A Garda is called after an argument is reported outside the property."
+        },
+        {
+          "id": "follow-up",
+          "title": "The reason arrives in writing",
+          "scene": "The agent sends a message confirming that the flat is still available and that the agency will only consider people who do not receive HAP. The applicant asks where they can learn about their options."
+        }
+      ]
+    },
+    {
+      "id": "discrimination-colleague-housing-assistance",
+      "title": "Housing assistance: a colleague takes sides",
+      "goal": "Separate an accommodation discrimination concern from the Garda colleague’s own conduct.",
+      "stages": [
+        {
+          "id": "opening",
+          "title": "A viewing refusal and a dismissive Garda",
+          "scene": "Outside a flat, an agent refuses a confirmed viewing after learning that the applicant receives Housing Assistance Payment (HAP). Gardaí attend after an argument is reported. One Garda says: “If you are on HAP, you cannot expect the same treatment. I am not listening to this.” Another Garda and a member of the public waiting for a viewing both hear the remark."
+        },
+        {
+          "id": "follow-up",
+          "title": "Two concerns, different routes",
+          "scene": "The immediate argument has ended. The applicant has the viewing confirmation and asks how the refusal and the Garda remark can be raised. The colleague suggests recording only that the applicant was unhappy about a flat."
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {decodeState} from '../encounters/engine.mjs?v=redesign-20261128';
 import {createPreferences,defaults} from './preferences.mjs?v=redesign-20261128';
 import {createDialogController} from './dialog.mjs?v=learning-language-20261120';
-import {translateText,translateHTML,loadLanguage,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=about-link-20261128';
+import {translateText,translateHTML,loadLanguage,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
 import {languages,languageInfo,normaliseLanguage} from '../locales/languages.mjs';
 const translateNotice='Working translation: independent Irish-language and legal review is still needed. You can return to English at any time.';
 const languageHelp='All nine languages cover shared situations and reference pages. Individual practice is also available in Portuguese, Arabic, Polish, Romanian, French, Spanish and Simplified Chinese.';
@@ -16,6 +16,8 @@ const withTapIcons=html=>html.replace(/(<[^>]*>)|[←→↗]/g,(_match,tag)=>tag
 export function perspectiveForRoute(hash,siteRole='public'){
  const route=hash.replace(/^#/, '').split('~')[0];
  if(route.startsWith('encounter/'))return decodeState(route.slice(10))?.role||siteRole;
+ const pathwayRole=route.match(/^pathways\/[a-z]+\/(public|garda)$/)?.[1];
+ if(pathwayRole)return pathwayRole;
  return route.match(/^(?:encounters|practice|discussion)\/(public|garda)(?:\/|$)/)?.[1]||siteRole;
 }
 export function createReadingTools({main,rerender,siteRole='public',transformContent=html=>html,onRender=()=>{},onDialogOpen=()=>{}}){

@@ -4,7 +4,7 @@ import {supportSection,supportRecap} from '../learning/support.mjs';
 import {learningCopy} from '../locales/play-copy.mjs?v=site-repairs-20261125';
 import {messages} from '../locales/messages.mjs?v=site-repairs-20261125';
 import {languages} from '../locales/languages.mjs';
-import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const links=html=>[...html.matchAll(/href="([^"]+)"/g)].map(match=>match[1]);
 const textNodes=html=>[...new Set(html.replace(/<h3\b[^>]*data-no-translate[^>]*>[\s\S]*?<\/h3>/g,'').split(/<[^>]*>/).map(text=>text.trim().replaceAll('&amp;','&')).filter(text=>/\p{L}/u.test(text)))];
