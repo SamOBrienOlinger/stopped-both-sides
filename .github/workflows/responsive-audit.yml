@@ -1,0 +1,32 @@
+name: Responsive acceptance (focused WebKit)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/browser/responsive-acceptance.spec.mjs'
+      - 'assets/brand/play-flow.css'
+      - '.github/workflows/responsive-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit-responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Reproduce enlarged role switch after rotation
+        run: npx playwright test tests/browser/responsive-acceptance.spec.mjs --project=webkit --grep="extreme reflow"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focused-webkit-results
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
