@@ -183,6 +183,39 @@ test('edge captions retain enlarged text and their actor alignment at 280px',asy
  }
 });
 
+for(const [path,role] of [['./','public'],['garda/','garda']])test(`${role} narrow recap captions keep the information marker clear in wide viewports`,async({page},info)=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ let state=startEncounter('public-street',role,{cast:{public:'public-1',garda:'garda-9'}});
+ for(let step=0;step<12&&!state.complete;step++)state=continueEncounter(answer(state,0));
+ expect(state.complete).toBe(true);
+ for(const profile of [{width:768,language:'en',size:100},{width:1440,language:'en',size:100},{width:768,language:'ar',size:200}]){
+  await page.setViewportSize({width:profile.width,height:1024});
+  await page.goto(path+'?lang='+profile.language+stateHash(state));
+  await expect(page.locator('#loading')).toHaveCount(0);
+  await expect(page.locator('.paired-recap')).toBeVisible();
+  await page.evaluate(async size=>{
+   document.documentElement.style.setProperty('--reading-size',size+'%');
+   await document.fonts.ready;
+  },profile.size);
+  await aligned(page);
+  const captions=page.locator('.paired-recap .scene-cast-names > .scene-character-label');
+  expect(await captions.count()).toBeGreaterThan(0);
+  await expect.poll(()=>captions.evaluateAll(labels=>labels.every(label=>{
+   const marker=label.querySelector('.scene-character-info')?.getBoundingClientRect();
+   const name=label.querySelector('strong')?.getBoundingClientRect();
+   const box=label.getBoundingClientRect();
+   return marker&&name&&marker.width>0&&name.width>0&&marker.bottom<=name.top+1&&
+    marker.left>=box.left-1&&marker.right<=box.right+1;
+  })),{message:`${role} ${profile.width}px ${profile.language} ${profile.size}%: information markers occupy their own row above the names`}).toBe(true);
+  if(profile.width===768&&profile.language==='en'){
+   const first=page.locator('.paired-recap .encounter-scene').first();
+   await first.scrollIntoViewIfNeeded();
+   await expect.poll(()=>first.locator('img').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+   await first.screenshot({path:info.outputPath(role+'-tablet-recap-caption.png')});
+  }
+ }
+});
+
 test('landing role links keep their text inside during hover, focus and reduced motion',async({page})=>{
  for(const path of ['./','garda/']){
   await page.setViewportSize({width:320,height:900});

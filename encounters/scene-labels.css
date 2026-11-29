@@ -14,6 +14,9 @@
 .encounter-scene[data-caption-anchors] .scene-panel>figcaption.scene-cast-names{
  display:grid;grid-template-columns:minmax(0,1fr);align-items:start;position:relative;
  box-sizing:border-box;inline-size:100%;margin:0;padding:.6rem 0 .85rem;gap:.45rem;direction:ltr;
+ /* The track has a definite width; containing the intrinsic-width buttons
+    themselves would collapse their available text space. */
+ container-name:sbs-caption-track;container-type:inline-size;
 }
 .encounter-scene[data-caption-anchors] .scene-cast-names>.scene-character-label{
  grid-column:1;grid-row:auto;justify-self:start;align-self:start;
@@ -60,6 +63,13 @@
 [dir="rtl"] .encounter-scene[data-caption-anchors] .scene-character-label{direction:rtl}
 @media(max-width:660px){
  /* The information marker gets its own line instead of covering wrapped names. */
+ .encounter-scene[data-caption-anchors] .scene-cast-names>.scene-character-label .scene-character-info{
+  position:static;order:-1;align-self:flex-end;flex:0 0 auto;
+ }
+}
+@container sbs-caption-track (max-width:42rem){
+ /* Compact recaps can have phone-sized captions in a wide viewport. Keep
+    the marker out of the name while preserving the physical x-anchor. */
  .encounter-scene[data-caption-anchors] .scene-cast-names>.scene-character-label .scene-character-info{
   position:static;order:-1;align-self:flex-end;flex:0 0 auto;
  }

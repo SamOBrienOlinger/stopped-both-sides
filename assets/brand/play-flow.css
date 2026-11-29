@@ -831,6 +831,7 @@ summary.discrimination-ground-trigger {display:block;min-block-size:3.25rem;padd
 }
 #main .flow-game .decision-context .eyebrow {color:#c7dde8;font-size:.8125rem}
 #main .flow-game .decision-context .story-text {font-size:1.0625rem;line-height:var(--copy-leading,1.7);color:#f0f5f8}
+#main .flow-game .decision-orientation {display:none}
 #main .flow-game .decision-overview>.scene-explorer {
  padding-inline:clamp(.65rem,3%,1rem);
  border-color:#d0dce2;
@@ -1036,6 +1037,22 @@ html[dir="rtl"] #main .decision-choices .feedback .phrase {padding-inline:1rem 0
 #main .recap-revisit {min-block-size:44px;padding:.5rem 0;color:var(--sbs-public,#285b7c);font-size:1rem;text-align:start}
 @media(min-width:56rem) {
  #main .game-grid.paired-game.flow-game {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+}
+@media(max-width:55.999rem) {
+ /* Keep the active role and stage with the circumstances on a phone. The
+    scene is part of the same reading surface, before the response panel. */
+ #main .flow-game .decision-overview {border:1px solid #c8d7df;border-radius:1.125rem;background:var(--sbs-surface,#fff)}
+ #main .flow-game .decision-context {padding:1rem;background:transparent;color:var(--sbs-ink,#163044);border-radius:1.125rem 1.125rem 0 0}
+ #main .flow-game .decision-orientation {display:grid;gap:.15rem;margin-block:0 1rem;padding-block-end:.75rem;border-block-end:3px solid var(--sbs-public,#285b7c);color:var(--sbs-public,#285b7c)}
+ #main .flow-game .decision-orientation[data-role-tone="garda"] {border-color:var(--sbs-garda,#326653);color:var(--sbs-garda,#326653)}
+ #main .flow-game .decision-orientation strong {font-size:.9375rem;line-height:1.4}
+ #main .flow-game .decision-orientation span {font-size:.8125rem;line-height:1.5;color:var(--sbs-muted,#4c6270)}
+ #main .flow-game .decision-context .eyebrow {color:var(--sbs-muted,#4c6270);font-size:.75rem}
+ #main .flow-game .decision-context h1 {color:var(--sbs-ink,#163044);font-size:clamp(1.5rem,4vw,2rem);margin-block-end:.65rem}
+ #main .flow-game .decision-context .story-text {color:var(--sbs-ink,#163044);font-size:1rem;line-height:1.6}
+ #main .flow-game .decision-context .decision-jump {min-block-size:44px;margin-block-start:.85rem;padding:.65rem .75rem;border:0;border-radius:.55rem;background:#edf4f8;color:var(--sbs-public,#285b7c)}
+ #main .flow-game .decision-overview>.scene-explorer {margin:0;padding-block-end:.4rem;border:0;border-block-start:1px solid #d6e1e7;border-radius:0 0 1.125rem 1.125rem}
+ #main .flow-game .scene-explorer .paired-scene-lead {margin-block-start:0}
 }
 @media(min-width:62rem) {
  .recap-learning-grid {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}

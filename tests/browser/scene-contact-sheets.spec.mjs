@@ -150,6 +150,10 @@ body.scene-contact-audit #main{inline-size:100%;max-inline-size:none;margin:0;pa
 async function ready(page,path){
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(path+'?lang=en#play',{waitUntil:'domcontentloaded'});
+ // Consecutive collections can use the same URL after mount() replaces #main.
+ // A same-document navigation leaves that fixture in place; reload the real
+ // entrypoint before checking readiness and importing its scene renderer.
+ if(await page.locator('.scene-contact-sheet').count())await page.reload({waitUntil:'domcontentloaded'});
  await expect(page.locator('.reference-landing .poster-hero')).toBeVisible();
  await expect(page.locator('#loading,.error')).toHaveCount(0);
  await expect(page.locator('html')).toHaveAttribute('lang','en-IE');

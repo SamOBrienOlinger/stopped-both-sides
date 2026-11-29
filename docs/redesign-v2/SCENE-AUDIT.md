@@ -1,6 +1,8 @@
 # Scene and casting audit for redesign v2
 
-Prepared 29 November 2026. **The contact-sheet test and its selection checks are implemented. Candidate browser execution and human visual review are pending.** This document is in English.
+Prepared 29 November 2026. **Candidate-development record:** the contact-sheet test is implemented; the first candidate produced partial desktop evidence and a complete phone sample. A desktop setup correction is present locally, with rerun and complete visual review pending at this checkpoint. This document is in English.
+
+Initial candidate: `2144001fce9750611f94b62e8f585cc20a1d6326`. Final candidate/release status, exact-revision results and the completed requirement/review ledger are recorded in [PR #54](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54). This record does not claim that later repairs have passed or that all 37 expected sheets have been inspected.
 
 The purpose of this audit is to make every authored stage inspectable, including later changes of person, location, supporting cast and props. Numerical grounding assertions, rendered screenshots and human inspection answer different questions. Their results are recorded separately below.
 
@@ -16,13 +18,21 @@ There are **34 situations, 99 reachable authored stages, 10 selectable public ch
 
 | Layer | Defined coverage | What it can establish | Candidate result |
 | --- | --- | --- | --- |
-| Existing exhaustive grounding suite | All 99 reachable stages × 90 requested pairs × 2 authored modes, on full and compact surfaces; 34 opening previews × 90 pairs × 2 modes | Decoded artwork, opaque silhouette/crop fit, ground contact, props and composition assertions for all deduplicated paintings | Await exact candidate CI result |
-| Existing responsive grounding suite | Every structural and source/crop extreme representative across six device sizes, both entrypoints, and the existing enlarged Arabic recap contexts | Whether the same normalized composition survives those CSS, viewport and text contexts | Await exact candidate CI result |
-| New desktop contact sheets | A labelled card for all 99 authored stage identities; additional saved-portrait paintings; every representative selected by the existing helper | Inspectable rendered evidence of each stage identity and the selected painting/layout extremes; cast, decoding, width and grounding assertions on those cards | Await Chromium artifacts |
-| New phone contact sheets | A named sample of 23 complex cases at 390 px in both entrypoints | Inspectable examples of demanding group, split, private, comparison, supporting-character and prop scenes on a phone-width layout | Await Chromium artifacts |
+| Existing exhaustive grounding suite | All 99 reachable stages × 90 requested pairs × 2 authored modes, on full and compact surfaces; 34 opening previews × 90 pairs × 2 modes | Decoded artwork, opaque silhouette/crop fit, ground contact, props and composition assertions for all deduplicated paintings | Initial grounding jobs exposed a landing Garda ground-contact defect; local repair requires exact-candidate rerun; no blanket pass claimed |
+| Existing responsive grounding suite | Every structural and source/crop extreme representative across six device sizes, both entrypoints, and the existing enlarged Arabic recap contexts | Whether the same normalized composition survives those CSS, viewport and text contexts | Initial artifacts available within the compatibility run; complete repaired-candidate result pending |
+| New desktop contact sheets | A labelled card for all 99 authored stage identities; additional saved-portrait paintings; every representative selected by the existing helper | Inspectable rendered evidence of each stage identity and the selected painting/layout extremes; cast, decoding, width and grounding assertions on those cards | Initial candidate generated stage sheets 001–011, then failed before the representative collection and final manifest/index; harness correction awaits rerun |
+| New phone contact sheets | A named sample of 23 complex cases at 390 px in both entrypoints | Inspectable examples of demanding group, split, private, comparison, supporting-character and prop scenes on a phone-width layout | Initial candidate test passed: 46 cards, eight PNGs and manifest/index generated; later candidate must be rechecked |
 | Human visual review | The exact sheets/card IDs entered in the review register below | Judgement about coherent staging, intended identities, continuity, readable labels, layering and visual plausibility | **Pending; no sheets claimed reviewed** |
 
 The existing exhaustive suite renders the full, compact and preview surfaces at 390 px and 1366 px in Chromium, Firefox and WebKit. Its responsive representatives use 390, 320, 568, 768, 1366 and 1920 px viewports and both entrypoints. Those are the suite's defined checks, not a statement that this candidate has passed them. The workflow result and revision must be recorded before making that claim.
+
+## Initial execution and harness correction
+
+The initial [browser compatibility run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204933190) generated contact evidence in `browser-report-chromium-3`, artifact ID `15287183426`. The desktop test attached 11 stage sheets, covering its 99 authored cards and 30 differing saved-portrait variants, before failing as it entered the additional representative collection. Because the test did not complete, its final desktop JSON manifest and HTML index were not written. The phone test passed and generated four public and four Garda PNGs, plus its complete manifest and index. These results are evidence for the initial revision only.
+
+The desktop failure was in setup between collections: the fixture replaces `#main`, and navigation to the same entrypoint URL can leave that fixture mounted. The next landing-readiness check then times out. The current `ready()` helper reloads the real entrypoint when `.scene-contact-sheet` remains after navigation, before checking readiness and importing the production renderer. This is a harness lifecycle correction; it changes neither artwork nor casting and removes no measurement or coverage assertion. Its success must be established by a new exact-candidate run.
+
+Separately, the initial [four-width route evidence run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204906043) passed at 360, 390, 768 and 1440 px, producing 28 baseline/candidate screen records and 112 full-page/viewport PNGs. Agent visual inspection covered the 56 route images at 360 and 768 px. Those images concern home, decision, feedback, comparison, recap, About and research; they are **not** the contact sheets and do not count toward the all-stage visual-review register below. Repairs identified through that route inspection also require fresh candidate evidence.
 
 ## Calculated inventory and artifact budget
 
@@ -108,15 +118,16 @@ Record what was actually reviewed, including any excluded sheets. A statement su
 
 | Review field | Current record |
 | --- | --- |
-| Candidate revision | Pending generated artifact |
-| CI run and job URLs | Pending |
+| Initial candidate revision | `2144001fce9750611f94b62e8f585cc20a1d6326` |
+| Initial CI run and artifact | [Browser compatibility run 46204933190](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204933190); `browser-report-chromium-3`, artifact `15287183426` |
+| Initial artifacts generated | 11 desktop stage PNGs without final desktop manifest/index; eight phone PNGs with complete phone manifest/index |
 | Desktop authored-stage sheets inspected | Pending; 0 claimed |
 | Desktop additional representative sheets inspected | Pending; 0 claimed |
 | Public phone sheets inspected | Pending; 0 claimed |
 | Garda phone sheets inspected | Pending; 0 claimed |
 | Reviewer and date | Pending |
 | Observed issues, affected card IDs and disposition | Pending |
-| Repeat evidence after any repair | Pending |
+| Repeat evidence after any repair | Pending at this development checkpoint; final exact-candidate results and inspection record in [PR #54](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54) |
 
 Use this issue record for any defect:
 
@@ -128,4 +139,4 @@ Use this issue record for any defect:
 
 Node-only selection checks confirmed 99 authored stage identities, 30 differing saved-portrait variants, all 276 representatives, all 187 structures, all 65 source/crop minimum/maximum pairs, and agreement between the selected painted actor IDs and semantic rosters. The spec passes JavaScript syntax checking. These checks did not launch Chromium or create rendered screenshots.
 
-Browser execution, downloaded evidence and manual judgement remain pending in this record. Contact sheets also do not establish legal accuracy, educational effectiveness, full-site accessibility conformance or physical-device performance; those matters have their own review and evaluation work.
+The initial browser artifacts have been generated and downloaded as described above. The corrected desktop harness, full repaired-candidate browser results and contact-sheet visual judgement remain pending at this development checkpoint. Contact sheets also do not establish legal accuracy, educational effectiveness, full-site accessibility conformance or physical-device performance. Independent Irish legal/Garda operational, community/representation, native-speaker/translation and accessibility/assistive-technology reviews, participant learning/usability evaluation and physical-device checks remain separate external work, documented in the [plan](PLAN.md) and [specialist review materials](SPECIALIST-REVIEW.md).

@@ -1,6 +1,6 @@
 # Civic redesign release and support record
 
-Prepared on 29 November 2026. **The new candidate, CI results and publication are pending in this record.** Replace the pending fields with observed results when the corresponding step completes. The local observations are recorded in [VERIFICATION.md](VERIFICATION.md).
+Prepared on 29 November 2026 during candidate development. The first candidate is published and its review is open. **Use the delivery ledger in [pull request #54](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54) for the final tested candidate, completed checks, released commit, Pages publication and production observations.** Recording those results in the PR avoids making a documentation commit falsely identify itself as an already-tested release. This file records the development baseline, preview arrangement and executable release/recovery procedure; [VERIFICATION.md](VERIFICATION.md) records observations and corrective work.
 
 ## Revisions and review locations
 
@@ -11,8 +11,9 @@ The production baseline for this redesign is [`5dfeffa5df776659e8eb8c4584d99a932
 | Production baseline | `5dfeffa5df776659e8eb8c4584d99a93258d5adc` |
 | Working branch | `redesign`, retained after release |
 | Runtime revision marker | `civic-redesign-20261129-1` |
-| Exact candidate commit and tree | **Pending** |
-| Pull request | **Pending** |
+| First candidate commit and tree | `2144001fce9750611f94b62e8f585cc20a1d6326`; tree `1b0fa3cae43d16fc2b96aaa9cf80fcfdbe587c6b` — superseded by corrections, not released |
+| Final candidate and its exact tree | See the PR delivery ledger |
+| Pull request | [#54](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54) |
 | Core checks on that candidate | **Pending**: run URL, tested SHA and conclusion |
 | Browser compatibility on that candidate | **Pending**: run URL, tested SHA and all 18 job conclusions |
 | Matched comparison evidence | **Pending**: run URL, resolved candidate SHA and four viewport artifacts |
@@ -20,11 +21,11 @@ The production baseline for this redesign is [`5dfeffa5df776659e8eb8c4584d99a932
 | Release commit, parents and tree | **Pending** |
 | Pages publication | **Pending**: run/deployment URL, source SHA and available artifact identifier |
 | Live served-byte verification | **Pending**: run/job URL, checkout SHA and successful publication-wait result |
-| Production smoke check | **Pending**: date, browser, routes and observations |
+| Production smoke check | Recorded in the PR delivery ledger after publication: date, browser, routes and observations |
 
 The [mutable public preview](https://raw.githack.com/SamOBrienOlinger/stopped-both-sides/redesign/index.html?lang=en#play) and [mutable Garda preview](https://raw.githack.com/SamOBrienOlinger/stopped-both-sides/redesign/garda/index.html?lang=en#play) follow the branch. They are useful during implementation; their URLs do not identify immutable evidence.
 
-After recording the candidate's full SHA, use a pinned preview for review. These are templates, **not yet published candidate links**:
+After recording the candidate's full SHA, use a pinned preview for review. The [first candidate preview](https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/2144001fce9750611f94b62e8f585cc20a1d6326/index.html?lang=en#play) was opened and verified, but it predates the subsequent corrections. The final pinned links belong in the PR delivery ledger. These templates show their form:
 
 ```text
 https://rawcdn.githack.com/SamOBrienOlinger/stopped-both-sides/<CANDIDATE_SHA>/index.html?lang=en#play
@@ -48,7 +49,7 @@ The current revision marker is present on the public, Garda and privacy entry do
 
 Implementation and release of this redesign are already authorized. Use the existing authorization and the repository's applicable checks and protections; this record adds no separate approval step.
 
-First record the exact candidate and its tree, then review the diff against current `main`. Confirm the candidate's core checks, all 18 compatibility jobs, and four-width comparison evidence. Review the screenshots and measurements alongside the functional results; successful artifact generation alone does not establish visual quality. Resolve the pending heading-colour recheck and any material failures recorded in [VERIFICATION.md](VERIFICATION.md).
+First record the exact candidate and its tree, then review the diff against current `main`. Confirm the candidate's core checks, all 18 compatibility jobs, and four-width comparison evidence. Review the screenshots and measurements alongside the functional results; successful artifact generation alone does not establish visual quality. Resolve any material failures recorded in [VERIFICATION.md](VERIFICATION.md).
 
 Immediately before merging, re-read the actual `main` and `redesign` refs, PR head, mergeability and current protections. If `main` has advanced, integrate that work without losing either change and verify the resulting candidate. A previous candidate's passing run does not cover a different merged tree. Merge through the normal PR flow, retain `redesign`, and record the actual release commit, parents and tree. Confirm that its tree is the one reviewed and tested.
 

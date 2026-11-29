@@ -38,13 +38,17 @@ export function focusContext(control,context) {
  const heading=context?.querySelector?.(':scope > h1,:scope > h2,:scope > h3');
  if(!heading)return focusControl(control);
  const top=headerOcclusion()+12,bottom=window.innerHeight-12,available=bottom-top;
+ // Font and image boxes can leave a fractional CSS pixel at the boundary.
+ // Keep the action focused when the complete span fits within that rounding
+ // tolerance; genuinely oversized cards still begin at their heading.
+ const fits=height=>height<=available+1;
  const selection=()=>{
   const bounds=context?.getBoundingClientRect?.();
   const action=control.getBoundingClientRect?.(),title=heading.getBoundingClientRect?.();
   if(!bounds||!action||!title)return null;
-  if(bounds.height<=available)return {target:control,range:bounds};
+  if(fits(bounds.height))return {target:control,range:bounds};
   const span={top:Math.min(title.top,action.top),bottom:Math.max(title.bottom,action.bottom)};
-  return span.bottom-span.top<=available?{target:control,range:span}:{target:heading,range:title};
+  return fits(span.bottom-span.top)?{target:control,range:span}:{target:heading,range:title};
  };
  const focus=target=>{
   if(target===heading&&!heading.hasAttribute?.('tabindex')){

@@ -16,6 +16,14 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
    expect(state?.id).toBe(role+'-street');
    expect(state?.role).toBe(role);
    expect(state?.history).toEqual([]);
+   if(width<896){
+    const orientation=page.locator('.decision-orientation');
+    await expect(orientation).toBeVisible();
+    await expect(orientation).toContainText(role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective');
+    await expect(orientation).toContainText('Decision 1');
+    const position=await orientation.evaluate(element=>({top:element.getBoundingClientRect().top,title:document.querySelector('#scene-title').getBoundingClientRect().top}));
+    expect(position.top).toBeLessThan(position.title);
+   }
    await expect(page.locator('[data-action="paired-answer"]').first()).toBeVisible();
   }
  });

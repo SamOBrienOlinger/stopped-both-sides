@@ -1,7 +1,7 @@
 import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
 import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=civic-redesign-20261129-1';
 import {hasOwn} from '../compatibility.mjs';
-import {focusControl,focusContext} from '../accessibility/focus.mjs?v=responsive-fixes-20261127';
+import {focusControl,focusContext} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {
  checkEvidenceResponse, comparisonRoleCards, decisionComparison, discussionGuide, discussionLink, evidenceCheck,
  practiceGoal, progressSkills, recapPractice, reviewExploration, situationStory, termsInDecision
@@ -350,6 +350,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    <div class="game-grid paired-game flow-game">
     <div class="decision-overview">
     <section class="decision-context" aria-labelledby="scene-title">
+     <div class="decision-orientation" data-role-tone="${state.role}"><strong>${state.role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective'}</strong><span>${decisionPosition(state.history.length+1,remainingDecisions(state))}</span></div>
      <p class="eyebrow">${esc(encounter.title)} · SHARED SCENE</p>
      ${variation?`<div class="variation-notice"><strong>${variation.label}</strong><p>${variation.detail}</p></div>`:''}
      <h1 id="scene-title">${esc(stage.title)}</h1>
@@ -597,6 +598,11 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    }
    document.querySelector('[data-character="'+state.cast[target]+'"]')?.focus({preventScroll:true});
    announce('Character changed. Your progress is unchanged.');return true;
+  }
+  if(action==='paired-compare-role'){
+   const targetRole=button.dataset.compareRole;
+   if(targetRole==='public'||targetRole==='garda')focusControl(main.querySelector('#comparison-role-'+targetRole));
+   return true;
   }
   if(action==='paired-compare'){
    const comparison=main.querySelector('.decision-comparison');

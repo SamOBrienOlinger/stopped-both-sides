@@ -57,7 +57,7 @@ html[data-perspective] .page-lead {max-inline-size:62ch;font-size:1.125rem;line-
 html[data-perspective] .header {background:#fff;border-block-start:4px solid var(--deep);box-shadow:0 1px 0 var(--sbs-line)}
 html[data-perspective] .header .header-inner {max-inline-size:90rem;gap:.5rem 1.5rem}
 html[data-perspective] .header .wordmark {font-weight:800;letter-spacing:.035em;color:var(--sbs-ink)}
-html[data-perspective] .header .header-inner nav>:is(a,button) {box-shadow:none;border-radius:.625rem;font-size:.875rem;font-weight:650;min-block-size:46px}
+html[data-perspective] .header .header-inner nav>:is(a,button) {box-shadow:none;border-radius:.625rem;font-size:.875rem;font-weight:650;min-block-size:48px}
 html[data-perspective] .header .header-inner nav>a[aria-current="page"] {background:var(--deep);color:#fff;border-color:var(--deep);box-shadow:none}
 html[data-perspective] .header .header-inner nav>a[aria-current="page"]::after {display:none}
 html[data-perspective] .header .header-inner nav>button {background:#fff;border-color:var(--sbs-line)}
@@ -109,6 +109,11 @@ html[data-perspective].contrast-high {
  --sbs-ink:#102838;--sbs-muted:#273e4c;--sbs-line:#48616f;--sbs-canvas:#fff;
  --sbs-public:#164565;--sbs-garda:#1f503a;--sbs-accent:#81421d;--sbs-shadow:none;
  --control:#48616f;--focus:#8a2042;
+}
+@container (max-width:18em) {
+ /* At enlarged reading sizes, preserve the compact header's pixel-based
+    insets instead of scaling the surrounding whitespace with the text. */
+ html[data-perspective] .header .header-inner {min-block-size:0;padding-block:max(6px,env(safe-area-inset-top)) 6px;gap:8px}
 }
 html[data-perspective].reading-spacious :is(h1,h2,h3,h4) {letter-spacing:.025em;line-height:1.45}
 html[data-perspective]:lang(ar) :is(h1,h2,h3,h4,.eyebrow) {letter-spacing:normal;line-height:1.5}

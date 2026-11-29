@@ -90,6 +90,19 @@ const comparisonSources = ids => '<details class="source-details comparison-sour
  return source?'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' <span aria-hidden="true">↗</span></a></li>':'';
 }).join('')+'</ul></details>';
 
+// A short index keeps both people visible before the longer stacked cards on
+// phones. Its controls move to a heading; they never select a different role.
+function comparisonRoleIndex(state,stage){
+ return '<div class="comparison-index" role="group" aria-label="Compare this decision">'+roles.map(role=>{
+  const person=storyCharacter(state,role,stage.id),art=characterArtwork(person);
+  const name=person.descriptive?'<span>'+esc(person.name)+'</span>':'<bdi data-no-translate>'+esc(person.name)+'</bdi>';
+  return '<button class="comparison-index-button" type="button" data-role-tone="'+role+'" data-action="paired-compare-role" data-compare-role="'+role+'" aria-controls="comparison-role-'+role+'">'+
+   '<span class="comparison-index-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
+    '<span class="character-image"><img src="'+esc(art.src)+'" width="'+art.width+'" height="'+art.height+'" alt="" loading="lazy" decoding="async" style="'+esc(art.style)+'"></span>'+
+   '</span><span class="comparison-index-role">'+esc(roleLabels[role])+'</span><span class="comparison-index-name">'+name+'</span></button>';
+ }).join('')+'</div>';
+}
+
 // Both the current decision and the recap use the same stage-aware people,
 // answers and authored explanations. Presentation never changes the route.
 export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='comparison-role',recap=false,continuedAs=null}={}){
@@ -109,7 +122,7 @@ export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='c
       '<span class="comparison-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
        '<span class="character-image"><img src="'+esc(art.src)+'" width="'+art.width+'" height="'+art.height+'" alt="" loading="lazy" decoding="async" style="'+esc(art.style)+'"></span>'+
       '</span>'+
-      '<div class="comparison-person-copy"><h3 id="'+titleId+'">'+esc(roleLabels[role])+'</h3>'+
+      '<div class="comparison-person-copy"><h3 id="'+titleId+'" tabindex="-1">'+esc(roleLabels[role])+'</h3>'+
        '<p class="comparison-name">'+name+'</p>'+
        (role===state.role?'<span class="comparison-current">Current perspective</span>':'')+
        (continuedAs===role?'<span class="comparison-route">Continued this stage</span>':'')+
@@ -134,6 +147,7 @@ export function decisionComparison(state,stage,open=false){
   '<details id="decision-comparison" class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
   '<summary>Compare this decision</summary>'+
   '<p class="comparison-context">Both perspectives stay in this situation. Your saved answers remain separate.</p>'+
+  comparisonRoleIndex(state,stage)+
   '<div class="comparison-roles">'+comparisonRoleCards(state,stage)+'</div>'+
   '<p class="comparison-responsibility">Different perspectives do not mean equal powers or equal responsibility.</p>'+
   '<div class="comparison-return"><button class="text-button" type="button" data-action="paired-question">Back to your decision</button></div>'+

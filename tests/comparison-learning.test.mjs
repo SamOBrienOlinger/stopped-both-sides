@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {encounters,references,roles} from '../encounters/catalog.mjs';
+import {encounters,references,roles,roleLabels} from '../encounters/catalog.mjs';
 import {startEncounter} from '../encounters/engine.mjs';
+import {storyCharacter} from '../encounters/story-cast.mjs';
 import {comparisonRoleCards,decisionComparison} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {escapeHTML} from '../locales/html.mjs';
 
@@ -39,6 +40,30 @@ test('a new decision exposes comparison without pretending either role has answe
  assert.match(html,/data-role-tone="garda"[^>]*data-current-role="true"/);
  assert.doesNotMatch(html,/data-action="paired-switch"/,'Opening comparison must not be another role-switch control');
  assert.match(decisionComparison(state,stage,true),/data-decision="public-search\/search-start" open>/);
+});
+
+test('mobile comparison navigation identifies both stage-specific people and targets focusable headings without changing state',()=>{
+ for(const encounter of Object.values(encounters))for(const authored of [false,true]){
+  const start=startEncounter(encounter.id,'garda',{cast,authored});
+  for(const stage of Object.values(encounter.nodes)){
+   const state={...start,nodeId:stage.id,answers:{public:0,garda:1}},before=structuredClone(state);
+   const html=decisionComparison(state,stage,true);
+   const index=html.match(/<div class="comparison-index"[\s\S]*?<\/div>/)?.[0];
+   assert.ok(index,encounter.id+'/'+stage.id);
+   assert.equal((index.match(/data-action="paired-compare-role"/g)||[]).length,2);
+   for(const role of roles){
+    const button=index.match(new RegExp('<button[^>]*data-compare-role="'+role+'"[\\s\\S]*?<\\/button>'))?.[0];
+    const person=storyCharacter(state,role,stage.id);
+    assert.ok(button?.includes('data-comparison-character="'+person.id+'"'),'Navigation must show the person in this stage');
+    assert.ok(button.includes(escapeHTML(person.name)));
+    assert.ok(button.includes(escapeHTML(roleLabels[role])));
+    assert.ok(button.includes('aria-controls="comparison-role-'+role+'"'));
+    assert.ok(html.includes('<h3 id="comparison-role-'+role+'" tabindex="-1">'));
+   }
+   assert.doesNotMatch(index,/data-action="paired-switch"/);
+   assert.deepEqual(state,before,'Comparison navigation must preserve active role, both answers and route state');
+  }
+ }
 });
 
 test('recap comparison uses the selected historical stage and answers, including its changed authored person',()=>{

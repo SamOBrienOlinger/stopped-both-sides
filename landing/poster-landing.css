@@ -58,7 +58,7 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   letter-spacing: -.015em;
 }
 .sbs-poster .brand-subtitle {
-  max-inline-size: 14ch;
+  max-inline-size: 18ch;
   margin: 0 0 .5em;
   color: var(--ink);
   font-family: inherit;
@@ -147,13 +147,13 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   object-fit: cover; object-position: center bottom;
 }
 .sbs-poster .hero-public { translate: 0 1.125%; }
-.sbs-poster .hero-garda { translate: 0 3.55%; }
+.sbs-poster .hero-garda { translate: -3% 3.55%; }
 .sbs-poster .hero-characters::before, .sbs-poster .hero-characters::after {
   content: ''; position: absolute; z-index: 0; bottom: 0; left: 25%;
   width: 24%; height: 3%; border-radius: 50%; transform: translateX(-50%);
   background: radial-gradient(ellipse, #102c3152 0, #102c3126 40%, transparent 72%);
 }
-.sbs-poster .hero-characters::after { left: 75%; }
+.sbs-poster .hero-characters::after { left: 73.5%; }
 .sbs-poster .hero-question {
   position: static;
   display: block;
@@ -349,6 +349,7 @@ html[data-perspective] :is(.home-progress,.practice-panel,.topic-explorer) {
   color: var(--ink); box-shadow: none; overflow-wrap: anywhere;
 }
 :is(.home-progress,.practice-panel,.topic-explorer) > details { min-inline-size: 0; max-inline-size: none; margin: 0; padding: 0; border: 0; border-radius: inherit; background: transparent; box-shadow: none; }
+#main .topic-explorer > .topic-disclosure { border: 0; box-shadow: none; }
 :is(.home-progress,.practice-panel,.topic-explorer) > details > .landing-disclosure-trigger { padding: 1.25rem; min-block-size: 3.5rem; border-block-end: 0; }
 :is(.home-progress,.practice-panel,.topic-explorer) > details > .landing-disclosure-trigger h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.7rem); color: var(--ink); }
 .home-progress-content,.practice-panel > details > .practice-content { min-inline-size: 0; padding: 1.25rem; border-block-start: 1px solid var(--edge); }

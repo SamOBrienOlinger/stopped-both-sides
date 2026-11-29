@@ -59,7 +59,7 @@ The panel is explicitly `lang="en-IE" dir="ltr" data-no-translate`, because the 
 
 A separate boundary case injects an illustration failure and verifies that a working homepage remains usable without showing startup recovery.
 
-The browser tests are intended for the existing three-browser workflow. Browser execution and final release verification must be recorded after those checks run; writing these cases alone does not establish that they passed. The original language-retention test remains unchanged and continues to fail if startup or language loading is broken.
+The browser tests run in the existing three-browser workflow. All three cases passed in Chromium, Firefox and WebKit on candidate `2144001fce9750611f94b62e8f585cc20a1d6326` in [the first candidate's browser run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204933190). Final-candidate and production results are recorded in [PR #54's delivery ledger](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54); writing these cases alone would not establish that they passed. The original language-retention test remains unchanged and continues to fail if startup or language loading is broken.
 
 ## Scope and remaining limitations
 

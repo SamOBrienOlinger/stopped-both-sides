@@ -1,19 +1,29 @@
 # Civic redesign verification record
 
-Prepared on 29 November 2026. This record separates observations from the implementation workspace, checks still required for the exact candidate, and evaluations that need external participants or reviewers. **Candidate CI and the new production publication remain pending here.** Release identifiers belong in [RELEASE.md](RELEASE.md).
+Prepared on 29 November 2026 during candidate development. This record separates observations from the implementation workspace, checks still required for the exact candidate, and evaluations that need external participants or reviewers. The first candidate was published and checked; its failures led to the corrections described below. **The final candidate, release identifiers and completed verification results are recorded in the delivery ledger in [pull request #54](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/54).** This dated development record does not turn a pending check into a pass. Release and recovery instructions are in [RELEASE.md](RELEASE.md).
 
 ## Observed implementation checks
 
 | Check | Observed result | Scope and limit |
 | --- | --- | --- |
 | JavaScript syntax | `npm run check` reported **193 checked JavaScript files**, passing | Working-tree scan across app, tests and maintenance scripts; repeat on the recorded candidate in CI |
-| Full Node suite | **278 public cases passed; 59 Garda cases passed; 0 failed** | The captured `npm test` output contains 337 executed cases. The Garda run repeats a common integration subset, so these are not 337 distinct test definitions |
+| Full Node suite | **279 public cases passed; 59 Garda cases passed; 0 failed** after the first candidate's corrections | The captured `npm test` output contains 338 executed cases. The Garda run repeats a common integration subset, so these are not 338 distinct test definitions |
 | Focused locale audit | **25/25 cases passed**; 123 unique redesign keys with eight non-English values each | Covers fixed new UI and accessible-label inventory, dictionary completeness and rendered lookup; does not certify translation quality |
 | Desktop core journey | Home, situation, choice, feedback, comparison and recap inspected | Implementation-session browser observation, not the final candidate's full compatibility matrix |
 | Learning pathways | Entry, resume and reload inspected | Recorded desktop flow; remaining responsive/browser coverage follows CI |
 | Research figures | Keyboard operation inspected | Functional interaction observation; no claim of assistive-technology or learning-outcome validation |
 | About | Updated content and structure inspected | Public-facing material and proposed review routes inspected; publication/download checks still pending |
-| Heading colour | One CSS colour conflict found and fixed | **Recheck pending**; the fix is not yet recorded as visually verified |
+| Heading colour | CSS colour conflict fixed and visually rechecked | Research heading renders white on the intended navy panel in the desktop browser |
+| Preview isolation | Production progress text and reading-control values compared before and after preview activity; both unchanged | Preview answer and French/115% settings changes stayed in the isolated preview. Production records were not cleared |
+| Arabic and enlarged reading | Research, About and privacy inspected at Arabic/150%; privacy search opened, returned translated results and restored trigger focus on Escape | Desktop browser observation; independent native-speaker and assistive-technology review remain pending |
+
+## First candidate and corrective work
+
+Candidate [`2144001fce9750611f94b62e8f585cc20a1d6326`](https://github.com/SamOBrienOlinger/stopped-both-sides/commit/2144001fce9750611f94b62e8f585cc20a1d6326) passed [core CI](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204933188): 193 syntax checks and 337 test executions. All four widths in its [matched evidence run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204906043) completed. Its [browser matrix](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46204933190) found material edge cases; that candidate was not released.
+
+Corrections address a Garda hero foot beyond the pavement boundary, comparison-name clipping at 280px/200%, fractional-pixel return-focus selection, doubled disclosure borders, desktop navigation target height, and the Arabic enlarged-text header. Screenshot review also led to clearer mobile decision orientation and a two-person comparison index. An inherited narrow-recap caption marker collision was corrected using the caption's own container width. The contact-sheet fixture now reloads between mounted collections. The footer test checks actual layout and readability instead of an obsolete single-stylesheet A/B delta; the separate matched baseline captures provide the before-and-after comparison.
+
+The initial evidence contains 28 paired records, 112 screenshots and 168 lab loads. All 56 screenshot views at 360px and 768px were inspected (baseline and candidate, viewport and full page); representative phone and desktop views at 390px and 1440px were also inspected. Initial candidate LCP observations ranged from 100–436ms and CLS from 0–0.020002 under unthrottled local-runner conditions. These are development observations, not final-candidate results or field Core Web Vitals. The complete corrected candidate must be captured and checked again; its results belong in the PR delivery ledger.
 
 The full Node counts above were read from the implementation run captured in `/tmp/sbs-tests.txt`. That temporary log is provenance for this working record, not a durable release artifact. Replace or supplement it with the exact candidate's linked CI run when available. The script runs the complete Node suite once and then reruns the common accessibility, encounter-route and language integration suites for the Garda entrypoint; see [scripts/test.mjs](../../scripts/test.mjs).
 
@@ -23,7 +33,7 @@ The locale audit covers new landing, decision, comparison, recap, About, pathway
 
 | Evidence | Expected coverage | Current status |
 | --- | --- | --- |
-| Core workflow | Syntax and Node checks, with checkout asserted against the candidate SHA | **Pending**: run URL, SHA and result |
+| Core workflow | Syntax and Node checks, with checkout asserted against the candidate SHA | First candidate passed; corrected candidate result in the PR delivery ledger |
 | General browser jobs | Chromium, Firefox and WebKit, three shards each: nine jobs | **Pending** |
 | Mobile rendering jobs | Layout, refresh and first paint in three engines: three jobs | **Pending** |
 | Scene composition jobs | Character and prop grounding in three engines: three jobs | **Pending** |
@@ -43,7 +53,7 @@ The new [evidence protocol](EVIDENCE-PROTOCOL.md) specifies seven views per widt
 
 The previous production [live browser run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46181307249) completed with 17 of 18 jobs successful. The failed [Chromium job](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46181307249/job/141091253101) retained a trace showing an HTTP 503 for a static scene-layout dependency before application startup. The initial Arabic request never began, so the test's route wait timed out. That evidence does not support treating the problem as a language-selection defect or simply extending the test timeout.
 
-The new startup handler provides an accessible error state and explicit reload action when the marked app module fails while the loading view remains. It keeps existing progress and the requested URL, without an automatic retry loop. The [startup recovery spec](../../tests/browser/startup-recovery.spec.mjs) injects a dependency 503 and exercises a user retry for both perspectives, with saved progress and reading preferences. **Its candidate browser results are pending.** This handles a failure visibly; it does not claim to repair the hosting service or prevent future 503 responses. The trace and implementation boundaries are documented in [STARTUP-RECOVERY.md](STARTUP-RECOVERY.md).
+The new startup handler provides an accessible error state and explicit reload action when the marked app module fails while the loading view remains. It keeps existing progress and the requested URL, without an automatic retry loop. The [startup recovery spec](../../tests/browser/startup-recovery.spec.mjs) injects a dependency 503 and exercises a user retry for both perspectives, with saved progress and reading preferences. Its three cases passed in Chromium, Firefox and WebKit on the first candidate; the exact final-candidate results belong in the PR delivery ledger. This handles a failure visibly; it does not claim to repair the hosting service or prevent future 503 responses. The trace and implementation boundaries are documented in [STARTUP-RECOVERY.md](STARTUP-RECOVERY.md).
 
 ## Accessibility and performance benchmarks
 
