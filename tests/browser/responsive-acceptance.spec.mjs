@@ -86,6 +86,14 @@ for(const [entry,role] of roles){
    expect(current(page)).toEqual(saved);
   }
   await page.setViewportSize({width:390,height:844});
+  const switchGeometry=await page.locator('.role-switch-button').evaluate(button=>{
+   const label=button.querySelector('span'),buttonBox=button.getBoundingClientRect(),labelBox=label?.getBoundingClientRect();
+   const range=document.createRange();range.selectNodeContents(label);
+   const rect=box=>({top:box.top,bottom:box.bottom,left:box.left,right:box.right,height:box.height,width:box.width});
+   const describe=element=>{const style=getComputedStyle(element);return {display:style.display,fontSize:style.fontSize,lineHeight:style.lineHeight,paddingTop:style.paddingTop,paddingBottom:style.paddingBottom,boxSizing:style.boxSizing,overflowY:style.overflowY,minHeight:style.minHeight,height:style.height}};
+   return {button:rect(buttonBox),label:rect(labelBox),ranges:[...range.getClientRects()].map(rect),buttonStyle:describe(button),labelStyle:describe(label),scrollHeight:button.scrollHeight,clientHeight:button.clientHeight,rootFont:getComputedStyle(document.documentElement).fontSize};
+  });
+  console.log('RESPONSIVE_SWITCH_GEOMETRY '+role+' '+JSON.stringify(switchGeometry));
   await expectControlsFit(page,role+' enlarged text after repeated rotation');
  });
 }
