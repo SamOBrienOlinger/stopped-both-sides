@@ -1,7 +1,7 @@
 import {encounters} from './catalog.mjs?v=site-repairs-20261125';
 import {renderScenePreview} from './scenes.mjs?v=redesign-20261128';
 import {topicGroups} from './presentation.mjs?v=site-repairs-20261125';
-import {practiceGoal} from '../learning/play.mjs?v=redesign-20261128';
+import {practiceGoal} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Decorative visualisations mirror existing text; they never score the learner.
 export function learningIcon(kind){

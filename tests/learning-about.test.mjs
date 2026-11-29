@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {learningAbout} from '../learning/about.mjs?v=site-repairs-20261125';
 import {messages} from '../locales/messages.mjs?v=site-repairs-20261125';
 import {languages} from '../locales/languages.mjs';
-import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 test('About learning content has complete translations while retaining identifiable source metadata',async()=>{
  const html=learningAbout();

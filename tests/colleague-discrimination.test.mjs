@@ -4,13 +4,13 @@ import {encounters,references,roles,stageCount} from '../encounters/catalog.mjs?
 import {discriminationEncounters} from '../encounters/discrimination.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
 import {startEncounter,answer,switchRole,continueEncounter,encodeState,decodeState} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {emptyProgress,recordProgress,packProgress,unpackProgress} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {emptyProgress,recordProgress,packProgress,unpackProgress} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {renderScene} from '../encounters/scenes.mjs?v=redesign-20261128';
 import {storyIdentity,personalizeText} from '../encounters/narrative.mjs?v=nia-public-20261123';
-import {learningIcon,scenarioIcon} from '../encounters/visuals.mjs?v=site-repairs-20261125';
-import {escapeHTML,loadLanguage,translateText,translateHTML} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {learningIcon,scenarioIcon} from '../encounters/visuals.mjs?v=civic-redesign-20261129-1';
+import {escapeHTML,loadLanguage,translateText,translateHTML} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {languages} from '../locales/languages.mjs';
-import {situationStory} from '../learning/play.mjs?v=redesign-20261128';
+import {situationStory} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 
 const grounds=['gender','civil-status','family-status','sexual-orientation','age','religious-belief','traveller-community','race','disability','housing-assistance'];
 const witnessCases=Object.values(encounters).filter(e=>e.kind==='colleague-witness');

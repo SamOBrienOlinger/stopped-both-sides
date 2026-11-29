@@ -1,0 +1,8 @@
+{
+  "decision": "http://127.0.0.1:4173/?lang=en#encounter/eyJ2IjoyLCJlIjoicHVibGljLXN0cmVldCIsInIiOiJwdWJsaWMiLCJwIjpbXSwiYSI6W251bGwsbnVsbF0sImMiOlsicHVibGljLTEiLCJnYXJkYS05Il19",
+  "feedback": "http://127.0.0.1:4173/?lang=en#encounter/eyJ2IjoyLCJlIjoicHVibGljLXN0cmVldCIsInIiOiJwdWJsaWMiLCJwIjpbXSwiYSI6WzEsbnVsbF0sImMiOlsicHVibGljLTEiLCJnYXJkYS05Il19",
+  "viewport": {
+    "height": 936,
+    "width": 1363
+  }
+}

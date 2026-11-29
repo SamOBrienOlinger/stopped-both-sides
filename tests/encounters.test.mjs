@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {encounters,roles,references,stageCount} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,currentStage,switchRole,answer,continueEncounter,revisit,changeAnswer,encodeState,decodeState,fromOriginal} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {emptyProgress,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,createProgressStore,STORAGE_KEY} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {emptyProgress,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,createProgressStore,STORAGE_KEY} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import publicData from '../encounters/original-public.mjs?v=site-repairs-20261125';
 import gardaData from '../encounters/original-garda.mjs?v=site-repairs-20261125';
 import * as localData from '../data.mjs?v=site-repairs-20261125';

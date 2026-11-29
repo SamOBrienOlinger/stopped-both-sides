@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {encounters} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {learningIcon,scenarioIcon,topicExplorer,practiceCards} from '../encounters/visuals.mjs?v=site-repairs-20261125';
+import {learningIcon,scenarioIcon,topicExplorer,practiceCards} from '../encounters/visuals.mjs?v=civic-redesign-20261129-1';
 import publicData from '../encounters/original-public.mjs?v=site-repairs-20261125';
 import gardaData from '../encounters/original-garda.mjs?v=site-repairs-20261125';
 

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
-import {emptyProgress,recordProgress,packProgress,progressStorageKey} from '../../encounters/progress.mjs?v=site-repairs-20261125';
+import {emptyProgress,recordProgress,packProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {playHash,topicForSituation} from '../../encounters/play-navigation.mjs?v=site-repairs-20261125';
 import {openNavigation} from './navigation.mjs';
 import {expectStaticHeadings} from './static-headings.mjs';

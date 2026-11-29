@@ -1,17 +1,23 @@
 import {createSiteSearch,indexPrivacyNotice}
-  from './site-search.mjs?v=redesign-integrated-20261128';
+  from './site-search.mjs?v=civic-redesign-20261129-1';
 import {sites} from '../site.mjs';
 import {createPreferences} from '../accessibility/preferences.mjs';
 import {createCharacterPreferences} from '../encounters/characters.mjs?v=redesign-20261128';
 import {startEncounter,stateHash} from '../encounters/engine.mjs?v=redesign-20261128';
-import {loadLanguage,translateText} from '../locales/active-language.mjs?v=about-link-20261128';
+import {loadLanguage,translateText} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
 import {languageInfo} from '../locales/languages.mjs';
 import {privacyNotices} from '../locales/privacy-notice.mjs?v=site-repairs-20261125';
 
 const role=new URLSearchParams(location.search).get('perspective')==='garda'?'garda':'public';
 let storage;
 try{storage=window.localStorage;}catch{/* Private browsing can disable storage. */}
-let {language}=createPreferences(storage,location.search,role).value;
+const preferences=createPreferences(storage,location.search,role).value;
+let {language}=preferences;
+document.documentElement.dataset.perspective=role;
+document.documentElement.style.setProperty('--reading-size',preferences.size+'%');
+document.documentElement.classList.toggle('contrast-high',preferences.contrast==='high');
+document.documentElement.classList.toggle('reading-spacious',preferences.spacing);
+document.documentElement.classList.toggle('motion-reduce',preferences.motion);
 try{await loadLanguage(language);}catch{language='en';}
 
 // Read the static English text before replacing it so both languages remain searchable.

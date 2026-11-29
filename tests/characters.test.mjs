@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {characters,characterFor,charactersForSituation,castForSituation,createCast,defaultCast,changeCharacter,createCharacterPreferences,CHARACTER_STORAGE_KEY} from '../encounters/characters.mjs?v=nia-public-20261123';
 import {startEncounter,answer,switchRole,continueEncounter,revisit,encodeState,decodeState,fromOriginal} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {emptyProgress,recordProgress,packProgress,unpackProgress,runScores} from '../encounters/progress.mjs?v=site-repairs-20261125';
-import {translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {emptyProgress,recordProgress,packProgress,unpackProgress,runScores} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
+import {translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {encounters} from '../encounters/catalog.mjs';
 import {storyCastOptions} from '../encounters/story-cast.mjs';
 

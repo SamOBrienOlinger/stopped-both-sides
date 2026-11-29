@@ -1,5 +1,5 @@
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {encounters, roles, roleLabels} from '../encounters/catalog.mjs?v=site-repairs-20261125';
+import {encounters, references, roles, roleLabels} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {decodeState} from '../encounters/engine.mjs?v=redesign-20261128';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
 import {characterArtwork} from '../encounters/characters.mjs?v=redesign-20261128';
@@ -32,7 +32,7 @@ export function termsInDecision(id){
  const term=termFor(id,topicFor(id)?.id);
  if(!term)return '';
  const [name,definition]=term;
- return '<details class="case-disclosure"><summary>Terms in this decision</summary><dl><dt>'+esc(name)+'</dt><dd>'+esc(definition)+'</dd></dl></details>';
+ return '<details class="case-disclosure"><summary>Terms in this decision</summary><dl><dt>'+esc(name)+'</dt><dd>'+esc(definition)+'</dd></dl><a href="#terms">Key terms</a></details>';
 }
 
 export function reviewExploration(id,nodeId){
@@ -42,7 +42,7 @@ export function reviewExploration(id,nodeId){
   '<p>'+esc(example)+'</p><p>'+esc(question)+'</p></details>'
  ).join('');
  return '<details class="case-disclosure review-exploration"><summary>Explore what else might help</summary>'+
-  '<p>Choose one hypothetical detail to consider.</p>'+examples+'</details>';
+  '<p>Choose one hypothetical detail to consider.</p>'+examples+'<a href="#research">Explore the evidence</a></details>';
 }
 
 const evidenceOptions = [
@@ -85,37 +85,73 @@ export function checkEvidenceResponse(event){
  row.querySelector('[data-evidence-hint]').hidden=!select.value||correct;
 }
 
-export function decisionComparison(state,stage,open=false){
+const comparisonSources = ids => '<details class="source-details comparison-sources"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>'+ids.map(id=>{
+ const source=references[id];
+ return source?'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' <span aria-hidden="true">↗</span></a></li>':'';
+}).join('')+'</ul></details>';
+
+// A short index keeps both people visible before the longer stacked cards on
+// phones. Its controls move to a heading; they never select a different role.
+function comparisonRoleIndex(state,stage){
+ return '<div class="comparison-index" role="group" aria-label="Compare this decision">'+roles.map(role=>{
+  const person=storyCharacter(state,role,stage.id),art=characterArtwork(person);
+  const name=person.descriptive?'<span>'+esc(person.name)+'</span>':'<bdi data-no-translate>'+esc(person.name)+'</bdi>';
+  return '<button class="comparison-index-button" type="button" data-role-tone="'+role+'" data-action="paired-compare-role" data-compare-role="'+role+'" aria-controls="comparison-role-'+role+'">'+
+   '<span class="comparison-index-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
+    '<span class="character-image"><img src="'+esc(art.src)+'" width="'+art.width+'" height="'+art.height+'" alt="" loading="lazy" decoding="async" style="'+esc(art.style)+'"></span>'+
+   '</span><span class="comparison-index-role">'+esc(roleLabels[role])+'</span><span class="comparison-index-name">'+name+'</span></button>';
+ }).join('')+'</div>';
+}
+
+// Both the current decision and the recap use the same stage-aware people,
+// answers and authored explanations. Presentation never changes the route.
+export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='comparison-role',recap=false,continuedAs=null}={}){
  const opening=encounters[state.id].start===stage.id?openingPerspectives[state.id]:null;
- const columns=roles.map(role=>{
+ const showReasoning=recap||roles.some(role=>answers[role]!==null);
+ return roles.map(role=>{
   const view=stage.views[role];
-  const index=state.answers[role];
-  const context=opening?.[role]||view.context;
+  const index=answers[role],choice=index===null?null:view.choices[index];
+  const context=opening?.[role]||view.context||stage.scene;
   // The authored person can differ from the learner's avatar, and can change
   // at a particular stage. Match the illustration rather than the saved ID.
   const person=storyCharacter(state,role,stage.id),art=characterArtwork(person);
-  const titleId='comparison-role-'+role;
+  const titleId=prefix+'-'+role;
   const name=person.descriptive?'<span>'+esc(person.name)+'</span>':'<bdi data-no-translate>'+esc(person.name)+'</bdi>';
-  return '<section data-role-tone="'+role+'" class="decision-comparison-role" aria-labelledby="'+titleId+'"'+(role===state.role?' data-current-role="true"':'')+'>'+
+  return '<section data-role-tone="'+role+'" class="decision-comparison-role'+(recap?' recap-role':'')+'" aria-labelledby="'+titleId+'"'+(role===state.role?' data-current-role="true"':'')+'>'+
     '<div class="comparison-person">'+
       '<span class="comparison-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
        '<span class="character-image"><img src="'+esc(art.src)+'" width="'+art.width+'" height="'+art.height+'" alt="" loading="lazy" decoding="async" style="'+esc(art.style)+'"></span>'+
       '</span>'+
-      '<div class="comparison-person-copy"><h3 id="'+titleId+'">'+esc(roleLabels[role])+'</h3>'+
+      '<div class="comparison-person-copy"><h3 id="'+titleId+'" tabindex="-1">'+esc(roleLabels[role])+'</h3>'+
        '<p class="comparison-name">'+name+'</p>'+
        (role===state.role?'<span class="comparison-current">Current perspective</span>':'')+
+       (continuedAs===role?'<span class="comparison-route">Continued this stage</span>':'')+
       '</div>'+
     '</div>'+
-    (context&&context!==stage.scene?'<p class="comparison-role-context">'+esc(context)+'</p>':'')+
-    '<p class="comparison-prompt"><strong>This role’s question</strong><br>'+esc(view.prompt)+'</p>'+
-    '<p class="comparison-answer"><strong>Your answer</strong><br>'+
-    (index===null?'No answer yet':esc(view.choices[index].text))+'</p>'+
+    '<div class="comparison-information"><h4>What this person knows</h4><p class="comparison-role-context">'+esc(context)+'</p></div>'+
+    '<div class="comparison-question"><h4>This role’s question</h4><p class="comparison-prompt">'+esc(view.prompt)+'</p></div>'+
+    '<div class="comparison-answer'+(choice?' is-answered':' is-unanswered')+'"><h4>Your answer</h4><p>'+
+    (choice?esc(choice.text):'No answer yet')+'</p></div>'+
+    (showReasoning?'<div class="comparison-reasoning">'+
+     (choice?'<h4>Why this response matters</h4><p class="comparison-feedback">'+esc(choice.feedback)+'</p>':'')+
+     '<h4>'+(role==='garda'?'Powers and responsibilities':'Rights and responsibilities')+'</h4><p class="comparison-principle">'+esc(view.lesson)+'</p>'+
+     comparisonSources(view.refs)+'</div>':'<p class="comparison-before-answer">Choose a response to explore the reasoning.</p>')+
    '</section>';
  }).join('');
- return '<details id="decision-comparison" class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
+}
+
+export function decisionComparison(state,stage,open=false){
+ return '<section class="comparison-feature" aria-labelledby="comparison-heading">'+
+  '<div class="comparison-introduction"><p class="eyebrow">THE SAME MOMENT</p><h2 id="comparison-heading">Two perspectives, one decision</h2>'+
+  '<p>Compare what each person knows, the choices available and the reasons behind each response.</p></div>'+
+  '<details id="decision-comparison" class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
   '<summary>Compare this decision</summary>'+
-  (opening?'':'<p class="comparison-context">'+esc(stage.scene)+'</p>')+
-  '<div class="comparison-roles">'+columns+'</div></details>';
+  '<p class="comparison-context">Both perspectives stay in this situation. Your saved answers remain separate.</p>'+
+  comparisonRoleIndex(state,stage)+
+  '<div class="comparison-roles">'+comparisonRoleCards(state,stage)+'</div>'+
+  '<p class="comparison-responsibility">Different perspectives do not mean equal powers or equal responsibility.</p>'+
+  '<div class="comparison-return"><button class="text-button" type="button" data-action="paired-question">Back to your decision</button></div>'+
+  '</details></section>';
 }
 
 export function recapPractice(id,role,answer,mode='shared'){
@@ -126,9 +162,9 @@ export function recapPractice(id,role,answer,mode='shared'){
   ? 'data-action="start" data-id="'+next.originalId+'"'
   : 'data-action="paired-start" data-id="'+next.id+'" data-role="'+role+'"';
  return '<section class="info-block recap-practice" aria-labelledby="apply-learning-title">'+
-  '<h2 id="apply-learning-title">Try what you learned</h2>'+
-  '<p><strong>Your answer</strong><br>'+esc(answer)+'</p>'+
-  '<p>What new fact would change your response?</p>'+
+  '<p class="eyebrow">REFLECT AND APPLY</p><h2 id="apply-learning-title">Try what you learned</h2>'+
+  '<blockquote class="recap-reflection"><p>What new fact would change your response?</p></blockquote>'+
+  '<details class="recap-last-answer"><summary>Look back at your last answer</summary><p>'+esc(answer)+'</p></details>'+
   '<button class="primary secondary" '+start+'><span>Try a related situation</span><span>'+esc(next.title)+'</span></button>'+
  '</section>';
 }

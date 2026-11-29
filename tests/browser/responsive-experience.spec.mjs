@@ -240,7 +240,7 @@ for(const path of ['./','garda/']){
   expect(await page.evaluate(heading=>window.surfaceCues.some(cue=>cue.kind==='reveal'&&cue.heading===heading),initialHeading),
    'the initially visible About introduction must not dim after appearing').toBe(false);
   await expect(initialGroup).not.toHaveAttribute('data-motion','reveal');
-  const laterGroup=page.locator('.content-page > section.info-block').last();
+  const laterGroup=page.locator('.about-resource-section .about-section-heading');
   const laterHeading=await laterGroup.locator(':scope > h2').textContent();
   await laterGroup.scrollIntoViewIfNeeded();
   await expectStaticHeadings(laterGroup.locator(':scope > h2'),'later About subheading');

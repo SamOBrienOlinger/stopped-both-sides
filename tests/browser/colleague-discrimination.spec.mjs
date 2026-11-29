@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {encounters} from '../../encounters/catalog.mjs';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 

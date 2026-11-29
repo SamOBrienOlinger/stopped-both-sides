@@ -1,72 +1,198 @@
-/* Paired explanations use the same authored identities as the current scene. */
-.decision-comparison {
+/* The comparison is a destination in the learning journey. Its people and
+   explanations are shared with the recap, and remain legible without colour. */
+.comparison-feature {
+ margin-block:clamp(1.5rem,4vw,3rem);
+ padding:clamp(1rem,3vw,2rem);
+ border:1px solid #cedbe1;
+ border-radius:1.25rem;
+ background:#eaf0f3;
+ color:var(--sbs-ink,#163044);
+}
+.comparison-introduction {max-inline-size:65ch;margin-block-end:1.25rem}
+#main .comparison-introduction .eyebrow {margin-block:0 .5rem;color:var(--sbs-public,#285b7c)}
+#main .comparison-introduction h2 {
+ margin-block:0 .6rem;
+ color:var(--sbs-ink,#163044);
+ font-size:clamp(1.5rem,3vw,2.2rem);
+ line-height:1.2;
+ letter-spacing:-.025em;
+}
+#main .comparison-introduction p:not(.eyebrow) {margin:0;font-size:1rem;line-height:var(--copy-leading,1.7)}
+#main .decision-comparison {
  container-type:inline-size;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ color:inherit;
 }
-.decision-comparison .comparison-roles {
- grid-template-columns:minmax(0,1fr);
- gap:1rem;
- margin-block:.85rem 1rem;
-}
-#main .decision-comparison-role {
- padding:clamp(.85rem,2.5vw,1.35rem);
- border:1px solid var(--tone-line,var(--line));
- border-block-start:4px solid var(--tone-deep,var(--deep));
- background:var(--tone-pale,var(--pale));
-}
-#main .decision-comparison-role[data-current-role] {
- border-color:var(--tone-deep,var(--deep));
-}
-.comparison-person {
+#main .decision-comparison>summary {
  display:flex;
  align-items:center;
- gap:.75rem;
+ justify-content:space-between;
+ gap:1rem;
+ min-block-size:3rem;
+ padding:.85rem 1rem;
+ border:1px solid #a7bdc9;
+ border-radius:.75rem;
+ background:var(--sbs-surface,#fff);
+ color:var(--sbs-public,#285b7c);
+ font-size:1rem;
+ font-weight:750;
+ line-height:1.5;
+ list-style:none;
+ cursor:pointer;
+}
+.decision-comparison>summary::-webkit-details-marker {display:none}
+.decision-comparison>summary::marker {content:""}
+.decision-comparison>summary::after {
+ content:"";
+ flex:0 0 .65rem;
+ inline-size:.65rem;
+ block-size:.65rem;
+ margin-inline-end:.2rem;
+ border-inline-end:2px solid currentColor;
+ border-block-end:2px solid currentColor;
+ transform:rotate(45deg);
+}
+.decision-comparison[open]>summary::after {transform:rotate(225deg)}
+#main .decision-comparison>summary:focus-visible {outline:3px solid var(--focus,#b56b32);outline-offset:4px}
+#main .decision-comparison .comparison-context {
+ max-inline-size:68ch;
+ margin-block:1.25rem .75rem;
+ color:var(--sbs-ink,#163044);
+ font-size:1rem;
+}
+.decision-comparison .comparison-roles,
+.recap-detail .recap-comparison {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ align-items:start;
+ gap:clamp(.8rem,2vw,1.25rem);
+ margin-block:1rem;
+}
+.decision-comparison-role,.comparison-index-button {
+ --comparison-accent:var(--sbs-public,#285b7c);
+ --comparison-pale:#edf4f8;
+ --comparison-line:#bfd1dc;
+}
+.decision-comparison-role[data-role-tone="garda"],.comparison-index-button[data-role-tone="garda"] {
+ --comparison-accent:var(--sbs-garda,#326653);
+ --comparison-pale:#eef5f0;
+ --comparison-line:#c2d6c9;
+}
+.comparison-index {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:.65rem;
+ align-items:stretch;
+ margin-block:1rem 1.25rem;
+}
+#main .comparison-index-button {
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-start;
+ gap:.35rem;
  min-inline-size:0;
- margin-block-end:1rem;
-}
-.comparison-person-copy {
- flex:1;
- min-inline-size:0;
-}
-#main .comparison-person-copy h3 {
- margin-block:0 .25rem;
- color:var(--tone-deep,var(--deep));
- font-size:1.075rem;
- line-height:1.35;
-}
-#main .decision-comparison .comparison-name {
+ min-block-size:44px;
  margin:0;
- font-size:.9375rem;
+ padding:.75rem .4rem;
+ border:1px solid var(--comparison-line);
+ border-block-start:3px solid var(--comparison-accent);
+ border-radius:.75rem;
+ background:var(--sbs-surface,#fff);
+ color:var(--comparison-accent);
+ font:inherit;
+ text-align:center;
+ overflow-wrap:anywhere;
+ cursor:pointer;
+}
+#main .comparison-index-role {
+ font-size:1rem;
+ font-weight:750;
+ line-height:1.4;
+ text-decoration:underline;
+ text-underline-offset:.2em;
+}
+#main .comparison-index-name {
+ color:var(--sbs-ink,#163044);
+ font-size:.875rem;
  font-weight:600;
  line-height:1.4;
+}
+#main .comparison-index-button:focus-visible {outline:3px solid var(--focus,#b56b32);outline-offset:3px}
+#main .decision-comparison-role {
+ min-inline-size:0;
+ padding:clamp(.8rem,3%,1.5rem);
+ border:1px solid var(--comparison-line);
+ border-block-start:5px solid var(--comparison-accent);
+ border-radius:1rem;
+ background:var(--sbs-surface,#fff);
+ color:var(--sbs-ink,#163044);
+ box-shadow:none;
  overflow-wrap:anywhere;
 }
-.comparison-current {
+#main .decision-comparison-role[data-current-role] {border-block-start-width:5px}
+.comparison-person {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:clamp(.6rem,2vw,.9rem);
+ min-inline-size:0;
+ margin-block-end:1.25rem;
+ padding-block-end:1.1rem;
+ border-block-end:1px solid var(--comparison-line);
+}
+/* A large-text portrait must not squeeze a name below a glyph's width.
+   Keep the text alongside it when there is room, otherwise use the next row. */
+.comparison-person-copy {flex:1 1 9rem;min-inline-size:0;max-inline-size:100%}
+#main .comparison-person-copy h3 {
+ margin-block:0 .2rem;
+ color:var(--comparison-accent);
+ font-size:1.15rem;
+ font-weight:750;
+ line-height:1.35;
+ letter-spacing:normal;
+ scroll-margin-block-start:7rem;
+}
+#main .decision-comparison-role .comparison-name {
+ margin:0;
+ color:var(--sbs-ink,#163044);
+ font-size:1rem;
+ font-weight:600;
+ line-height:1.5;
+}
+.comparison-current,.comparison-route {
  display:inline-block;
  max-inline-size:100%;
- margin-block-start:.4rem;
+ margin-block-start:.5rem;
  padding:.2rem .5rem;
- border:1px solid var(--tone-deep,var(--deep));
- border-radius:.4rem;
- background:var(--tone-deep,var(--deep));
- color:#fff;
- font-size:.875rem;
+ border:1px solid var(--comparison-line);
+ border-radius:.35rem;
+ background:var(--comparison-pale);
+ color:var(--comparison-accent);
+ font-size:.8125rem;
  font-weight:700;
- line-height:1.4;
+ line-height:1.5;
  overflow-wrap:anywhere;
 }
-.comparison-portrait {
+.comparison-route {margin-inline-start:.25rem}
+.comparison-portrait,.comparison-index-portrait {
  position:relative;
  display:block;
  flex:0 0 auto;
- inline-size:clamp(3.25rem,8vw,4.5rem);
+ inline-size:clamp(3.25rem,8vw,4.75rem);
+ max-inline-size:100%;
  aspect-ratio:1;
  overflow:hidden;
- border:2px solid var(--tone-line,var(--line));
- border-radius:.8rem;
- background:var(--paper,#fff);
+ border:1px solid var(--comparison-line);
+ border-radius:.85rem;
+ background:var(--comparison-pale);
  direction:ltr;
 }
-.comparison-portrait>.character-image {
+.comparison-portrait>.character-image,.comparison-index-portrait>.character-image {
  position:absolute;
  inset-block-start:1%;
  left:50%;
@@ -77,26 +203,83 @@
  border-radius:0;
  transform:translateX(-50%);
 }
-.comparison-portrait .character-image>img {
- max-inline-size:none;
- max-width:none;
+.comparison-portrait .character-image>img,.comparison-index-portrait .character-image>img {max-inline-size:none;max-width:none}
+.comparison-index-portrait {inline-size:3rem;max-inline-size:100%;margin-block-end:.2rem;border-radius:.6rem}
+#main .decision-comparison-role h4 {
+ margin-block:0 .35rem;
+ color:var(--comparison-accent);
+ font-size:1rem;
+ font-weight:750;
+ line-height:1.45;
 }
-#main .decision-comparison .comparison-answer {
- padding-block-start:.8rem;
- border-block-start:1px solid var(--tone-line,var(--line));
+#main .decision-comparison-role :is(.comparison-information,.comparison-question) {margin-block-end:1.1rem}
+#main .decision-comparison-role :is(.comparison-information,.comparison-question,.comparison-answer)>p {
+ margin:0;
+ font-size:1rem;
+ line-height:var(--copy-leading,1.7);
 }
+#main .decision-comparison-role .comparison-answer {
+ margin-block:1rem;
+ padding:1rem clamp(.65rem,3%,1rem);
+ border:1px solid var(--comparison-line);
+ border-radius:.75rem;
+ background:var(--comparison-pale);
+}
+.comparison-answer.is-unanswered {border-style:dashed!important}
+.comparison-reasoning {padding-block-start:.25rem}
+#main .comparison-reasoning>p {font-size:1rem;line-height:var(--copy-leading,1.7)}
+#main .comparison-before-answer {margin:0;color:var(--muted,#4c6270);font-size:1rem}
+.comparison-sources {margin-block:1rem 0;border-block-start:1px solid var(--comparison-line)}
+.comparison-sources>summary {
+ min-block-size:44px;
+ padding-block:.75rem;
+ color:var(--comparison-accent);
+ font-size:1rem;
+ font-weight:650;
+ line-height:1.5;
+ cursor:pointer;
+}
+.comparison-sources a {color:var(--comparison-accent);text-underline-offset:.2em}
+#main .decision-comparison .comparison-responsibility {
+ margin-block:1.2rem 0;
+ padding-block-start:1rem;
+ border-block-start:1px solid #bed0da;
+ color:var(--sbs-ink,#163044);
+ font-size:1rem;
+}
+.comparison-return {margin-block-start:.75rem}
+.comparison-return>.text-button {min-block-size:44px;padding:.5rem 0;color:var(--sbs-public,#285b7c);font-size:1rem}
 @container (min-width:42rem) {
  .decision-comparison .comparison-roles {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .decision-comparison .comparison-index {display:none}
 }
-@media (forced-colors:active) {
+@media(min-width:52rem) {
+ .recap-detail .recap-comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(hover:hover) and (pointer:fine) {
+ #main .decision-comparison>summary:hover {background:#f7fafc;border-color:var(--sbs-public,#285b7c)}
+ #main .comparison-index-button:hover {background:var(--comparison-pale);border-color:var(--comparison-accent)}
+}
+@media(forced-colors:active) {
+ .comparison-feature,
+ #main .decision-comparison>summary,
  #main .decision-comparison-role,
- #main .decision-comparison-role[data-current-role],
- .comparison-portrait,
- .comparison-current {
+ #main .comparison-index-button,
+ .comparison-portrait,.comparison-index-portrait,.comparison-current,.comparison-route,
+ #main .decision-comparison-role .comparison-answer {
   border-color:CanvasText;
   background:Canvas;
   color:CanvasText;
  }
- #main .comparison-person-copy h3 {color:CanvasText}
- #main .decision-comparison .comparison-answer {border-color:CanvasText}
+ #main .comparison-introduction :is(h2,p),
+ #main .comparison-person-copy h3,
+ #main .comparison-index-name,
+ #main .decision-comparison-role :is(h4,.comparison-name),
+ #main .decision-comparison :is(.comparison-context,.comparison-responsibility),
+ .comparison-sources :is(summary,a) {color:CanvasText}
+}
+@media print {
+ .comparison-index {display:none}
+ .comparison-feature,#main .decision-comparison-role {background:#fff;border-color:#777;box-shadow:none}
+ .comparison-person,.comparison-answer {break-inside:avoid}
 }

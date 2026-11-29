@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const entrypoints=['./','garda/'];
 const titles={public:'Explore the public perspective',garda:'Explore the Garda perspective'};
@@ -38,7 +38,7 @@ for(const path of entrypoints){
  test(`${path} first-visit and saved site languages stay with the selected role`,async({page},info)=>{
   await page.goto(path+'?lang=ar#play');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
-  const choices=page.locator('.sbs-poster a');
+  const choices=page.locator('.sbs-poster a.perspective-card,.sbs-poster a.perspective-card-link');
   await expect(choices).toHaveCount(4);
   for(const link of await choices.all())await expect(link).toHaveAttribute('href',/\?lang=ar#encounters\/(?:public|garda)$/);
   // The destination can have a different saved language from this explicit link.

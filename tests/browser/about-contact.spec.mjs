@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {languages} from '../../locales/languages.mjs';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=about-link-20261128';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const information='For more information go to';
 const newTab='opens in a new tab';

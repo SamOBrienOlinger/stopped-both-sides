@@ -17,6 +17,8 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
     try{
      await page.goto(path+'?lang=en#play',{waitUntil:'commit'});
      const hero=page.locator('[data-initial-poster] .poster-hero');
+     await expect(hero.locator('.poster-first-step')).toBeDisabled();
+     await expect(hero.locator('.poster-first-step')).toHaveAttribute('aria-describedby','hero-start-role loading');
      await expect(hero.locator('#paired-title')).toBeInViewport();
      await expect.poll(()=>hero.locator('.scene-backdrop img').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
      await expect(hero.locator('#paired-title')).toHaveAttribute('data-landing-reveal','complete');
@@ -38,6 +40,8 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
     await expect(page.locator('#loading')).toHaveCount(0);
     await expect(page.locator('#paired-title')).toBeVisible();
     expect(await page.locator('.poster-hero').evaluate(element=>element===window.__initialHero)).toBe(true);
+    await expect(page.locator('.poster-hero .poster-first-step')).toBeEnabled();
+    await expect(page.locator('.poster-hero .poster-first-step')).toHaveAttribute('aria-describedby','hero-start-role');
     await expect.poll(()=>page.locator('.poster-hero').evaluate(element=>{
      const bounds=element.getBoundingClientRect(),initial=window.__initialHeroSize;
      return Math.max(Math.abs(bounds.width-initial.width),Math.abs(bounds.height-initial.height));

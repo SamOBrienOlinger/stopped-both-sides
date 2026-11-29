@@ -18,15 +18,16 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       await expect(subtitle).toBeVisible();
       await expect(question).toBeVisible();
       await expect(hero.getByRole('img', {name: /Alex and Garda Aisling.*GPO/})).toBeVisible();
+      await expect(hero.locator('.poster-first-step')).toBeEnabled();
+      await expect(hero.locator('.poster-first-step')).toBeInViewport({ratio: 1});
 
       if (width === 1366) {
-        for (const card of await poster.locator('.perspective-card').all()) {
-          await expect(card).toBeInViewport({ratio: 1});
-        }
-        const [scene, overview] = await Promise.all([
+        const [copy, scene, heroBox, overview] = await Promise.all([
+          hero.locator('.poster-brand').boundingBox(), hero.locator('.hero-scene').boundingBox(),
           hero.boundingBox(), poster.locator('.poster-overview').boundingBox()
         ]);
-        expect(overview.x, 'the invitation sits beside the illustrated scene').toBeGreaterThanOrEqual(scene.x + scene.width - 1);
+        expect(scene.x, 'the complete scene sits beside the invitation').toBeGreaterThanOrEqual(copy.x + copy.width - 1);
+        expect(overview.y, 'both role cards follow the complete opening').toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
       }
 
       if (width === 390) {
@@ -96,7 +97,7 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
         const visibleHeight = Math.min(actor.y + actor.height, crop.y + crop.height) - Math.max(actor.y, crop.y);
         expect(visibleHeight, 'the face and upper body fill the visible scene').toBeGreaterThan(crop.height * 0.65);
       }
-      expect(crop.y).toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
+      if (width === 390) expect(crop.y, 'the mobile scene follows the invitation').toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
       expect(cta.y).toBeGreaterThan(crop.y + crop.height * 0.8);
       expect(cta.y + cta.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
       await heading.evaluate(element => element.closest('article').scrollIntoView({block: 'start', behavior: 'instant'}));

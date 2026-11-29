@@ -1,3 +1,4 @@
+import {redesignCopy} from './redesign-copy.mjs?v=civic-redesign-20261129-1';
 import {privacyNotices} from './privacy-notice.mjs?v=site-repairs-20261125';
 import {learningCopy} from './play-copy.mjs?v=about-link-20261128';
 import {discriminationLabels} from './discrimination-labels.mjs?v=casting-logos-20261127';
@@ -565,7 +566,7 @@ export function translateText(text,lang='en'){
  if(source==='Back to Top'&&privacyNotices[lang])return privacyNotices[lang].top;
  if(lang!=='en'&&source.startsWith('← '))return '← '+translateText(source.slice(2),lang);
  if(lang!=='en'&&source.startsWith('Play this situation: '))return translateText('Play this situation',lang)+': '+translateText(source.slice('Play this situation: '.length),lang);
- const revised=learningCopy(source,lang)||discriminationLabels[source]?.[lang]||revisedSiteCopy[source]?.[lang];
+ const revised=redesignCopy(source,lang)||learningCopy(source,lang)||discriminationLabels[source]?.[lang]||revisedSiteCopy[source]?.[lang];
  if(revised)return revised;
  if(lang==='ga')return discriminationIrish[sourceIds.get(source)]||translateIrishText(text,lang);
  if(lang==='en'||!packs.has(lang))return text;

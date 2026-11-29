@@ -1,18 +1,21 @@
 import {sites} from '../site.mjs';
-import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=redesign-20261128';
+import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=civic-redesign-20261129-1';
 
 const roles = ['public', 'garda'];
 const labels = {public: 'Public perspective', garda: 'Garda perspective'};
 const roleHref = role => new URL(`#encounters/${role}`, sites.public).href;
 
 function panel(role) {
-  return `<a class="perspective-card" data-role-tone="${role}" href="${roleHref(role)}">
+  return `<a class="perspective-card" data-role-tone="${role}" href="${roleHref(role)}" aria-labelledby="home-perspective-${role}" aria-describedby="home-perspective-${role}-description">
     <span class="perspective-scene perspective-scene--${role}" aria-hidden="true">
       <img class="panel-backdrop" src="${gpo(480)}" width="480" height="270" alt="" loading="lazy">
       ${figure(role === 'garda' ? 'publicBack' : 'public', 'panel-public')}
       ${figure(role === 'public' ? 'gardaBack' : 'garda', 'panel-garda')}
     </span>
-    <span class="perspective-label">${labels[role]}</span>
+    <span class="perspective-copy">
+      <span class="perspective-label" id="home-perspective-${role}">${labels[role]}</span>
+      <span class="perspective-description" id="home-perspective-${role}-description">${role === 'public' ? 'Consider the encounter as a member of the public.' : 'Consider the decisions a Garda needs to make.'}</span>
+    </span>
   </a>`;
 }
 
@@ -38,13 +41,13 @@ export function renderPosterLanding({siteRole, perspectiveIcon}) {
     <p class="compare-caption">See the same situation from both sides.</p>`;
 
   return `<article class="reference-landing sbs-poster" aria-labelledby="paired-title">
-    ${renderPosterHero()}
+    ${renderPosterHero(siteRole)}
     <section class="poster-overview" aria-labelledby="overview-title">
       <div class="poster-overview__text">
-        <h2 id="overview-title">Interactive learning about rights, choices and perspectives.</h2>
+        <h2 id="overview-title">Choose a perspective</h2>
+        <p class="poster-lead">See the same situation from both sides.</p>
       </div>
       <div class="perspective-grid">${roles.map(panel).join('')}</div>
-      <p class="poster-lead landing-deck" data-poster-reveal>Explore realistic situations, choose how to respond, and see how the same encounter can be experienced differently by members of the public and Gardaí.</p>
     </section>
   </article>
   <div class="sbs-poster poster-guide-section">

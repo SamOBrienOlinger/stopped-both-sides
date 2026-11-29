@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import '../storage-scope.js?v=redesign-storage-20261128';
 import {createPreferences,defaults,preferencesStorageKey,languageStorageKey} from '../accessibility/preferences.mjs';
 import {createCharacterPreferences,defaultCast,characterStorageKey} from '../encounters/characters.mjs';
-import {createProgressStore,emptyProgress,recordProgress,packProgress,progressStorageKey} from '../encounters/progress.mjs';
+import {createProgressStore,emptyProgress,recordProgress,packProgress,progressStorageKey} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {startEncounter,answer} from '../encounters/engine.mjs';
 
 const prefix='stopped-both-sides:redesign:';

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {answer,continueEncounter,decodeState,encodeState,revisit,startEncounter,switchRole} from '../encounters/engine.mjs';
-import {runScores} from '../encounters/progress.mjs';
+import {runScores} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {storyCastOptions,storyCharacter,storyCharacterById} from '../encounters/story-cast.mjs';
 import {renderScene,renderScenePreview} from '../encounters/scenes.mjs';
 

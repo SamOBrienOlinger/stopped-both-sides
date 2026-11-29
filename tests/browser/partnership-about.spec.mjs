@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 for(const path of ['./','garda/'])for(const language of ['en','ar','ga','zh-Hans']){
  test(`About partnership invitation: ${path} ${language}`,async({page})=>{
@@ -10,7 +10,7 @@ for(const path of ['./','garda/'])for(const language of ['en','ar','ga','zh-Hans
   const overview=page.locator('.partnership-overview');
   await expect(overview.getByRole('heading',{name:translateText('Partnership and collaboration',language)})).toBeVisible();
   const contact=overview.getByRole('link',{name:translateText('Discuss partnership or funding',language)});
-  await expect(contact).toHaveAttribute('href','https://samobrienolinger.github.io/SamOBrienOlinger/#top');
+  await expect(contact).toHaveAttribute('href','https://samobrienolinger.github.io/SamOBrienOlinger/#contact');
   const disclosure=page.locator('.input-disclosure');
   await expect(disclosure).not.toHaveAttribute('open','');
   await disclosure.locator(':scope > summary').click();

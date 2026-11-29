@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {startEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
-import {loadLanguage,translateText} from '../../locales/translate.mjs?v=site-repairs-20261125';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const contrast=([foreground,background])=>{
  const linear=channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
@@ -59,8 +59,8 @@ test('facts and the two perspectives are available without losing the decision',
  await expect(compare.getByRole('heading',{name:'Garda'})).toBeVisible();
  await page.locator('[data-action="paired-answer"]').first().press('Enter');
  await expect(page.locator('#feedback')).toBeFocused();
- await expect(compare.locator('[data-role-tone="public"]')).not.toContainText('No answer yet');
- await expect(compare.locator('[data-role-tone="garda"]')).toContainText('No answer yet');
+ await expect(compare.locator('.decision-comparison-role[data-role-tone="public"]')).not.toContainText('No answer yet');
+ await expect(compare.locator('.decision-comparison-role[data-role-tone="garda"]')).toContainText('No answer yet');
  const before=decodeState(new URL(page.url()).hash.slice(11));
  await compare.locator(':scope > summary').press('Enter');
  await expect(compare).not.toHaveAttribute('open','');

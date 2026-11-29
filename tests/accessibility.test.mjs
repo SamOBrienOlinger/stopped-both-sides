@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {siteRole,siteBase} from './site-fixture.mjs';
 import {encounters} from '../encounters/catalog.mjs?v=site-repairs-20261125';
-import {gaContent,translateHTML,translateText} from '../locales/translate.mjs?v=site-repairs-20261125';
+import {gaContent,translateHTML,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {defaults,createPreferences,normalisePreferences,PREFERENCES_KEY} from '../accessibility/preferences.mjs';
 import {decodeState} from '../encounters/engine.mjs?v=site-repairs-20261125';
-import {STORAGE_KEY,progressStorageKey} from '../encounters/progress.mjs?v=site-repairs-20261125';
+import {STORAGE_KEY,progressStorageKey} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 
 test('Irish content covers every stage of the original shared situations and both roles without altering choice order or route identifiers',()=>{
  let stages=0;
