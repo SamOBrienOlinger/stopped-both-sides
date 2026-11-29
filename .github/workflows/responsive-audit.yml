@@ -1,4 +1,4 @@
-name: Responsive acceptance (focused WebKit)
+name: Responsive acceptance
 on:
   pull_request:
     branches: [main]
@@ -10,22 +10,28 @@ on:
 permissions:
   contents: read
 jobs:
-  webkit-responsive:
+  responsive:
     runs-on: ubuntu-latest
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
-      - name: Reproduce enlarged role switch after rotation
-        run: npx playwright test --config=tests/browser/playwright.config.mjs tests/browser/responsive-acceptance.spec.mjs --project=webkit --grep="extreme reflow"
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Check responsive layouts, translated switches and live reading preferences
+        run: npx playwright test --config=tests/browser/playwright.config.mjs tests/browser/responsive-acceptance.spec.mjs --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: focused-webkit-results
+          name: responsive-results-${{ matrix.browser }}
           path: |
             playwright-report/
             test-results/

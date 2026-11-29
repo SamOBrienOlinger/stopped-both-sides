@@ -1,6 +1,9 @@
 import {expect,test} from '@playwright/test';
 import {startEncounter,answer,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {expectControlsFit} from './control-layout.mjs';
+import {languages} from '../../locales/languages.mjs';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
+import {expectSettingsFocusReturn} from './navigation.mjs';
 
 // Includes phone, tablet, simulated foldable, laptop and ultrawide CSS viewports.
 // Browser viewport emulation is not a physical-device or native-zoom test.
@@ -25,6 +28,21 @@ async function expectNoPageOverflow(page,description){
  }));
  expect(geometry.content,description+': document has horizontal overflow').toBeLessThanOrEqual(geometry.viewport+2);
  expect(geometry.clipped,description+': important text is clipped').toEqual([]);
+}
+
+async function expectSwitchFits(page,description){
+ const button=page.locator('[data-action="paired-switch"]');
+ await expect.poll(()=>button.evaluate(control=>{
+  const box=control.getBoundingClientRect(),label=control.querySelector('span');
+  const range=document.createRange();range.selectNodeContents(label);
+  const lines=[...range.getClientRects()].filter(line=>line.width>0&&line.height>0);
+  return {
+   hasText:lines.length>0,
+   clipped:lines.some(line=>line.left<box.left-2||line.right>box.right+2||line.top<box.top-2||line.bottom>box.bottom+2),
+   undersized:box.width<43.5||box.height<43.5,
+   pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+2
+  };
+ }),{message:description+' keeps the full switch label inside its control'}).toEqual({hasText:true,clipped:false,undersized:false,pageOverflow:false});
 }
 
 for(const [entry,role] of roles){
@@ -95,5 +113,75 @@ for(const [entry,role] of roles){
   });
   console.log('RESPONSIVE_SWITCH_GEOMETRY '+role+' '+JSON.stringify(switchGeometry));
   await expectControlsFit(page,role+' enlarged text after repeated rotation');
+ });
+}
+
+for(const [entry,role] of roles){
+ test(role+': enlarged switch labels fit all nine languages after rotation and keyboard switching',async({page})=>{
+  test.setTimeout(180000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const saved=answer(startEncounter('public-search',role),0);
+  const other=role==='public'?'garda':'public';
+  const switchLabel=activeRole=>activeRole==='public'?'Switch to the Garda perspective':'Switch to the public perspective';
+  for(const {id:language,tag,dir} of languages){
+   await loadLanguage(language);
+   await page.goto(entry+'?lang='+language+stateHash(saved));
+   await expect(page.locator('html')).toHaveAttribute('lang',tag);
+   await expect(page.locator('html')).toHaveAttribute('dir',dir);
+   const button=page.locator('[data-action="paired-switch"]');
+   await expect(button).toHaveAccessibleName(translateText(switchLabel(role),language));
+   await page.evaluate(async()=>{
+    document.documentElement.style.fontSize='200%';
+    document.documentElement.style.setProperty('--reading-size','200%');
+    document.documentElement.classList.add('reading-spacious');
+    await document.fonts.ready;
+   });
+   for(const [width,height] of [[320,900],[844,390],[390,844],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    await expectSwitchFits(page,role+' '+language+' '+width+'x'+height);
+    expect(current(page),language+' retains the answer through rotation').toEqual(saved);
+   }
+   for(const [key,targetRole] of [['Enter',other],['Space',role]]){
+    await button.focus();
+    await expect(button).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(page.locator('#choice-title')).toBeFocused();
+    await expect(page.locator('html')).toHaveAttribute('data-perspective',targetRole);
+    expect(current(page),language+' retains answers and history after '+key).toEqual({...saved,role:targetRole});
+    await expect(button).toHaveAccessibleName(translateText(switchLabel(targetRole),language));
+    await expectSwitchFits(page,role+' '+language+' after '+key);
+   }
+  }
+ });
+
+ test(role+': switch control grows and shrinks with live reading preferences while keeping progress',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:320,height:900});
+  const saved=answer(startEncounter('public-search',role),0);
+  await page.goto(entry+'?lang=en'+stateHash(saved));
+  const button=page.locator('[data-action="paired-switch"]');
+  await expect(button).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await expect(page.locator('html')).toHaveCSS('--reading-size','100%');
+  await expectSwitchFits(page,role+' standard reading');
+  const originalHeight=await button.evaluate(control=>control.getBoundingClientRect().height);
+  for(const [size,spacing] of [['150',true],['100',false]]){
+   await page.locator('#language-settings-footer').click();
+   await expect(page.locator('#reading-dialog')).toBeVisible();
+   await page.locator('#reading-size').selectOption(size);
+   await page.locator('[name="spacing"]').setChecked(spacing);
+   await page.locator('#reading-form [type="submit"]').click();
+   await expect(page.locator('#reading-dialog')).not.toBeVisible();
+   await expectSettingsFocusReturn(page,true);
+   await expect(page.locator('html')).toHaveCSS('--reading-size',size+'%');
+   if(spacing)await expect(page.locator('html')).toHaveClass(/reading-spacious/);
+   else await expect(page.locator('html')).not.toHaveClass(/reading-spacious/);
+   await page.evaluate(()=>document.fonts.ready);
+   await button.scrollIntoViewIfNeeded();
+   await expectSwitchFits(page,role+' live '+size+'% reading');
+   expect(current(page),size+'% preferences retain the full encounter state').toEqual(saved);
+   if(spacing)expect(await button.evaluate(control=>control.getBoundingClientRect().height)).toBeGreaterThan(originalHeight);
+   else await expect.poll(()=>button.evaluate(control=>control.getBoundingClientRect().height)).toBeCloseTo(originalHeight,0);
+  }
  });
 }

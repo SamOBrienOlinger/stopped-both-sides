@@ -1,50 +1,42 @@
 # Responsive acceptance audit — 29 November 2026
 
-## Scope and production reference
+## Production reference and scope
 
-The live production tree is anchored at merge commit `ddb0b31d0340841190449f648267b9fcb960cab5`. The established public and Garda GitHub Pages entrypoints remained **unchanged** during this audit.
+Production was anchored at `ddb0b31d0340841190449f648267b9fcb960cab5` when this repair was prepared. The previously released [18-job browser run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46211947752) passed. That baseline does not certify the repair or physical devices.
 
-The already released [18-job cross-browser run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46211947752) passed. That is baseline regression evidence, *not* evidence that every newly introduced acceptance check passes.
+[PR #55](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/55) now includes a focused repair for [issue #56](https://github.com/SamOBrienOlinger/stopped-both-sides/issues/56), ten acceptance tests, and a dedicated Chromium/Firefox/WebKit acceptance workflow. Release remains a separate gate; the PR does not itself publish the fix.
 
-Added six acceptance tests in `tests/browser/responsive-acceptance.spec.mjs` and a focused WebKit workflow on draft [PR #55](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/55).
+## Confirmed defect and diagnosis
 
-## Viewport and behaviour coverage
+The initial audit reproduced a switch-perspective button that was shorter than its wrapped label under enlarged text and repeated viewport changes, in both public and Garda journeys. [Original WebKit failure](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46264033458) and [focused geometry](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46266396033) record the initial finding.
 
-The new tests cover 19 CSS viewport dimensions:
+The failure was reproduced again with Playwright 1.63.0 / WebKit 26.6 on Windows: at 390×844 CSS px, 200% root text and reading size, and spacious reading, the button was **91px** high while its label was **171px** high. Platform font metrics differ from the earlier Linux measurements (~89.5px / ~151.5px).
+
+Clean-load experiments isolated the containing `.flow-role-controls` grid. Its automatic row retained a one-line button contribution after enlargement and resizing. Changing the button's display or width alone did not reliably fix the original test. Applying styles after layout could temporarily repair it, which is why a clean page load and layout measurements between rotations matter.
+
+The repair changes this single-column container to a **column flex layout**, preserving its existing gap, role-bar width, content-sized switch, logical alignment and native button semantics. The button can then grow naturally with its label. There is no fixed height, JavaScript measurement, text shrinking, truncation or hidden overflow. Both HTML entrypoints request a new stylesheet version.
+
+With that parent-only repair, both original extreme WebKit tests pass unchanged. The button grows to **205px**, contains the **171px** label, and has equal scroll/client heights of **203px**. Document-wide overflow remains zero in those measured cases.
+
+## Coverage and evidence at preparation
+
+The original six acceptance tests remain intact. They cover both roles, English and Arabic, homepage and decision layouts, expanded comparison, saved answers, control geometry and these 19 CSS viewports:
+
 `320×568`, `360×780`, `390×844`, `430×932`, `540×720`, `600×900`, `673×841`, `768×1024`, `820×1180`, `1024×768`, `1280×800`, `1440×900`, `1920×1080`, `2560×1440`, `3440×1440`, `568×320`, `844×390`, `932×430`, `1024×600`.
 
-The tests exercise public/Garda home, feedback decision, expanded comparison, English and Arabic text direction, horizontal overflow, clipped headings/paragraphs, usable answer controls, persisted answer after viewport changes, and enlarged/rotated layouts. The existing suite additionally checks 280px, other intermediate sizes, dialogs, compact navigation and text expansion.
+Four additional tests check both roles across all nine supported languages, actual label text-range containment after enlargement and rotation, Enter/Space switching and focus, complete saved-state retention, and live reading preferences changing from 100% to 150% spacious and back to 100%.
 
-| Check | Evidence and disposition |
+| Check | Evidence at repair preparation |
 | --- | --- |
-| Baseline Chromium/Firefox/WebKit behaviour on published site | **Pass:** the prior production browser matrix is green. |
-| New phone/tablet/foldable-like/landscape/ultrawide CSS viewport regression | **Tested in Playwright:** the new audit is incorporated into draft PR #55; overall acceptance **not signed off**, due to the WebKit control issue below. |
-| English/Arabic RTL page-level horizontal overflow | **No page-wide overflow reported** by newly added cases in the initial run, including the failed extreme WebKit cases. |
-| Saving answers across repeated viewport resizing | **Pass in the cases executed:** the failed WebKit test passed all preserved-state and page overflow assertions before its last control-size assertion. |
-| Extreme enlarged text after repeated orientation in WebKit | **Fail:** switch-perspective button does not grow vertically to fit three wrapped text lines in public and Garda views. [Issue #56](https://github.com/SamOBrienOlinger/stopped-both-sides/issues/56). |
-| 200% reading size and 320px reflow equivalent | **Browser-emulated checks:** included in the new tests. |
-| Native 400% browser zoom | **Not verified.** A 320px viewport is a useful reflow approximation, not browser-native zoom. |
-| Physical iOS Safari and Android Chrome | **Not verified:** no physical device session was connected. Browser emulation is not an adequate substitute for this claim. |
-| Foldable hinge, keyboard insets and hardware rotation | **Not verified on hardware:** simulated only by CSS viewport dimensions. |
-| VoiceOver and TalkBack | **Not verified:** no connected screen-reader device or human assistive-technology evaluation. |
-| Field LCP/INP/CLS and independently established WCAG 2.2 AA conformance | **Not established** by the audit. |
+| JavaScript syntax and repository core tests | Pass locally: 194 JavaScript files, 279 public/shared tests and 59 Garda tests. |
+| Ten acceptance tests in Chromium and WebKit | Pass locally: 20 browser cases, including the original failures and new language/settings cases. |
+| Local Firefox | Not evaluated: Firefox crashes during Windows sandbox startup with a registry-access error, before site navigation. Linux CI supplies this browser's evidence. |
+| Dedicated acceptance in all three engines | Runs automatically on PR updates; inspect the current commit's [Actions checks](https://github.com/SamOBrienOlinger/stopped-both-sides/pull/55/checks). |
+| Full existing 18-job browser matrix | Required on the repair commit; previous production results are not a substitute. |
+| Corrected visual samples | Captured locally for both roles at 390×844 with enlarged, spacious text; browser emulation only. |
 
-## Reproducible issue
+## Release gate and remaining limits
 
-The original CSS for the role-switch button in `assets/brand/play-flow.css` is unchanged on the branch as of this audit. A WebKit layout problem is reproduced at 390×844 CSS px after repeated resizing and 200% root text/reading settings:
+Before release, require the repair commit's dedicated acceptance, core checks and full 18-job browser matrix to pass. After an authorized merge/publication, verify served client bytes and repeat the acceptance tests against the live public and Garda entrypoints. A passing branch test is not a published-site result.
 
-- Button rect: ~**300×89.5px**
-- Wrapped label rect: ~**216×151.5px**
-- Three visible text lines extend below the painted button.
-- The same issue affects both `Switch to the Garda perspective` and `Switch to the public perspective`.
-- This is a **software emulation finding**; its frequency on physical Safari is not known.
-
-Sources: [Initial audit run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46264033458), [focused WebKit geometry run](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/runs/46266396033), [tracking issue](https://github.com/SamOBrienOlinger/stopped-both-sides/issues/56).
-
-Several candidate CSS-only approaches were tested in subsequent draft commits and did not resolve this reproducibly: increasing label spacing, grid layout, bounded width, `block-size:max-content`, inline formatting and native `appearance:none`. These experimental CSS changes were **reverted to the released bytes**, and none was merged into production.
-
-## Release and next gate
-
-The audit PR remains **draft** and must not be merged while its new WebKit acceptance test fails. Production remains at the previously passing release commit. A repair must preserve full text growth for all translations and focus/keyboard behaviour, pass the focused WebKit reproduction, all 18 browser jobs, and a live-site retest.
-
-A genuine universal device sign-off additionally requires physical iOS/Android checks, native zoom/reflow and independent VoiceOver/TalkBack evaluation. These cannot be honestly marked passed from the currently connected environment.
+Physical iOS Safari, Android Chrome, hardware rotation, foldable hinges, keyboard insets, native 400% browser zoom, VoiceOver and TalkBack remain **unverified**. A 320px viewport approximates a reflow width; it does not perform browser-native zoom. Field LCP/INP/CLS and independent WCAG 2.2 AA conformance are not established by this audit. No universal screen/device certification is claimed.

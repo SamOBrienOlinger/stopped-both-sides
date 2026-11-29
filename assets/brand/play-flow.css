@@ -406,7 +406,10 @@ html:lang(ar) .reference-landing.encounter-hero .landing-instructions :is(#paire
 .flow-role-bar .perspective-status>.perspective-icon {inline-size:clamp(28px,7vw,42px);border-radius:.3rem}
 .flow-role-bar .perspective-toggle {min-block-size:44px;padding:.3rem .45rem;font-size:.875rem}
 .flow-role-bar .perspective-toggle>.perspective-icon {inline-size:1.5rem}
-.flow-role-controls {display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.55rem;min-inline-size:0;margin-block-end:.9rem}
+/* WebKit can retain a one-line intrinsic button height in an auto grid row
+   after text enlargement and resizing. A column flex layout remeasures the
+   wrapped button while preserving the same spacing and content-sized width. */
+.flow-role-controls {display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;min-inline-size:0;margin-block-end:.9rem}
 .flow-role-controls>.flow-role-bar {inline-size:100%;margin:0}
 button.role-switch-button {display:inline-flex;align-items:center;justify-content:flex-start;gap:.45rem;inline-size:fit-content;max-inline-size:100%;min-block-size:44px;padding:.4rem .65rem;border:1px solid var(--deep);border-radius:.6rem;background:var(--paper,#fff);color:var(--deep);font-size:.875rem;font-weight:600;line-height:1.4;text-align:start;text-decoration:none}
 button.role-switch-button>.perspective-icon {inline-size:20px;block-size:auto}
