@@ -21,8 +21,16 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
     await expect(orientation).toBeVisible();
     await expect(orientation).toContainText(role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective');
     await expect(orientation).toContainText('Decision 1');
-    const position=await orientation.evaluate(element=>({top:element.getBoundingClientRect().top,title:document.querySelector('#scene-title').getBoundingClientRect().top}));
-    expect(position.top).toBeLessThan(position.title);
+    await expect(page.locator('#scene-title')).toBeInViewport({ratio:1});
+    await expect(orientation).toBeInViewport({ratio:1});
+    const position=await orientation.evaluate(element=>({
+     top:element.getBoundingClientRect().top,
+     bottom:element.getBoundingClientRect().bottom,
+     titleBottom:document.querySelector('#scene-title').getBoundingClientRect().bottom,
+     storyTop:document.querySelector('.decision-context .story-text').getBoundingClientRect().top
+    }));
+    expect(position.top).toBeGreaterThanOrEqual(position.titleBottom);
+    expect(position.bottom).toBeLessThanOrEqual(position.storyTop);
    }
    await expect(page.locator('[data-action="paired-answer"]').first()).toBeVisible();
   }
