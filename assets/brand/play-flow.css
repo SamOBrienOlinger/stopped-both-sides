@@ -408,7 +408,7 @@ html:lang(ar) .reference-landing.encounter-hero .landing-instructions :is(#paire
 .flow-role-bar .perspective-toggle>.perspective-icon {inline-size:1.5rem}
 .flow-role-controls {display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:.55rem;min-inline-size:0;margin-block-end:.9rem}
 .flow-role-controls>.flow-role-bar {inline-size:100%;margin:0}
-button.role-switch-button {display:inline-grid;grid-template-columns:20px minmax(0,1fr);align-items:center;justify-content:flex-start;gap:.45rem;inline-size:fit-content;max-inline-size:100%;min-block-size:44px;padding:.4rem .65rem;border:1px solid var(--deep);border-radius:.6rem;background:var(--paper,#fff);color:var(--deep);font-size:.875rem;font-weight:600;line-height:1.4;text-align:start;text-decoration:none}
+button.role-switch-button {display:inline-grid;grid-template-columns:20px minmax(0,1fr);align-items:center;justify-content:flex-start;gap:.45rem;inline-size:100%;max-inline-size:28rem;min-block-size:44px;padding:.4rem .65rem;border:1px solid var(--deep);border-radius:.6rem;background:var(--paper,#fff);color:var(--deep);font-size:.875rem;font-weight:600;line-height:1.4;text-align:start;text-decoration:none}
 button.role-switch-button>.perspective-icon {inline-size:20px;block-size:auto}
 /* Give wrapped role labels a content-sized line box in WebKit at large text sizes. */
 .role-switch-button>span {display:block;min-inline-size:0;overflow-wrap:anywhere;line-height:1.6;padding-block:.125em}
