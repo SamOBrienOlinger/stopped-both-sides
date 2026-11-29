@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'tests/browser/responsive-acceptance.spec.mjs'
+      - 'tests/browser/scene-exploration.spec.mjs'
+      - 'encounters/scene-labels.css'
+      - 'encounters/scene-labels.mjs'
       - 'assets/brand/play-flow.css'
       - '.github/workflows/responsive-audit.yml'
   workflow_dispatch:
@@ -27,7 +30,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Check responsive layouts, translated switches and live reading preferences
-        run: npx playwright test --config=tests/browser/playwright.config.mjs tests/browser/responsive-acceptance.spec.mjs --project=${{ matrix.browser }}
+        run: npx playwright test --config=tests/browser/playwright.config.mjs tests/browser/responsive-acceptance.spec.mjs tests/browser/scene-exploration.spec.mjs --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -61,6 +61,42 @@
  position:absolute;top:var(--scene-label-top,.6rem);
 }
 [dir="rtl"] .encounter-scene[data-caption-anchors] .scene-character-label{direction:rtl}
+
+/* Street-encounter pilot: connect each existing caption to its actor. The
+   frame sits inside the sprite bounds and changes no artwork or geometry.
+   Inspection in the open dialog takes priority, then keyboard focus, then
+   hover. No movement or dimming is needed to show the association. */
+.encounter-scene[data-scene-id^="public-street/"] .scene-character-label:focus-visible{
+ /* Enlarged captions can reach the card edge; keep their focus ring inside. */
+ outline-offset:-4px;
+}
+.encounter-scene[data-scene-id^="public-street/"] .scene-actor[data-scene-role="public"]{
+ --scene-inspection-ring:var(--sbs-public,#285b7c);
+}
+.encounter-scene[data-scene-id^="public-street/"] .scene-actor[data-scene-role="garda"]{
+ --scene-inspection-ring:var(--sbs-garda,#326653);
+}
+.encounter-scene[data-scene-id^="public-street/"] .scene-actor::after{
+ content:"";position:absolute;inset:5px;z-index:2;pointer-events:none;
+ border:2px solid #fff;border-radius:18%;
+ outline:3px solid var(--scene-inspection-ring);outline-offset:0;
+ box-shadow:0 0 0 1px #fff;opacity:0;
+}
+.encounter-scene[data-scene-id^="public-street/"][data-scene-inspected="public"] .scene-panel .scene-actor[data-scene-role="public"]::after,
+.encounter-scene[data-scene-id^="public-street/"]:not([data-scene-inspected]) .scene-panel:has(.scene-character-label[data-scene-label-role="public"]:focus-visible) .scene-actor[data-scene-role="public"]::after,
+.encounter-scene[data-scene-id^="public-street/"]:not([data-scene-inspected]):not(:has(.scene-character-label:focus-visible)) .scene-panel:has(.scene-character-label[data-scene-label-role="public"]:hover) .scene-actor[data-scene-role="public"]::after,
+.encounter-scene[data-scene-id^="public-street/"][data-scene-inspected="garda"] .scene-panel .scene-actor[data-scene-role="garda"]::after,
+.encounter-scene[data-scene-id^="public-street/"]:not([data-scene-inspected]) .scene-panel:has(.scene-character-label[data-scene-label-role="garda"]:focus-visible) .scene-actor[data-scene-role="garda"]::after,
+.encounter-scene[data-scene-id^="public-street/"]:not([data-scene-inspected]):not(:has(.scene-character-label:focus-visible)) .scene-panel:has(.scene-character-label[data-scene-label-role="garda"]:hover) .scene-actor[data-scene-role="garda"]::after{
+ opacity:1;
+}
+@media(forced-colors:active){
+ .encounter-scene[data-scene-id^="public-street/"] .scene-character-label:focus-visible{outline-color:Highlight}
+ .encounter-scene[data-scene-id^="public-street/"] .scene-actor::after{
+  border-color:Canvas;outline-color:Highlight;box-shadow:none;
+ }
+}
+
 @media(max-width:660px){
  /* The information marker gets its own line instead of covering wrapped names. */
  .encounter-scene[data-caption-anchors] .scene-cast-names>.scene-character-label .scene-character-info{
