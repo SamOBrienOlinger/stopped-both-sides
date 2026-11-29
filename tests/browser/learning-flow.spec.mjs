@@ -59,8 +59,8 @@ test('facts and the two perspectives are available without losing the decision',
  await expect(compare.getByRole('heading',{name:'Garda'})).toBeVisible();
  await page.locator('[data-action="paired-answer"]').first().press('Enter');
  await expect(page.locator('#feedback')).toBeFocused();
- await expect(compare.locator('[data-role-tone="public"]')).not.toContainText('No answer yet');
- await expect(compare.locator('[data-role-tone="garda"]')).toContainText('No answer yet');
+ await expect(compare.locator('.decision-comparison-role[data-role-tone="public"]')).not.toContainText('No answer yet');
+ await expect(compare.locator('.decision-comparison-role[data-role-tone="garda"]')).toContainText('No answer yet');
  const before=decodeState(new URL(page.url()).hash.slice(11));
  await compare.locator(':scope > summary').press('Enter');
  await expect(compare).not.toHaveAttribute('open','');

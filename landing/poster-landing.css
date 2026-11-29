@@ -147,13 +147,14 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   object-fit: cover; object-position: center bottom;
 }
 .sbs-poster .hero-public { translate: 0 1.125%; }
-.sbs-poster .hero-garda { translate: -3% 3.55%; }
+/* Keep both opaque soles inside the diagonal GPO curb at every cover crop. */
+.sbs-poster .hero-garda { translate: -6% 3.55%; }
 .sbs-poster .hero-characters::before, .sbs-poster .hero-characters::after {
   content: ''; position: absolute; z-index: 0; bottom: 0; left: 25%;
   width: 24%; height: 3%; border-radius: 50%; transform: translateX(-50%);
   background: radial-gradient(ellipse, #102c3152 0, #102c3126 40%, transparent 72%);
 }
-.sbs-poster .hero-characters::after { left: 73.5%; }
+.sbs-poster .hero-characters::after { left: 72%; }
 .sbs-poster .hero-question {
   position: static;
   display: block;

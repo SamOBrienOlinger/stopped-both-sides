@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 import {startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {openNavigation} from './navigation.mjs';
 import {expectStaticHeadings} from './static-headings.mjs';
+import {measureSceneGrounding} from './scene-grounding.mjs';
+import {SCENE_GROUND_SURFACES} from './fixtures/scene-ground-surfaces.mjs';
 
 const paths=['./','garda/'];
 const arrest=stateHash(startEncounter('public-arrest','garda',{cast:{public:'public-5',garda:'garda-6'}}));
@@ -277,15 +279,25 @@ for(const path of paths){
     contained:bounds.every(rect=>rect.left>=box.left-1&&rect.right<=box.right+1)&&box.left>=-1&&box.right<=root.clientWidth+1,
     noOverflow:root.scrollWidth<=root.clientWidth+1&&children.filter(child=>child.matches('h1,p')).every(child=>child.scrollWidth<=child.clientWidth+1),
     figures:getComputedStyle(scene).overflow==='hidden'&&clip.top>=hero.top-1&&clip.bottom<=hero.bottom+1&&
-      [alex,aisling].every(rect=>rect.width>0&&Math.min(rect.bottom,clip.bottom)-Math.max(rect.top,clip.top)>0),
-    separated:alex.right<=aisling.left+1||aisling.right<=alex.left+1
+      [alex,aisling].every(rect=>rect.width>0&&Math.min(rect.bottom,clip.bottom)-Math.max(rect.top,clip.top)>0)
    };
   });
-  const expected={contained:true,noOverflow:true,figures:true,separated:true};
+  const expected={contained:true,noOverflow:true,figures:true};
+  const paintedFigures=async label=>{
+   const sceneImages=group.locator('.poster-hero img');
+   await expect.poll(()=>sceneImages.evaluateAll(nodes=>nodes.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
+   await sceneImages.evaluateAll(nodes=>Promise.all(nodes.map(image=>image.decode())));
+   // Transparent image boxes can overlap when a figure is placed on the
+   // pavement. Check decoded painted silhouettes, clipping and actual soles
+   // against the independent ground polygons instead of the empty boxes.
+   const measured=await group.locator('.poster-hero').evaluateAll(measureSceneGrounding,{surfaces:SCENE_GROUND_SURFACES,landing:true});
+   expect(measured.errors,label+' painted figures remain separate, complete and grounded').toEqual([]);
+  };
   const label=path==='garda/'?'garda':'public';
   for(const width of [280,320,375,390,768,1366]){
    await page.setViewportSize({width,height:844});
    await expect.poll(fits,'headings, complete images and controls fit at '+width+'px').toEqual(expected);
+   await paintedFigures(width+'px');
    if(width===375||width===1366)await captureLanding(page,testInfo.outputPath(`${label}-landing-sequence-${width}.png`));
   }
 
@@ -322,6 +334,7 @@ for(const path of paths){
    for(const width of [280,375,768]){
     await page.setViewportSize({width,height:844});
     await expect.poll(fits,lang+' headings and images fit at 200% / '+width+'px').toEqual(expected);
+    await paintedFigures(lang+' 200% / '+width+'px');
    }
   }
  });

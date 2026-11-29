@@ -35,29 +35,38 @@ export function createLayout({main}){
   const position=globalThis.getComputedStyle?.(header)?.position;
   return !position||position==='sticky'||position==='-webkit-sticky'||position==='fixed';
  };
+ const isControl=element=>element?.tabIndex>=0||element?.matches?.('a[href],button,input,select,textarea,summary,[role="button"]');
+ function keepFocusedControlClear(){
+  const focused=document.activeElement;
+  // Route headings and feedback retain announcement focus while the reader
+  // scrolls. Only a partly visible interactive control needs this repair.
+  if(!headerOverlays()||main.inert||!main.contains?.(focused)||!isControl(focused))return;
+  globalThis.requestAnimationFrame?.(()=>{
+   if(!headerOverlays()||main.inert||document.activeElement!==focused||!main.contains?.(focused)||!isControl(focused))return;
+   const box=focused.getBoundingClientRect(),bottom=header.getBoundingClientRect().bottom;
+   if(box.bottom>0&&box.top<bottom){
+    // Measure the actual obstruction after content reflow. Header height
+    // alone cannot describe the viewport correction the control now needs.
+    globalThis.scrollBy?.({top:box.top-bottom-12,behavior:'instant'});
+   }
+  });
+ }
  function sizeHeader(){
   const height=header.getBoundingClientRect?.().height;
   if(height>0){
    const value=Math.ceil(height)+'px';
    if(root.style.getPropertyValue('--navigation-height')!==value){
     root.style.setProperty('--navigation-height',value);
-    // Preserve keyboard access when an overlay header grows. A normal-flow
-    // header cannot cover the control and must not cause corrective scrolling.
-    // Route headings retain focus while someone reads: they must never pull
-    // the page back merely because the header changes size afterwards.
-    const focused=document.activeElement;
-    const isControl=element=>element?.tabIndex>=0||element?.matches?.('a[href],button,input,select,textarea,summary,[role="button"]');
-    if(headerOverlays()&&main.contains?.(focused)&&isControl(focused))globalThis.requestAnimationFrame?.(()=>{
-     if(!headerOverlays()||document.activeElement!==focused||!isControl(focused))return;
-     const box=focused.getBoundingClientRect(),bottom=header.getBoundingClientRect().bottom;
-     if(box.bottom>0&&box.top<bottom)focused.scrollIntoView?.({block:'nearest',behavior:'instant'});
-    });
    }
   }
+  keepFocusedControlClear();
  }
- // Text preferences and translated navigation can change the header's height
- // without crossing a viewport breakpoint. Keep focused content clear of it.
- if(typeof globalThis.ResizeObserver==='function')new ResizeObserver(sizeHeader).observe(header);
+ // Caption tracks and translated text can settle after the viewport changes,
+ // moving a focused control while the header itself stays the same height.
+ if(typeof globalThis.ResizeObserver==='function'){
+  const observer=new ResizeObserver(sizeHeader);
+  observer.observe(header);observer.observe(main);
+ }
  globalThis.addEventListener?.('resize',sizeHeader);
  document.fonts?.ready?.then(sizeHeader);
  const labels={en:'Menu',ga:'Roghchlár',pt:'Menu',ar:'القائمة',pl:'Menu',ro:'Meniu',fr:'Menu',es:'Menú',zh:'菜单'};

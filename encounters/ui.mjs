@@ -350,10 +350,10 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    <div class="game-grid paired-game flow-game">
     <div class="decision-overview">
     <section class="decision-context" aria-labelledby="scene-title">
-     <div class="decision-orientation" data-role-tone="${state.role}"><strong>${state.role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective'}</strong><span>${decisionPosition(state.history.length+1,remainingDecisions(state))}</span></div>
      <p class="eyebrow">${esc(encounter.title)} · SHARED SCENE</p>
-     ${variation?`<div class="variation-notice"><strong>${variation.label}</strong><p>${variation.detail}</p></div>`:''}
      <h1 id="scene-title">${esc(stage.title)}</h1>
+     <div class="decision-orientation" data-role-tone="${state.role}"><strong>${state.role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective'}</strong><span>${decisionPosition(state.history.length+1,remainingDecisions(state))}</span></div>
+     ${variation?`<div class="variation-notice"><strong>${variation.label}</strong><p>${variation.detail}</p></div>`:''}
      ${situationStory(encounter.id,stage.id,stage.scene)}
      <button class="decision-jump" type="button" data-decision-jump data-action="paired-question">${esc(view.prompt)}</button>
     </section>

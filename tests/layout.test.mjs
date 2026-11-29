@@ -36,8 +36,8 @@ test('Authored paragraph breaks take priority over automatic sentence grouping',
  assert.deepEqual(paragraphChunks(paragraphs.join('\r\n  \r\n')),paragraphs);
 });
 
-test('Late header resizing preserves reading position while keeping active controls clear',t=>{
- const names=['document','matchMedia','ResizeObserver','requestAnimationFrame','addEventListener'];
+test('Header and late content resizing preserve reading position while keeping active controls clear',t=>{
+ const names=['document','matchMedia','ResizeObserver','requestAnimationFrame','addEventListener','scrollBy','getComputedStyle'];
  const originals=new Map(names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
  t.after(()=>{for(const [name,descriptor] of originals){
   if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];
@@ -48,24 +48,26 @@ test('Late header resizing preserves reading position while keeping active contr
  const menuLabel={},menuCurrent={};
  const toggle={setAttribute(){},addEventListener(){},querySelector:selector=>selector==='[data-menu-label]'?menuLabel:menuCurrent};
  const nav={hidden:true,setAttribute(){},removeAttribute(){},querySelector(){return null;}};
- let height=80,resize;
- const frames=[],scrolls=[];
+ let height=80,scrollY=200,headerPosition='sticky';
+ const frames=[],scrolls=[],observers=new Map();
  const header={classList:classes(),addEventListener(){},getBoundingClientRect:()=>({height,bottom:height}),querySelector:selector=>selector==='nav'?nav:toggle};
  const main={querySelectorAll(){return [];},addEventListener(){},contains:element=>element?.inMain===true};
  const doc={documentElement:root,activeElement:null,querySelector:selector=>selector==='.header'?header:null,addEventListener(){},body:{children:[]}};
  Object.assign(globalThis,{
   document:doc,
   matchMedia:query=>({matches:query.includes('max-width'),addEventListener(){}}),
-  ResizeObserver:class{constructor(callback){resize=callback;}observe(){}},
+  ResizeObserver:class{constructor(callback){this.callback=callback;}observe(element){observers.set(element,this.callback);}},
   requestAnimationFrame:callback=>frames.push(callback),
-  addEventListener(){}
+  addEventListener(){},
+  getComputedStyle:()=>({position:headerPosition}),
+  scrollBy:options=>{scrolls.push(options);scrollY+=options.top;}
  });
- const target=interactive=>({inMain:true,interactive,
+ const target=interactive=>({inMain:true,interactive,documentTop:scrollY+90,
   matches(){return this.interactive;},
-  getBoundingClientRect:()=>({top:90,bottom:130}),
-  scrollIntoView:options=>scrolls.push(options)
+  getBoundingClientRect(){return {top:this.documentTop-scrollY,bottom:this.documentTop-scrollY+40};}
  });
- const grow=()=>{height+=10;resize();};
+ const grow=()=>{height+=10;observers.get(header)([{target:header}]);};
+ const reflow=()=>observers.get(main)([{target:main}]);
  const paint=()=>{while(frames.length)frames.shift()();};
  createLayout({main});
 
@@ -78,8 +80,21 @@ test('Late header resizing preserves reading position while keeping active contr
  assert.equal(values.get('--navigation-height'),'100px','the clearance still tracks the actual header');
 
  const control=target(true);doc.activeElement=control;grow();paint();
- assert.deepEqual(scrolls,[{block:'nearest',behavior:'instant'}],'an active control obscured by the header remains reachable');
+ assert.equal(scrolls.length,1,'an active control obscured by the header is exposed');
+ assert.equal(scrolls[0].behavior,'instant','focus repair respects reduced motion');
+ assert.ok(control.getBoundingClientRect().top>=height,'the focused control clears the actual header');
  scrolls.length=0;
+
+ // The observed Safari regression: a caption above the focused button shrinks
+ // after resize while navigation height and the saved scroll offset are stable.
+ const unchangedHeader=height;
+ control.documentTop-=70;reflow();paint();
+ assert.equal(height,unchangedHeader);
+ assert.equal(scrolls.length,1,'late main-content reflow also exposes obscured interactive focus');
+ assert.ok(control.getBoundingClientRect().top>=height);
+ scrolls.length=0;
+ reflow();paint();
+ assert.deepEqual(scrolls,[],'an already clear control does not move again');
 
  grow();doc.activeElement=target(false);paint();
  assert.deepEqual(scrolls,[],'a queued resize does not reclaim focus that has moved');
@@ -89,4 +104,13 @@ test('Late header resizing preserves reading position while keeping active contr
  scrolls.length=0;
  grow();customControl.tabIndex=-1;paint();
  assert.deepEqual(scrolls,[],'a target removed from keyboard interaction is rechecked before scrolling');
+
+ const scrolledAway=target(true);scrolledAway.documentTop=scrollY-80;doc.activeElement=scrolledAway;
+ reflow();paint();
+ assert.deepEqual(scrolls,[],'an offscreen old control does not pull the reader back');
+
+ doc.activeElement=target(true);main.inert=true;reflow();paint();
+ assert.deepEqual(scrolls,[],'background content is not scrolled while inert');
+ main.inert=false;headerPosition='static';reflow();paint();
+ assert.deepEqual(scrolls,[],'a normal-flow header does not trigger an overlay repair');
 });
