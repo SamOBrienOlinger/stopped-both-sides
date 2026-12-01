@@ -115,6 +115,11 @@ for(const path of ['./','garda/']){
    });
    for(const width of [280,320,390,768,1366]){
     await page.setViewportSize({width,height:900});
+    if(width<=390){
+     // Enlarged text needs the full row, so translated words do not fragment
+     // inside the compact default layout even when there is no overflow.
+     expect(await page.locator('.about-section-links').evaluate(navigation=>[...navigation.querySelectorAll('a')].every(link=>link.getBoundingClientRect().width>=navigation.clientWidth*.9))).toBe(true);
+    }
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
     await expect.poll(()=>page.locator('.about-purpose-actions a,.about-section-nav a,.about-contribution-options article,.about-partnership-disclosures > details > summary').evaluateAll(elements=>elements.every(element=>{
      const box=element.getBoundingClientRect();return box.left>=-1&&box.right<=document.documentElement.clientWidth+1&&element.scrollWidth<=element.clientWidth+2;

@@ -25,7 +25,7 @@
 #main .about-catalogue-note {max-inline-size:75ch;margin:0;font-size:.875rem;color:var(--sbs-muted,#4c6270)}
 .about-section-nav {margin-block:1.25rem;padding-block:.75rem;border-block:1px solid var(--sbs-line,#bdcbd2)}
 #main .about-section-nav>p {margin:0 0 .35rem;font-size:.875rem;font-weight:700;color:var(--sbs-muted,#4c6270)}
-.about-section-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.15rem .5rem}
+.about-section-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.15rem .5rem}
 #main .about-section-links>a {display:flex;align-items:center;min-block-size:44px;max-inline-size:100%;padding:.4rem .5rem;color:var(--deep,#267575);font-weight:650;font-size:.9375rem;line-height:1.45;text-underline-offset:.2em}
 #main .about-section-links>a[aria-current=location] {border-inline-start:3px solid currentColor}
 #main .about-redesign :is(#game-title,#learning-heading,#partnership-heading,#about-resource-heading,#about-creator-heading,#about-review-heading) {scroll-margin-block-start:1rem}
@@ -99,7 +99,7 @@
 #main .privacy-disclosure>a {margin-block-end:.75rem}
 #main .about-redesign :is(a,summary):focus-visible {outline:3px solid var(--focus,#9b3b50);outline-offset:3px}
 @media(min-width:42rem) {
- .about-section-links {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .about-section-links {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
  .about-contribution-options,.about-resource-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
  #main .about-catalogue {grid-template-columns:repeat(4,minmax(0,1fr))}
  #main .about-first-guide .first-time-guide {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1rem}
