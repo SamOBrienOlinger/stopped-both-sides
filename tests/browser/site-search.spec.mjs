@@ -127,7 +127,7 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
   await openNavigation(page);await page.locator('#site-search-trigger').click();
   await page.locator('#site-search-input').fill('AONTAS');
   await page.locator('.site-search-result[href="#about"]').click();
-  await expect(page.locator('.input-disclosure')).toBeVisible();
+  await expect(page.locator('.contributors-disclosure')).toBeVisible();
   await expect(page.locator('#site-search-dialog')).not.toBeVisible();
   await openNavigation(page);await page.locator('#site-search-trigger').click();
   await page.locator('#site-search-input').fill('colleague race');
@@ -141,10 +141,10 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const lang of ['en','ga','pt','ar','pl','ro','fr','es','zh-Hans']){
    await page.goto(path+'?lang='+lang+'#about');
-   const contribution=page.locator('.input-disclosure');
+   const contribution=page.locator('.contributors-disclosure');
    await contribution.locator(':scope>summary').click();
    await expect(contribution.locator('.contribution-organisations>li')).toHaveCount(9);
-   await expect(contribution.locator('.contribution-points>li')).toHaveCount(8);
+   await expect(page.locator('.about-contribution-options article')).toHaveCount(4);
    await expect(contribution.locator('.contribution-organisations a')).toHaveCount(40);
    await page.evaluate(()=>{document.documentElement.style.setProperty('--reading-size','200%');document.documentElement.classList.add('reading-spacious');});
    for(const width of [280,390,768,1366,2560]){

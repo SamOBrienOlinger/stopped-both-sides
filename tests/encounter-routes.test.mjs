@@ -28,7 +28,7 @@ const state=()=>decodeState(location.hash.slice(11).split('~')[0]);
 
 test('About keeps information and privacy in a closed native disclosure, with PABI available separately',()=>{
  route('#about');
- const disclosure=main.innerHTML.match(/<details\b([^>]*\bprivacy-disclosure[^>]*)><summary>Information, review status and privacy<\/summary>([\s\S]*?)<\/details>/);
+ const disclosure=main.innerHTML.match(/<details\b([^>]*\bprivacy-disclosure[^>]*)><summary\b[^>]*><h2 id="about-review-heading">Review status and privacy<\/h2><\/summary>([\s\S]*?)<\/details>/);
  assert.ok(disclosure,'The privacy information must remain available through a native disclosure');
  assert.doesNotMatch(disclosure[1],/\bopen(?:\s|=|$)/);
  assert.match(disclosure[2],/saved in this browser/);

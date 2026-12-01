@@ -83,7 +83,7 @@ function render(focus=true,{position=focus}={}){
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=`${view==='evidence'?'Evidence & sources':view==='about'?'About the Garda perspective':view==='missing'?'Page not found':hash.startsWith('scenario/')&&session?scenarioById[session.scenarioId].title:'Stopped: Both Sides'} | Stopped: Both Sides — Garda perspective`;
   paired.updateSiteLink(hash);reading.decorate(hash,html);
-  if(position){if(target){const element=document.getElementById(target);if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}
+  if(position){if(target){const element=document.getElementById(target);if(element?.id==='about-review-heading')element.closest('details').open=true;if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}
  }catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf">Garda Decision Making Model</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}
 }
 main.addEventListener('click',event=>{
@@ -94,7 +94,7 @@ main.addEventListener('click',event=>{
   if(target){
    event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
    main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
-   focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
+   if(target.id==='about-review-heading')target.closest('details').open=true;focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
   }
  }
  if(paired.handleClick(event))return;

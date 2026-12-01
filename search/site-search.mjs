@@ -75,7 +75,11 @@ function searchIndex(language,siteRole){
   entries.push({kind:'practice',title:encounter.title,description:encounter.origin==='public'?'Public perspective':'Garda perspective',
    href:sideHref(encounter.origin,'#scenario/'+encounter.originalId),text});
  }
- page('About','#about','Purpose and potential',['Collaboration & funding','Partnership details and funding pathways'],visibleText(renderAboutRedesign({siteRole})));
+ page('About','#about','About Stopped: Both Sides',[
+  'Learning through choices','Collaboration & funding','Research and supporting resources',
+  'Potential funding pathways','Potential partner organisations','Pilot and governance details',
+  'About the creator','Review status and privacy'
+ ],visibleText(renderAboutRedesign({siteRole})));
  page('Accessibility','#accessibility','Language & reading',['Language & reading'],visibleText(accessibilityPage()));
  page('Scores & progress','#progress','Your learning record',['Progress']);
  page('Human and Civil Rights & sources',sideHref('public','#rights'),'Human and Civil Rights',['Human and Civil Rights','Sources']);

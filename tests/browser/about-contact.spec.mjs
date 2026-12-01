@@ -2,12 +2,12 @@ import {test,expect} from '@playwright/test';
 import {languages} from '../../locales/languages.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
-const information='For more information go to';
+const information='Creator portfolio';
 const newTab='opens in a new tab';
 const portfolio='https://samobrienolinger.github.io/SamOBrienOlinger/';
 
 for(const path of ['./','garda/']){
- test(path+' About information link stays translated and accessible',async({page})=>{
+ test(path+' creator portfolio link stays translated and accessible',async({page})=>{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   for(const {id,tag,dir} of languages){
@@ -24,12 +24,10 @@ for(const path of ['./','garda/']){
     await expect(page.locator('html')).toHaveAttribute('dir',dir);
     const note=page.locator('.content-page .contribution-link');
     await expect(note).toBeVisible();
-    await expect(note).toHaveText(`${prefix} Sam Tim Solutions (${hint})`);
+    await expect(note).toHaveText(`${prefix} (${hint})`);
     const link=note.locator('a');
     await expect(link).toHaveCount(1);
-    await expect(link.locator('strong')).toBeVisible();
-    await expect(link.locator('strong')).toHaveText('Sam Tim Solutions');
-    await expect(link).toHaveAccessibleName(`Sam Tim Solutions (${hint})`);
+    await expect(link).toHaveAccessibleName(`${prefix} (${hint})`);
     const description=link.locator('.sr-only');
     await expect(description).toHaveCount(1);
     await expect(description).toHaveText(`(${hint})`);

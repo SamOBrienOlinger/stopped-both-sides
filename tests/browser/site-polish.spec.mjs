@@ -199,7 +199,7 @@ for(const {path,role} of cases){
 
  test(path+' About heading sits directly between the project title and overview',async({page})=>{
   await page.goto(path+'#about');
-  const opening=page.locator('.content-page>.about-opening');
+  const opening=page.locator('.content-page>.about-purpose>.about-opening');
   await expect(opening.locator(':scope>.brand-intro')).toBeVisible();
   await expect(opening.locator(':scope>.about-heading-block')).toBeVisible();
   await expect(opening.locator(':scope>.about-overview')).toBeVisible();
@@ -207,7 +207,7 @@ for(const {path,role} of cases){
   expect(ordered).toEqual(['brand','heading','overview']);
   const heading=opening.locator('.about-heading-block');
   await expect(heading.locator('.eyebrow')).toHaveText(role==='public'?'ABOUT THE PROJECT':'ABOUT THE GARDA PERSPECTIVE');
-  await expect(heading.locator('h2')).toHaveText(role==='public'?'Learn through situations.Make room for lived experience.':'Examine the decision.Keep the person in view.');
+  await expect(heading.locator('.about-tagline')).toHaveText(role==='public'?'Learn through situations.Make room for lived experience.':'Examine the decision.Keep the person in view.');
  });
 }
 

@@ -60,6 +60,8 @@ Stopped: Both Sides is an interactive learning resource about human and civil ri
 
 [Full walkthrough →](docs/PROJECT-HANDBOOK.md#how-it-works) · [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true)
 
+The [About page](https://samobrienolinger.github.io/stopped-both-sides/#about) groups the purpose, learning guide, collaboration opportunities, research, creator and review/privacy information into six sections. [Collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/#about/collaboration) welcomes community input, specialist review, research partnerships and eligible organisation-led or joint funding applications; potential funders and partners are examples to explore, not confirmed supporters.
+
 <a name="accessibility-and-language"></a>
 <a name="privacy"></a>
 
