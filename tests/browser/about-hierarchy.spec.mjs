@@ -5,6 +5,54 @@ const sections=['about-purpose','learning-section','about-partnership','about-re
 const routes=[['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']];
 
 for(const path of ['./','garda/']){
+ test(path+' mobile About keeps shortcuts compact and contact near its invitation',async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const width of [320,390]){
+   await page.setViewportSize({width,height:844});
+   await page.goto(path+'?lang=en#about');
+   const navigation=page.locator('.about-section-nav');
+   await expect(navigation.getByText('On this page',{exact:true})).toBeVisible();
+   await expect(navigation.locator('a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy']);
+   expect(await navigation.evaluate(nav=>{
+    const catalogue=document.querySelector('.about-catalogue');
+    return !!(nav.compareDocumentPosition(catalogue)&Node.DOCUMENT_POSITION_FOLLOWING);
+   })).toBe(true);
+   // Six shortcuts should remain easier to scan than the previous 300px list,
+   // without shrinking their touch targets or clipping their labels.
+   expect(await navigation.evaluate(nav=>nav.getBoundingClientRect().height)).toBeLessThan(260);
+   expect(await navigation.locator('a').evaluateAll(links=>links.every(link=>{
+    const rect=link.getBoundingClientRect();return rect.height>=44&&link.scrollWidth<=link.clientWidth+2;
+   }))).toBe(true);
+   if(width===390)expect(await page.locator('.learning-goals').evaluate(goals=>goals.getBoundingClientRect().height)).toBeLessThan(850);
+   expect(await page.locator('.about-first-guide .first-time-guide').evaluate(guide=>guide.getBoundingClientRect().height)).toBeLessThan(200);
+   if(testInfo.project.name==='chromium'){
+    await navigation.scrollIntoViewIfNeeded();
+    await testInfo.attach('mobile-'+width+'-section-shortcuts',{body:await page.screenshot(),contentType:'image/png'});
+   }
+   await page.getByRole('link',{name:'Work with us',exact:true}).press('Enter');
+   await expect(page.locator('#partnership-heading')).toBeFocused();
+   await expect(page.locator('.partnership-overview > p')).toHaveCount(1);
+   const contact=page.locator('.about-collaboration-action > a');
+   await expect(contact).toHaveCount(1);
+   expect(await contact.evaluate(link=>{
+    const heading=document.getElementById('partnership-heading'),cards=document.querySelector('.about-contribution-options');
+    return {distance:link.getBoundingClientRect().top-heading.getBoundingClientRect().top,beforeCards:!!(link.compareDocumentPosition(cards)&Node.DOCUMENT_POSITION_FOLLOWING)};
+   })).toEqual({distance:expect.any(Number),beforeCards:true});
+   expect(await contact.evaluate(link=>link.getBoundingClientRect().top-document.getElementById('partnership-heading').getBoundingClientRect().top)).toBeLessThan(500);
+   if(testInfo.project.name==='chromium')await testInfo.attach('mobile-'+width+'-collaboration',{body:await page.screenshot(),contentType:'image/png'});
+   const pilot=page.locator('.pilot-disclosure'),summary=pilot.locator(':scope > summary');
+   await summary.focus();await page.keyboard.press('Enter');
+   await expect(pilot).toHaveAttribute('open','');
+   await expect(summary).toBeFocused();
+   expect(await pilot.evaluate(panel=>panel.querySelector('.contribution-content > p').getBoundingClientRect().top-panel.querySelector(':scope > summary').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(8);
+   await expect(pilot).toContainText('This work has not been commissioned.');
+   await expect(page.locator('.about-section-heading > p')).toContainText('This prototype has not yet been evaluated with participants.');
+   await expect(page.locator('.about-research-link')).toHaveText('Open the research library');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+   if(testInfo.project.name==='chromium')await testInfo.attach('mobile-'+width+'-opened-pilot',{body:await page.screenshot(),contentType:'image/png'});
+  }
+ });
+
  test(path+' About has six sections, independent disclosures and persistent keyboard navigation',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -57,12 +105,21 @@ for(const path of ['./','garda/']){
    await loadLanguage(language);
    await page.goto(path+'?lang='+language+'#about/collaboration');
    await expect(page.locator('#partnership-heading')).toHaveText(translateText('Collaboration & funding',language));
+   await expect(page.locator('#about-navigation-label')).toHaveText(translateText('On this page',language));
+   await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy'].map(label=>translateText(label,language)));
+   await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.',language));
+   await expect(page.locator('.about-research-link')).toHaveText(translateText('Open the research library',language));
    await page.evaluate(()=>{
     document.documentElement.style.setProperty('--reading-size','200%');
     document.documentElement.classList.add('reading-spacious','contrast-high');
    });
-   for(const width of [280,320,768,1366]){
+   for(const width of [280,320,390,768,1366]){
     await page.setViewportSize({width,height:900});
+    if(width<=390){
+     // Enlarged text needs the full row, so translated words do not fragment
+     // inside the compact default layout even when there is no overflow.
+     expect(await page.locator('.about-section-links').evaluate(navigation=>[...navigation.querySelectorAll('a')].every(link=>link.getBoundingClientRect().width>=navigation.clientWidth*.9))).toBe(true);
+    }
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
     await expect.poll(()=>page.locator('.about-purpose-actions a,.about-section-nav a,.about-contribution-options article,.about-partnership-disclosures > details > summary').evaluateAll(elements=>elements.every(element=>{
      const box=element.getBoundingClientRect();return box.left>=-1&&box.right<=document.documentElement.clientWidth+1&&element.scrollWidth<=element.clientWidth+2;

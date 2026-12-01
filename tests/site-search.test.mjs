@@ -31,6 +31,20 @@ test('Search indexes the consolidated About headings and retains detailed fundin
  ])assert.ok(searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': '+query);
 });
 
+test('Search finds the revised About invitation and participant-evaluation status in English, Arabic and French',async()=>{
+ const queries={
+  en:['independently review','not yet been evaluated with participants'],
+  ar:['ومراجعته بشكل مستقل','لم يُقيَّم هذا النموذج الأولي مع مشاركين'],
+  fr:['examen indépendant de cette ressource','prototype n’a pas encore été évalué avec des participants']
+ };
+ for(const [language,terms] of Object.entries(queries)){
+  await loadLanguage(language);
+  for(const siteRole of ['public','garda'])for(const query of terms){
+   assert.ok(searchSite(query,{language,siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),language+' '+siteRole+': '+query);
+  }
+ }
+});
+
 test('Search uses translated keywords and each entrypoint’s reference routes',async()=>{
  for(const language of ['ar','fr','zh-Hans'])await loadLanguage(language);
  for(const [language,query] of [['ar','التمييز'],['fr','discrimination'],['zh-Hans','歧视']]){

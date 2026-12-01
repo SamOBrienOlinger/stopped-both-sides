@@ -2,6 +2,27 @@
 // Order: Irish, Portuguese, Arabic, Polish, Romanian, French, Spanish, Simplified Chinese.
 // Identifiable publication and organisation names retain their source language.
 export const aboutRows=[
+ ['Purpose',[
+  'Cuspóir','Propósito','الهدف','Cel','Scop','Objectif','Propósito','宗旨'
+ ]],
+ ['Learning',[
+  'Foghlaim','Aprendizagem','التعلّم','Nauka','Învățare','Apprentissage','Aprendizaje','学习'
+ ]],
+ ['Collaboration',[
+  'Comhoibriú','Colaboração','التعاون','Współpraca','Colaborare','Collaboration','Colaboración','合作'
+ ]],
+ ['Research',[
+  'Taighde','Investigação','البحث','Badania','Cercetare','Recherche','Investigación','研究'
+ ]],
+ ['Creator',[
+  'Cruthaitheoir','Criador','المنشئ','Autor','Creator','Créateur','Creador','创作者'
+ ]],
+ ['Review & privacy',[
+  'Athbhreithniú agus príobháideachas','Revisão e privacidade','المراجعة والخصوصية','Weryfikacja i prywatność','Revizuire și confidențialitate','Révision et confidentialité','Revisión y privacidad','审查与隐私'
+ ]],
+ ['Open the research library',[
+  'Oscail an leabharlann taighde','Abrir a biblioteca de investigação','افتح مكتبة الأبحاث','Otwórz bibliotekę badań','Deschide biblioteca de cercetare','Ouvrir la bibliothèque de recherche','Abrir la biblioteca de investigación','打开研究资料库'
+ ]],
  ['About Stopped: Both Sides',[
   'Maidir le Stopped: Both Sides','Sobre Stopped: Both Sides','حول Stopped: Both Sides','O Stopped: Both Sides','Despre Stopped: Both Sides','À propos de Stopped: Both Sides','Acerca de Stopped: Both Sides','关于 Stopped: Both Sides'
  ]],
@@ -26,25 +47,15 @@ export const aboutRows=[
  ['Pilot and governance details',[
   'Sonraí an phíolóta agus an rialachais','Detalhes do piloto e da governação','تفاصيل البرنامج التجريبي والحوكمة','Szczegóły pilotażu i zarządzania','Detalii despre pilot și guvernanță','Détails du pilote et de la gouvernance','Detalles del piloto y la gobernanza','试点与治理详情'
  ]],
- ['By bringing together community experience, specialist expertise, research and creative digital development, we can shape a resource that makes human and civil rights more accessible and supports fair, informed encounters between Gardaí and members of the public.',[
-  'Trí thaithí an phobail, saineolas speisialtóirí, taighde agus forbairt dhigiteach chruthaitheach a thabhairt le chéile, is féidir linn acmhainn a mhúnlú a dhéanann cearta daonna agus sibhialta níos intuigthe agus a thacaíonn le teagmhálacha córa eolasacha idir Gardaí agus daoine den phobal.',
-  'Ao reunir experiência comunitária, conhecimentos especializados, investigação e desenvolvimento digital criativo, podemos criar um recurso que torne os direitos humanos e civis mais acessíveis e apoie encontros justos e informados entre a Garda e o público.',
-  'من خلال الجمع بين الخبرة المجتمعية والخبرة المتخصصة والبحث والتطوير الرقمي الإبداعي، يمكننا تشكيل مورد يجعل حقوق الإنسان والحقوق المدنية أيسر فهمًا ويدعم لقاءات عادلة ومستنيرة بين أفراد الشرطة الأيرلندية والجمهور.',
-  'Łącząc doświadczenia społeczności, wiedzę specjalistyczną, badania i twórczy rozwój cyfrowy, możemy stworzyć zasób, który przybliża prawa człowieka i prawa obywatelskie oraz wspiera sprawiedliwe, świadome kontakty między Garda a społeczeństwem.',
-  'Reunind experiența comunităților, expertiza de specialitate, cercetarea și dezvoltarea digitală creativă, putem construi o resursă care face drepturile omului și drepturile civile mai accesibile și sprijină întâlniri echitabile și informate între Garda și public.',
-  'En réunissant l’expérience des communautés, l’expertise spécialisée, la recherche et la création numérique, nous pouvons façonner une ressource qui rend les droits humains et civils plus accessibles et favorise des rencontres équitables et éclairées entre la Garda et le public.',
-  'Al reunir experiencia comunitaria, conocimientos especializados, investigación y desarrollo digital creativo, podemos crear un recurso que haga más accesibles los derechos humanos y civiles y favorezca encuentros justos e informados entre la Garda y el público.',
-  '通过汇集社区经验、专业知识、研究和富有创意的数字开发，我们可以共同打造让人权和公民权利更易理解的资源，支持爱尔兰警察与公众之间公平、知情的接触。'
- ]],
- ['We welcome contributors, research partners, community organisations and eligible institutions interested in developing projects, leading funding applications and independently evaluating the resource.',[
-  'Cuirimid fáilte roimh rannpháirtithe, comhpháirtithe taighde, eagraíochtaí pobail agus institiúidí incháilithe ar spéis leo tionscadail a fhorbairt, iarratais mhaoinithe a stiúradh agus meastóireacht neamhspleách a dhéanamh ar an acmhainn.',
-  'Acolhemos colaboradores, parceiros de investigação, organizações comunitárias e instituições elegíveis interessados em desenvolver projetos, liderar candidaturas a financiamento e avaliar o recurso de forma independente.',
-  'نرحب بالمساهمين وشركاء البحث والمنظمات المجتمعية والمؤسسات المؤهلة المهتمة بتطوير المشاريع وقيادة طلبات التمويل وتقييم المورد بشكل مستقل.',
-  'Zapraszamy współtwórców, partnerów badawczych, organizacje społeczne i uprawnione instytucje zainteresowane rozwijaniem projektów, prowadzeniem wniosków o dofinansowanie i niezależną oceną zasobu.',
-  'Primim cu interes colaboratori, parteneri de cercetare, organizații comunitare și instituții eligibile interesate să dezvolte proiecte, să coordoneze cereri de finanțare și să evalueze independent resursa.',
-  'Nous accueillons les contributeurs, partenaires de recherche, organisations communautaires et institutions éligibles souhaitant développer des projets, piloter des demandes de financement et évaluer cette ressource de manière indépendante.',
-  'Acogemos a colaboradores, socios de investigación, organizaciones comunitarias e instituciones elegibles interesados en desarrollar proyectos, liderar solicitudes de financiación y evaluar el recurso de forma independiente.',
-  '欢迎有意开发项目、牵头申请资助并独立评估本资源的贡献者、研究伙伴、社区组织和符合资格的机构参与。'
+ ["We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.",[
+  "Cuirimid fáilte roimh eagraíochtaí pobail, taighdeoirí, speisialtóirí agus institiúidí incháilithe ar mian leo cabhrú leis an acmhainn a fhorbairt agus athbhreithniú neamhspleách a dhéanamh uirthi.",
+  "Acolhemos organizações comunitárias, investigadores, especialistas e instituições elegíveis para ajudar a desenvolver e rever o recurso de forma independente.",
+  "نرحب بالمنظمات المجتمعية والباحثين والمتخصصين والمؤسسات المؤهلة للمساعدة في تطوير المورد ومراجعته بشكل مستقل.",
+  "Zapraszamy organizacje społeczne, badaczy, specjalistów i uprawnione instytucje do pomocy w rozwijaniu zasobu i jego niezależnej weryfikacji.",
+  "Invităm organizațiile comunitare, cercetătorii, specialiștii și instituțiile eligibile să contribuie la dezvoltarea și revizuirea independentă a resursei.",
+  "Nous invitons les organisations communautaires, les chercheurs, les spécialistes et les institutions éligibles à contribuer au développement et à l’examen indépendant de cette ressource.",
+  "Invitamos a organizaciones comunitarias, investigadores, especialistas e instituciones elegibles a contribuir al desarrollo y la revisión independiente del recurso.",
+  "欢迎社区组织、研究人员、专家及符合资格的机构协助开发并独立审查本资源。"
  ]],
  ['Co-design realistic scenarios with rights holders and support participation expenses. Priorities include Traveller and Roma perspectives, disability and communication needs, and immigration and border contexts.',[
   'Comhdhear cásanna réalaíocha le sealbhóirí cearta agus tacaigh le costais rannpháirtíochta. I measc na dtosaíochtaí tá dearcthaí an Lucht Siúil agus na Romach, riachtanais mhíchumais agus chumarsáide, agus comhthéacsanna inimirce agus teorann.',
@@ -138,15 +149,15 @@ export const aboutRows=[
  ['Plain-language explanations in context.',[
   'Mínithe i dteanga shimplí ina gcomhthéacs.','Explicações em linguagem simples e no seu contexto.','شروح بلغة مبسطة ضمن سياقها.','Wyjaśnienia prostym językiem w kontekście.','Explicații în limbaj simplu, în context.','Des explications en langage clair et en contexte.','Explicaciones en lenguaje sencillo y en contexto.','结合情境的通俗解释。'
  ]],
- ['Working documents for a proposed pilot and independent review; participant research remains outstanding.',[
-  'Doiciméid oibre do phíolóta molta agus d’athbhreithniú neamhspleách; tá taighde le rannpháirtithe fós le déanamh.',
-  'Documentos de trabalho para um piloto proposto e revisão independente; a investigação com participantes ainda não foi realizada.',
-  'وثائق عمل لبرنامج تجريبي مقترح ومراجعة مستقلة؛ لا تزال الأبحاث مع المشاركين غير منجزة.',
-  'Dokumenty robocze do proponowanego pilotażu i niezależnej weryfikacji; badania z udziałem uczestników pozostają do przeprowadzenia.',
-  'Documente de lucru pentru un pilot propus și o revizuire independentă; cercetarea cu participanți rămâne de realizat.',
-  'Documents de travail pour un pilote proposé et une révision indépendante ; la recherche auprès des participants reste à mener.',
-  'Documentos de trabajo para un piloto propuesto y una revisión independiente; la investigación con participantes sigue pendiente.',
-  '用于拟议试点和独立审查的工作文档；参与者研究尚未开展。'
+ ["Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.",[
+  "Doiciméid oibre do phíolóta molta agus d’athbhreithniú neamhspleách. Ní dhearnadh meastóireacht ar an bhfréamhshamhail seo le rannpháirtithe fós.",
+  "Documentos de trabalho para um piloto proposto e uma revisão independente. Este protótipo ainda não foi avaliado com participantes.",
+  "وثائق عمل لبرنامج تجريبي مقترح ومراجعة مستقلة. لم يُقيَّم هذا النموذج الأولي مع مشاركين حتى الآن.",
+  "Dokumenty robocze do proponowanego pilotażu i niezależnej weryfikacji. Ten prototyp nie został jeszcze oceniony z udziałem uczestników.",
+  "Documente de lucru pentru un pilot propus și o revizuire independentă. Acest prototip nu a fost încă evaluat cu participanți.",
+  "Documents de travail pour un pilote proposé et un examen indépendant. Ce prototype n’a pas encore été évalué avec des participants.",
+  "Documentos de trabajo para un piloto propuesto y una revisión independiente. Este prototipo aún no se ha evaluado con participantes.",
+  "用于拟议试点和独立审查的工作文档。本原型尚未开展参与者评估。"
  ]],
  ['Proposed activities only: no secured funding, confirmed partners or completed outcomes. Partners would agree eligibility, scope, governance and costs.',[
   'Gníomhaíochtaí molta amháin: níl maoiniú faighte, comhpháirtithe deimhnithe ná torthaí críochnaithe ann. Chomhaontódh na comhpháirtithe incháilitheacht, scóip, rialachas agus costais.',

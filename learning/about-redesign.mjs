@@ -13,18 +13,18 @@ const routes=[
  ['#terms','Find a term','Plain-language explanations in context.']
 ];
 const aboutSections=[
- ['purpose','game-title','About the project'],
- ['learning','learning-heading','Learning through choices'],
- ['collaboration','partnership-heading','Collaboration & funding'],
- ['research','about-resource-heading','Research and supporting resources'],
- ['creator','about-creator-heading','About the creator'],
- ['privacy','about-review-heading','Review status and privacy']
+ ['purpose','game-title','Purpose'],
+ ['learning','learning-heading','Learning'],
+ ['collaboration','partnership-heading','Collaboration'],
+ ['research','about-resource-heading','Research'],
+ ['creator','about-creator-heading','Creator'],
+ ['privacy','about-review-heading','Review & privacy']
 ];
 export function aboutSectionId(hash){
  return aboutSections.find(([slug])=>hash==='about/'+slug)?.[1]||null;
 }
 function aboutNavigation(active){
- return `<nav class="about-section-nav" aria-label="On this page">${aboutSections.map(([slug,,label])=>`<a href="#about/${slug}"${active==='about/'+slug?' aria-current="location"':''}>${esc(label)}</a>`).join('')}</nav>`;
+ return `<nav class="about-section-nav" aria-labelledby="about-navigation-label"><p id="about-navigation-label">On this page</p><div class="about-section-links">${aboutSections.map(([slug,,label])=>`<a href="#about/${slug}"${active==='about/'+slug?' aria-current="location"':''}>${esc(label)}</a>`).join('')}</div></nav>`;
 }
 const resources=[
  ['FACILITATOR-GUIDE.md','Facilitator guide','A practical session plan, discussion prompts and a learner worksheet.'],
@@ -45,8 +45,8 @@ function catalogue(){
 
 function resourceShelf(){
  return `<section class="about-resource-section" aria-labelledby="about-resource-heading">
-  <div class="about-section-heading"><h2 id="about-resource-heading">Research and supporting resources</h2><p>Working documents for a proposed pilot and independent review; participant research remains outstanding.</p></div>
-  <a class="about-research-link" href="#research"><strong>Explore the research</strong></a>
+  <div class="about-section-heading"><h2 id="about-resource-heading">Research and supporting resources</h2><p>Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.</p></div>
+  <a class="about-research-link" href="#research"><strong>Open the research library</strong></a>
   ${researchAbout()}
   ${partnershipEvidence()}
   <details class="about-materials-disclosure"><summary>Practical documents</summary><div class="about-resource-grid">${resources.map(([file,title,description])=>`<a class="about-resource-card" href="${esc(new URL('../docs/redesign-v2/'+file,import.meta.url).href)}" download="Stopped-Both-Sides-${file}"><h3>${title}</h3><p>${description}</p><span class="about-resource-action">Download</span><span class="about-resource-format" lang="en-IE" dir="ltr" data-no-translate>English · Markdown</span></a>`).join('')}</div></details>
@@ -80,9 +80,9 @@ export function renderAboutRedesign({siteRole='public',opening='',resume='',retu
   <div class="about-purpose-actions">
    <div class="action-group"><a class="primary" href="#play">Explore the resource</a><a class="primary secondary" href="#about/collaboration">Work with us</a></div>
   </div>
+  ${aboutNavigation(activeSection)}
   ${catalogue()}<p class="about-catalogue-note">Each playthrough follows one route. Language settings await independent review.</p>
   </section>
-  ${aboutNavigation(activeSection)}
   ${learningAbout(using)}
   ${prototypeInput(siteRole,collaborationContact)}
   ${resourceShelf()}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {aboutSectionId,renderAboutRedesign} from '../learning/about-redesign.mjs';
-import {redesignLanguages} from '../locales/redesign-copy.mjs';
+import {redesignCopy,redesignLanguages} from '../locales/redesign-copy.mjs';
 import {loadLanguage,translateText} from '../locales/active-language.mjs';
 
 const sections=['about-opening','learning-section','about-partnership','about-resource-section','about-creator','privacy-disclosure'];
@@ -22,14 +22,27 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.match(html,/href="#play">Explore the resource/);
  assert.match(html,/href="#about\/collaboration">Work with us/);
  assert.match(html,/href="#about\/collaboration" aria-current="location"/);
+ const navigation=html.match(/<nav class="about-section-nav"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(navigation,'section navigation is present');
+ assert.match(navigation,/<p id="about-navigation-label"[^>]*>On this page<\/p>/);
+ assert.ok(html.indexOf(navigation)<html.indexOf('class="about-catalogue"'),'section shortcuts precede the catalogue');
+ for(const [slug,label] of [['purpose','Purpose'],['learning','Learning'],['collaboration','Collaboration'],['research','Research'],['creator','Creator'],['privacy','Review &amp; privacy']]){
+  assert.match(navigation,new RegExp('href="#about/'+slug+'"[^>]*>'+label+'<'));
+ }
  const invitation=html.slice(html.indexOf('class="about-partnership"'),html.indexOf('class="about-partnership-disclosures"'));
+ assert.match(invitation,/We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource\./);
+ assert.ok(invitation.indexOf('class="about-collaboration-action"')<invitation.indexOf('class="about-contribution-options"'),'contact invitation precedes the development cards');
+ assert.equal((html.match(/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact"/g)||[]).length,1,'contact CTA appears once');
  assert.match(invitation,/leading or jointly developing funding applications/);
  assert.equal((invitation.match(/<article>/g)||[]).length,4);
  assert.match(invitation,/no secured funding, confirmed partners or completed outcomes/);
  for(const label of ['Community participation','Specialist review','Research and evaluation','Funding and development'])assert.ok(invitation.includes(label),label);
  // Removed repetitions must be absent from the document, rather than moved
  // into a closed panel or hidden by presentation rules.
- for(const retired of ['about-funding-deliverables','contribution-status','How input could help','What funding could support','In the resource','class="about-using"'])assert.ok(!html.includes(retired),retired);
+ for(const retired of ['about-funding-deliverables','contribution-status','How input could help','What funding could support','In the resource','class="about-using"','Stopped: Both Sides is a working prototype and a foundation for something more ambitious.','By bringing together community experience, specialist expertise, research and creative digital development','We welcome contributors, research partners, community organisations and eligible institutions interested in developing projects','The following work is proposed, not commissioned or completed. Scope, costs and responsibilities would be agreed with partners.','participant research remains outstanding'])assert.ok(!html.includes(retired),retired);
+ assert.match(html,/This work has not been commissioned\./);
+ assert.match(html,/Working documents for a proposed pilot and independent review\. This prototype has not yet been evaluated with participants\./);
+ assert.match(html,/href="#research"><strong>Open the research library<\/strong>/);
  for(const label of ['Potential funding pathways','Potential partner organisations','Pilot and governance details'])assert.ok(html.includes(label),label);
  for(const url of fundingURLs)assert.ok(html.includes('href="'+url+'"'),url);
  for(const phrase of ['Traveller and Roma','disability and communication','immigration and border','ethics, safeguarding and data protection','without requiring disclosure of personal encounters','not confirmed funding, current open calls or endorsements'])assert.ok(html.includes(phrase),phrase);
@@ -57,7 +70,12 @@ test('About deep routes preserve the established targets and add research and re
 });
 
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
+const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Open the research library'];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);
+ for(const key of refinedKeys){
+  assert.ok(redesignCopy(key,language),language+': registered refinement '+key);
+  assert.equal(translateText(key,language),redesignCopy(key,language),key);
+ }
 });
