@@ -125,3 +125,46 @@ html[dir="rtl"] #main .about-redesign .about-heading-block {padding-inline:1rem 
  .about-entry-routes,.about-resource-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
  .about-resource-card,.about-contribution-options>article {break-inside:avoid}
 }
+
+/* About: purposeful reading order, visible routes to involvement, and
+   responsive, keyboard-accessible section navigation. */
+.about-purpose-actions {display:grid;gap:.8rem;margin-block:0 1.25rem;min-inline-size:0;}
+#main .about-purpose-actions>p {max-inline-size:70ch;margin:0;font-size:1.0625rem;line-height:var(--copy-leading,1.7);overflow-wrap:anywhere;}
+.about-purpose-actions .action-group {display:flex;flex-wrap:wrap;gap:.65rem;min-inline-size:0;}
+.about-purpose-actions .action-group>a {white-space:normal;max-inline-size:100%;min-inline-size:0;text-align:center;overflow-wrap:anywhere;}
+.about-section-nav {display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;margin-block:0 1.5rem;padding-block:.65rem;border-block:1px solid var(--sbs-line,#bdcbd2);}
+#main .about-section-nav>a {display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:0;max-inline-size:100%;padding:.4rem .65rem;color:var(--sbs-public,#285b7c);font-weight:650;font-size:.9375rem;line-height:1.45;text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere;}
+#main .about-section-nav>a[aria-current="location"] {border-inline-start:3px solid currentColor;}
+#main .about-section-nav>a:focus-visible {outline:3px solid var(--focus,#9b3b50);outline-offset:2px;}
+#main .about-redesign :is(#game-title,#learning-heading,#partnership-heading,#about-creator-heading) {scroll-margin-block-start:.75rem;}
+#main .about-partnership .partnership-lead {font-size:1.125rem;margin-block:.1rem .85rem;}
+.about-funding {padding-block:1.2rem;margin-block:1rem 1.5rem;border-block-start:1px solid var(--sbs-line,#bdcbd2);}
+#main .about-funding h3 {margin-block:0 .7rem;font-size:1.25rem;line-height:1.4;color:var(--sbs-ink,#163044);}
+#main .about-funding p {max-inline-size:72ch;line-height:var(--copy-leading,1.7);}
+.about-funding-deliverables {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1.5rem;padding-inline-start:1.35rem;margin-block:1rem;min-inline-size:0;}
+#main .about-funding-deliverables>li {padding-inline-start:.1rem;min-inline-size:0;line-height:1.6;overflow-wrap:anywhere;}
+#main .funding-caveat {font-size:.875rem;line-height:1.6;}
+.about-using {margin-block:2.5rem;}
+#main .about-using .about-first-guide {margin-block:1rem;}
+#main .about-using .about-entry-routes {grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));margin-block:1rem 1.5rem;}
+#main .about-entry-routes h3 {margin:0;color:var(--sbs-public,#285b7c);font-size:1.2rem;line-height:1.35;}
+#main .about-research-link {display:grid;gap:.35rem;padding:1rem;margin-block:0 1rem;min-block-size:48px;min-inline-size:0;max-inline-size:100%;background:var(--sbs-surface,#fff);border:1px solid var(--sbs-line,#bdcbd2);border-radius:.75rem;color:var(--sbs-public,#285b7c);overflow-wrap:anywhere;text-decoration:none;}
+#main .about-research-link strong {text-decoration:underline;text-underline-offset:.2em;}
+#main .about-research-link span {color:var(--sbs-muted,#4c6270);font-weight:400;}
+#main .about-creator p+p {margin-block-start:.5rem;}
+@media(min-width:42rem) {
+ .about-contribution-options {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .about-funding-deliverables {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:42rem) {
+ #main .about-section-nav>a {flex:1 1 11rem;}
+ #main .about-purpose-actions .action-group>a {flex:1 1 12rem;}
+ .about-contribution-options {gap:.75rem;margin-block:1rem;}
+ .about-contribution-options>article {padding:.85rem;}
+}
+.contrast-high #main .about-redesign :is(.about-section-nav>a,.about-research-link,.about-research-link span,.about-entry-routes h3,.about-funding h3) {color:inherit;}
+.contrast-high #main .about-research-link {background:transparent;border-color:currentColor;}
+@media(forced-colors:active) {
+ #main .about-redesign :is(.about-section-nav>a,.about-research-link,.about-research-link span,.about-entry-routes h3,.about-funding h3) {color:CanvasText;}
+ #main .about-research-link {background:Canvas;border-color:CanvasText;}
+}

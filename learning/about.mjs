@@ -70,12 +70,14 @@ const contributorGroups = [
 ];
 
 export function prototypeInput(siteRole='public') {
- const summary=siteRole==='garda'?'Help shape a stronger version':'A prototype with space for input';
+ const summary='Partnership details and funding pathways';
  return `<section class="info-block important partnership-overview" aria-labelledby="partnership-heading">
-  <h2 id="partnership-heading">Partnership and collaboration</h2>
-  <p>Help develop an independent, research-informed learning resource for human and civil rights, equality and fair policing in Ireland.</p>
-  <p>The prototype is available to explore now. The next step is to develop and evaluate it with communities, educators, legal specialists, practitioners and research partners.</p>
-  <p>We welcome expertise, community participation, pilot partnerships and funding. No partnership or endorsement is claimed.</p>
+  <h2 id="partnership-heading">Collaboration &amp; funding</h2>
+  <p class="partnership-lead"><strong>Help shape what comes next.</strong></p>
+  <p>Stopped: Both Sides is a working prototype and a foundation for something more ambitious.</p>
+  <p>Its potential lies in bringing together community experience, specialist knowledge, research and creative digital development to make human and civil rights more accessible and support fair, informed encounters between Gardaí and members of the public.</p>
+  <p>We welcome opportunities to work with community organisations, charities, educational institutions, researchers, legal specialists, public bodies and funding partners.</p>
+  <p>Through collaboration, we can determine what this resource needs to become, who it can best serve and how its impact can be meaningfully evaluated.</p>
   <a class="primary" href="https://samobrienolinger.github.io/SamOBrienOlinger/#top" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a>
  </section>
  <details class="info-block input-disclosure"><summary><span class="card-summary-title">${summary}<span class="contribution-intro">Community voices and independent expertise could help shape the next version.</span></span></summary>
