@@ -11,9 +11,11 @@
 </p>
 
 <p align="center">
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/"><img src="assets/heroes/public-hi-vis-960.webp" width="49%" alt="Public perspective: Alex facing Garda Aisling outside Dublin’s GPO"></a>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/"><img src="assets/heroes/garda-hi-vis-960.jpg" width="49%" alt="Garda perspective: the same illustrated encounter seen from the opposite side"></a>
+  <a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#play"><img src="docs/readme/live-public-home-20261201.jpg" width="49%" alt="Live public home page, including its illustrated encounter and navigation"></a>
+  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#play"><img src="docs/readme/live-garda-home-20261201.jpg" width="49%" alt="Live Garda home page, including its illustrated encounter and navigation"></a>
 </p>
+
+<p align="center"><sub>Live pages captured on 1 December 2026 after merge <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/commit/e13e4856bac669766d4eafcae4478bb851c2c5a4">e13e485</a>. Desktop viewport: 1280 × 720.</sub></p>
 
 <p align="center">
   <a href="https://samobrienolinger.github.io/stopped-both-sides/"><strong>Explore the public perspective →</strong></a>
@@ -60,14 +62,21 @@ Stopped: Both Sides is an interactive learning resource about human and civil ri
 
 [Full walkthrough →](docs/PROJECT-HANDBOOK.md#how-it-works) · [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true)
 
-The [About page](https://samobrienolinger.github.io/stopped-both-sides/#about) groups the purpose, learning guide, collaboration opportunities, research, creator and review/privacy information into six sections. [Collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/#about/collaboration) welcomes community input, specialist review, research partnerships and eligible organisation-led or joint funding applications; potential funders and partners are examples to explore, not confirmed supporters.
+The About pages use short section links and six sections: purpose, learning, collaboration, research, creator and review/privacy. The [collaboration invitation](https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration) puts contact before four development cards covering community participation, specialist review, research/evaluation and funding/development. Eligible organisations can lead or jointly develop funding applications; potential funders and partners are examples to explore, not confirmed supporters.
+
+<p align="center">
+  <a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration"><img src="docs/readme/live-public-about-mobile-20261201.jpg" width="240" alt="Live public About page showing its collaboration invitation and early contact button on mobile"></a>
+  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#about/collaboration"><img src="docs/readme/live-garda-about-mobile-20261201.jpg" width="240" alt="Live Garda About page showing its collaboration invitation and early contact button on mobile"></a>
+</p>
+
+<p align="center"><sub>Collaboration and funding on mobile, with 390 × 844 viewports.</sub><br><a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about">Public About →</a> · <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#about">Garda About →</a></p>
 
 <a name="accessibility-and-language"></a>
 <a name="privacy"></a>
 
 ## Built for people
 
-- **Read your way.** Nine languages, including Gaeilge and right-to-left Arabic, with adjustable text size, contrast, spacing and motion.
+- **Read your way.** Nine languages, including Gaeilge and right-to-left Arabic, with adjustable text size, contrast, spacing and motion. These are working translations awaiting independent language review.
 - **Explore without an account.** Learning progress and preferences stay in the browser when storage is available. The application includes no analytics or advertising pixels.
 - **Keep the reasoning visible.** Decisions connect to explanations, learning points and sources; separate scores support reflection on each role.
 
@@ -159,7 +168,7 @@ The complete guide brings together usage, architecture, deployment, privacy, edu
 
 The resource connects scenarios to legal, professional, academic and community sources. Its [educational methodology and research references](docs/PROJECT-HANDBOOK.md#educational-approach-methodology-and-learning-outcomes) explain the rationale for decisions, feedback, replay and perspective-taking.
 
-This is an **independent educational prototype**, providing general learning rather than legal advice or accredited Garda training. Northern Ireland has different laws. Scores are reflective feedback; learning effectiveness and competence assessment have not been validated.
+This is an **independent educational prototype**, providing general learning rather than legal advice or accredited Garda training. Northern Ireland has different laws. The prototype has not yet been evaluated with participants. Scores are reflective feedback; learning effectiveness and competence assessment have not been validated.
 
 WCAG 2.2 AA is an accessibility target, not a certification. Specialist legal review, language review, evaluation with disabled users and independent learning research remain opportunities for development. No endorsement by INAR, ICCL or An Garda Síochána is claimed.
 
