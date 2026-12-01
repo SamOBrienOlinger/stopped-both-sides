@@ -73,21 +73,19 @@ export function prototypeInput(siteRole='public',contact='https://samobrienoling
  return `<section class="about-partnership" aria-labelledby="partnership-heading">
  <div class="info-block important partnership-overview">
   <h2 id="partnership-heading">Collaboration &amp; funding</h2>
-  <p class="partnership-lead"><strong>Help shape what comes next.</strong></p>
-  <p>Stopped: Both Sides is a working prototype and a foundation for something more ambitious.</p>
-  <p>By bringing together community experience, specialist expertise, research and creative digital development, we can shape a resource that makes human and civil rights more accessible and supports fair, informed encounters between Gardaí and members of the public.</p>
-  <p>We welcome contributors, research partners, community organisations and eligible institutions interested in developing projects, leading funding applications and independently evaluating the resource.</p>
+  <p>We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.</p>
  </div>
+ <div class="about-collaboration-action"><a class="primary" href="${contact}" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a></div>
  <div class="about-contribution-options">
   <article><span class="about-option-number" aria-hidden="true">01</span><h3>Community participation</h3><p>Co-design realistic scenarios with rights holders and support participation expenses. Priorities include Traveller and Roma perspectives, disability and communication needs, and immigration and border contexts.</p></article>
   <article><span class="about-option-number" aria-hidden="true">02</span><h3>Specialist review</h3><p>Independently review legal wording, powers and sources, educational design, accessibility and translations.</p></article>
   <article><span class="about-option-number" aria-hidden="true">03</span><h3>Research and evaluation</h3><p>Develop facilitated pilots with communities and practitioners. Assess understanding, transfer and retention independently, and publish findings and limitations.</p></article>
   <article><span class="about-option-number" aria-hidden="true">04</span><h3>Funding and development</h3><p>Develop software and facilitator materials, and maintain legal references and accessible content.</p><p>We welcome eligible organisations interested in leading or jointly developing funding applications for an agreed project or pilot.</p></article>
  </div>
- <div class="about-collaboration-action"><a class="primary" href="${contact}" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a><p class="funding-caveat">Proposed activities only: no secured funding, confirmed partners or completed outcomes. Partners would agree eligibility, scope, governance and costs.</p></div>
+ <p class="funding-caveat">Proposed activities only: no secured funding, confirmed partners or completed outcomes. Partners would agree eligibility, scope, governance and costs.</p>
  <div class="about-partnership-disclosures">
   <details class="info-block input-disclosure pilot-disclosure"><summary id="partnership-pilot">Pilot and governance details</summary><div class="contribution-content partnership-detail" lang="en-IE" dir="ltr" data-no-translate>
-    <p>The following work is proposed, not commissioned or completed. Scope, costs and responsibilities would be agreed with partners.</p>
+    <p>This work has not been commissioned.</p>
     <ol class="partnership-deliverables">
      <li>A review record would document decisions and revisions, including how scenarios represent community experience.</li>
      <li>With appropriate partners, adapt a separate professional learning activity for Gardaí. Invite feedback on relevance, safety and usability without requiring disclosure of personal encounters.</li>
