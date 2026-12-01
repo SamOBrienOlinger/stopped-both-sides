@@ -42,3 +42,43 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   expect(step.continuedAs).toBe(otherRole(role));
  });
 }
+
+test('mobile keeps the chosen response, practical takeaway, reasoning and route guidance accessible',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./?lang=en#play');
+ await expect(page.locator('.hero-review-status>summary')).toContainText('review pending');
+ await page.locator('.hero-review-status>summary').click();
+ await expect(page.locator('.hero-review-status')).toContainText('Legal, operational and community review remain outstanding.');
+ await page.locator('.poster-first-step').click();
+ await page.locator('[data-action="paired-answer"]').nth(1).click();
+ await expect(page.locator('.choices .choice:visible')).toHaveCount(1);
+ await expect(page.locator('.feedback-memory')).toBeVisible();
+ await expect(page.locator('.feedback-principle')).toBeVisible();
+ await expect(page.locator('#route-next-role')).toContainText('Public perspective');
+ await expect(page.locator('#route-next-role')).toContainText('determines the next stage');
+ await page.locator('[data-action="paired-guide-switch"]').click();
+ await expect(page.locator('.choices .choice:visible')).toHaveCount(2);
+ await page.locator('[data-action="paired-answer"]').first().click();
+ await expect(page.locator('.feedback-memory')).toContainText('Explain whether the person is free to leave.');
+ await expect(page.locator('#route-next-role')).toContainText('Garda perspective');
+ await page.locator('[data-action="paired-change"]').click();
+ await expect(page.locator('.choices .choice:visible')).toHaveCount(2);
+ await expect(page.locator('#choice-title')).toBeFocused();
+});
+
+test('new first-use controls wrap in Arabic and French at narrow enlarged reading sizes',async({page})=>{
+ await page.setViewportSize({width:320,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const language of ['ar','fr']){
+  await page.goto('./?lang='+language+'#play');
+  await page.locator('.poster-other-start').click();
+  await page.locator('[data-action="paired-answer"]').first().click();
+  await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','150%'));
+  await expect(page.locator('[data-action="paired-guide-switch"]')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+  await page.locator('[data-action="paired-guide-switch"]').click();
+  await expect(page.locator('#choice-title')).toBeFocused();
+  expect(read(page).answers.garda).toBe(0);
+ }
+});

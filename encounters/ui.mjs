@@ -22,7 +22,7 @@ import {renderPathways,renderTerms,homeLearningResources,learningLinks,pathwayFo
 import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=civic-redesign-20261129-1';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const resultText=r=>r?`${r[0]} / ${r[1]} · ${Math.round(r[0]/r[1]*100)}%`:'No completed route yet';
-const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>${ids.map(id=>{const s=references[id];return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`;}).join('')}</ul></details>`;
+const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>${ids.map(id=>{const s=references[id];return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`;}).join('')}</ul><p class="source-review-note">Independent educational prototype. Legal, operational and community review remain outstanding.</p><p>Not legal advice or official Garda training. Translations are working versions awaiting independent review.</p><a href="#about">About</a></details>`;
 const decisionNumber=number=>`<span class="decision-number"><span>Decision</span> ${number}</span>`;
 function decisionPosition(number,{min,max}){
  const range=min===max?min:`${min}–${max}`;
@@ -32,6 +32,11 @@ const reflectionNote='For reflection, not a test of professional competence or p
 const routeGuidance='Your answers stay separate. The current perspective’s answer determines the next stage.';
 const recapGuidance='Switching changes the recap, not your completed route.';
 const isIntroDecision=s=>!s.complete&&!s.history.length&&s.nodeId==='street-start'&&['public-street','garda-street'].includes(s.id);
+const introductoryTakeaways={
+ 'public-street/street-start/garda':'Explain whether the person is free to leave.',
+ 'garda-street/street-start/public':'Ask the purpose of the enquiry and whether you are free to leave.',
+ 'public-search/search-start/garda':'Establish the basis for the search before proceeding.'
+};
 const scoreExplanation='<p class="score-explanation">1 point for a choice that supports an appropriate resolution on these facts; 0 when the reasoning needs review. This measures learning, not personal bias or responsibility for someone else’s conduct.</p>';
 
 function perspectiveIcon(role){
@@ -350,6 +355,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const selected=state.answers[state.role],choice=selected===null?null:view.choices[selected];
   const variation=variationFor(encounter.id,stage.id);
   const intro=isIntroDecision(state),otherAnswered=state.answers[otherRole(state.role)]!==null;
+  const memory=view.phrase||introductoryTakeaways[encounter.id+'/'+stage.id+'/'+state.role];
   const previousComparison=main.querySelector?.('.decision-comparison');
   const comparisonOpen=previousComparison?.dataset.decision===encounter.id+'/'+stage.id&&previousComparison.open;
   return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">My progress</a></div>
@@ -369,7 +375,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      ${roleBar(state)}
      ${encounter.kind==='colleague-witness'?`<p class="witness-role-context">${esc(view.context)}</p>`:''}
      <div class="prompt">
-      <p class="eyebrow decision-prompt-label">YOUR DECISION</p>
+      <p class="eyebrow decision-prompt-label"><span>YOUR DECISION</span><span aria-hidden="true"> · </span><span>${state.role==='garda'?'Garda perspective':'Public perspective'}</span></p>
       <h2 id="choice-title" tabindex="-1">${esc(view.prompt)}</h2>
       ${choice?'<p>Your answer is recorded for this role.</p>':''}
      </div>
@@ -379,14 +385,15 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      ${choice?`<section class="feedback ${choice.review?'revisit':''}" id="feedback" tabindex="-1" aria-labelledby="feedback-title">
       <p class="eyebrow">YOUR LEARNING POINT</p>
       <h2 id="feedback-title" class="feedback-takeaway">${esc(choice.feedback)}</h2>
-      ${view.phrase?`<div class="phrase feedback-memory"><span>${state.role==='garda'?'A QUESTION TO CARRY FORWARD':encounter.originalId==='fair-treatment'?'SOMETHING TO REMEMBER':'WORDS YOU COULD USE'}</span>${esc(view.phrase)}</div>`:''}
-      ${intro?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>${otherAnswered?'Both perspectives explored. Compare your answers or continue.':'Try the other perspective before moving on.'}</p><p>${routeGuidance}</p></aside>`:''}
+      ${memory?`<div class="phrase feedback-memory"><span>${view.phrase?(state.role==='garda'?'A QUESTION TO CARRY FORWARD':encounter.originalId==='fair-treatment'?'SOMETHING TO REMEMBER':'WORDS YOU COULD USE'):'What to take with you'}</span>${esc(memory)}</div>`:''}
+      <div class="feedback-principle"><h3>Why this matters</h3><p>${esc(view.lesson)}</p></div>
+      ${intro?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>${otherAnswered?'Both perspectives explored. Compare your answers or continue.':'Try the other perspective before moving on.'}</p></aside>`:''}
       <div class="flow-feedback-actions">
        ${intro&&!otherAnswered?`<button class="primary guided-switch" data-action="paired-guide-switch">${otherRole(state.role)==='garda'?'Try the Garda perspective':'Try the public perspective'}</button><p class="guide-skip">You can continue without comparing.</p>`:''}
-       <button class="primary${intro&&!otherAnswered?' secondary':''}" data-action="paired-next" aria-describedby="role-switch-guidance">${choice.next==='end'?'View recap':'Next decision'}</button>
+       <p id="route-next-role" class="route-next-role"><strong><span>Current perspective</span>: <span>${state.role==='garda'?'Garda perspective':'Public perspective'}</span></strong><span>${routeGuidance}</span></p>
+       <button class="primary${intro&&!otherAnswered?' secondary':''}" data-action="paired-next" aria-describedby="route-next-role">${choice.next==='end'?'View recap':'Next decision'}</button>
        <div class="flow-secondary-actions"><button class="text-button" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button><button class="text-button" data-action="paired-change">Try another answer</button></div>
       </div>
-      <div class="feedback-principle"><h3>Why this matters</h3><p>${esc(view.lesson)}</p></div>
       ${sourceLinks(view.refs)}
      </section>`:''}
      ${!choice?'<button class="text-button comparison-prompt-trigger" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button>':''}
@@ -486,7 +493,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   return `<div class="flow-role-bar legacy-perspective">
    <div class="perspective-status">${perspectiveIcon(siteRole)}<div><strong>${siteRole==='garda'?'Exploring the Garda perspective':'Exploring the public perspective'}</strong><span>${original.complete?'Learning recap':decisionPosition(original.history.length+1,remaining)}</span>${credit}${control}</div>${credit||control?portrait:''}</div>
    <button class="text-button perspective-toggle" data-action="paired-transfer">Open the two-role version</button>
-  </div>`;
+  </div>${!original.history.length||original.complete?`<p class="reflection-note">${reflectionNote}</p>`:''} `;
  }
  function beginPractice(id){
   const list=playLocation(location.hash,siteRole);

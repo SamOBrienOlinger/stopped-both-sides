@@ -58,13 +58,13 @@ Single-role practice includes six original public situations or eight original G
 
 ### Step-by-step walkthrough
 
-The home page asks **What will you do?** Select it to start with the role shown, or use the **Public perspective** and **Garda perspective** cards to choose a side. The four illustrated steps show how to choose a perspective, read the situation, choose a response and compare perspectives.
+The home page offers **Try your first situation** in the displayed role and a direct action to start in the other role. Both open the suggested street encounter immediately with a default character. The perspective cards remain available for character selection and browsing. The four illustrated steps show how to choose a perspective, read the situation, choose a response and compare perspectives. The visible independent-prototype notice links to review status and explains that legal, operational, community and translation review remain outstanding.
 
 1. **Choose a perspective.** Open the [public setup](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public) or [Garda setup](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda). A character is ready to use. To pick another, select **Choose a different character**, pick a portrait and select **Done**.
 2. **Start a situation.** Select **Start this situation** for the suggested story. The public side opens with *Stopped on the street* and the Garda side with *A hunch on the street*. To pick a different story, open **Browse all situations**, choose a topic and select **Explore this situation** on a card.
 3. **Read and choose.** Read the scene and question, then choose what you would say or do.
-4. **Read the explanation.** Open **Why this matters** for the learning point or **Read the sources for this decision** for the references. **Try another answer** lets you reconsider. **Compare the other side** keeps your first answer and shows the same moment from the other role.
-5. **Follow the decision.** Select **Next decision** to follow the branch for your active role’s answer. If you switch to a role that hasn’t answered yet, choose a response before continuing. Select **View recap** after the final decision.
+4. **Read the explanation.** Read the learning point, memorable phrase or question where available, and **Why this matters**. **Read the sources for this decision** opens the references and review note. At the first decision of either suggested street encounter, the primary action invites you to try the other perspective. Answer there too, compare both answers, then continue from the current perspective. You can skip the invitation and continue with one answer. **Try another answer** restores the choices, including on narrow screens.
+5. **Follow the decision.** The current perspective and routing explanation appear beside **Next decision**. Select it to follow the branch for your active role’s answer. If you switch to a role that hasn’t answered yet, choose a response before continuing. Select **View recap** after the final decision.
 6. **Review the encounter.** Revisit a decision, try the other role or select **Choose another situation**. When you come back, **Resume your situation** reopens an unfinished encounter and **Open recap** reopens a completed one if it was saved in this browser.
 
 To focus on one role, open **Practise one role at a time** on the home page or **Practise one role** in the situation browser. During a shared encounter, **Scores, sources and help** explains the scoring and links to your progress.
@@ -97,9 +97,13 @@ Choose from **10 public characters and 9 Garda characters**. The public roster i
 
 In the supervision situation, the Garda role is a sergeant. In some discrimination situations, the available portraits reflect the age or gender stated in the story. [Character guide](../docs/CHARACTERS.md)
 
+### First-use content refinements
+
+The opening decisions in *Stopped on the street*, *A hunch on the street* and *Asked to open your bag* use six reworded, more plausible response options. Their original choice indices, scoring, feedback, sources and branch destinations are preserved, including existing saved links. The rewordings and all eight non-English working translations require specialist review; they are not new legal interpretations or validated assessment items. Further scenario-wide refinement should follow participant testing.
+
 ### Scores and progress
 
-**Use scores to revisit the reasoning behind a choice.** Each perspective has its own score.
+**Use scores to revisit the reasoning behind a choice. The interface describes them as reflective learning, not an assessment of competence, personal bias, conduct or entitlement to rights.** Each perspective has its own score.
 
 | Result | How it works |
 | --- | --- |

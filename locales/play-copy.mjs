@@ -1170,7 +1170,74 @@ const firstEncounterCopy = [
   ]
  ]
 ];
-const translations = new Map([...firstEncounterCopy,...partnershipCopy,...overviewAndControls,...labels,...content,...terminology,...communityResearch,...contributionCopy,...additionalContributorLabels,...communityResourceCopy,...searchCopy,...posterCopy]);
+const firstEncounterFollowupCopy = [
+ [
+  "Choose a response to compare with your other answer.",
+  [
+   "Roghnaigh freagra le cur i gcomparáid le do fhreagra eile.",
+   "Escolhe uma resposta para comparar com a tua outra resposta.",
+   "اختر إجابة لتقارنها بإجابتك الأخرى.",
+   "Wybierz odpowiedź, aby porównać ją z drugą odpowiedzią.",
+   "Alege un răspuns pentru a-l compara cu celălalt răspuns.",
+   "Choisissez une réponse pour la comparer à votre autre réponse.",
+   "Elige una respuesta para compararla con tu otra respuesta.",
+   "选择一个回答，与另一视角的回答进行比较。"
+  ]
+ ],
+ [
+  "Independent prototype — review pending",
+  [
+   "Fréamhshamhail neamhspleách — athbhreithniú fós le déanamh",
+   "Protótipo independente — revisão pendente",
+   "نموذج أولي مستقل — المراجعة لم تُستكمل بعد",
+   "Niezależny prototyp — weryfikacja nadal potrzebna",
+   "Prototip independent — evaluare în așteptare",
+   "Prototype indépendant — révision à réaliser",
+   "Prototipo independiente — revisión pendiente",
+   "独立原型——尚待审查"
+  ]
+ ],
+ [
+  "Explain whether the person is free to leave.",
+  [
+   "Mínigh an bhfuil cead ag an duine imeacht.",
+   "Explica se a pessoa é livre de ir embora.",
+   "وضّح ما إذا كان للشخص حرية المغادرة.",
+   "Wyjaśnij, czy dana osoba może swobodnie odejść.",
+   "Explică dacă persoana este liberă să plece.",
+   "Expliquez si la personne est libre de partir.",
+   "Explica si la persona es libre de marcharse.",
+   "说明对方是否可以自由离开。"
+  ]
+ ],
+ [
+  "Ask the purpose of the enquiry and whether you are free to leave.",
+  [
+   "Fiafraigh faoi chuspóir an fhiosrúcháin agus an bhfuil cead agat imeacht.",
+   "Pergunta qual é a finalidade da abordagem e se podes ir embora.",
+   "اسأل عن غرض الاستفسار وما إذا كنت حرًا في المغادرة.",
+   "Zapytaj o cel rozmowy i o to, czy możesz odejść.",
+   "Întreabă care este scopul întrebărilor și dacă ești liber să pleci.",
+   "Demandez quel est le but de l’échange et si vous êtes libre de partir.",
+   "Pregunta por la finalidad de las preguntas y si eres libre de marcharte.",
+   "询问问话的目的以及自己是否可以自由离开。"
+  ]
+ ],
+ [
+  "Establish the basis for the search before proceeding.",
+  [
+   "Bunaigh an bonn don chuardach sula dtéann tú ar aghaidh.",
+   "Estabelece o fundamento da revista antes de prosseguir.",
+   "تحقّق من أساس التفتيش قبل المضي فيه.",
+   "Ustal podstawę przeszukania przed przystąpieniem do niego.",
+   "Stabilește temeiul percheziției înainte de a continua.",
+   "Établissez le fondement de la fouille avant d’y procéder.",
+   "Establece el fundamento del registro antes de proceder.",
+   "在实施搜查前确认其依据。"
+  ]
+ ]
+];
+const translations = new Map([...firstEncounterFollowupCopy,...firstEncounterCopy,...partnershipCopy,...overviewAndControls,...labels,...content,...terminology,...communityResearch,...contributionCopy,...additionalContributorLabels,...communityResourceCopy,...searchCopy,...posterCopy]);
 export function learningCopy(text,language){
  return translations.get(text)?.[languages.indexOf(language)];
 }

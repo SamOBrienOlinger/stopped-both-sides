@@ -7,7 +7,7 @@ export const gaContent={
    'Cad a déarfá ar dtús?','Féadfaidh Garda fiosrúcháin a dhéanamh. Ní chruthaíonn iarratas chun cainte dualgas dlíthiúil go huathoibríoch fanacht nó freagra a thabhairt; féadfaidh cumhacht shonrach an scéal a athrú.',
    'Mínigh d’oíche ar fad láithreach.','Is féidir leat labhairt más mian leat, ach cuidíonn sé fios a bheith agat ar dtús an comhrá deonach atá ann.',
    'Fiafraigh cén fáth a bhfuil tú á stopadh agus an bhfuil cead agat imeacht.','Lorgaíonn sé seo cuspóir agus stádas na teagmhála gan glacadh leis go bhfuil gach iarratas éigeantach.',
-   'Áitigh nach féidir leis an nGarda ceisteanna a chur ort mura bhfuil amhras ort faoi chion.','Is féidir le Gardaí fiosrúcháin ghinearálta a dhéanamh. Is í an cheist an bhfuil freagra nó gníomh áirithe riachtanach faoin dlí.'
+   'Áitigh nach féidir leis an nGarda ceisteanna a chur ort mura bhfuil amhras ann go ndearna tú cion.','Is féidir le Gardaí fiosrúcháin ghinearálta a dhéanamh. Is í an cheist an bhfuil freagra nó gníomh áirithe riachtanach faoin dlí.'
   ],[
    'Mar Gharda, conas a chuirfeá stádas an fhiosrúcháin in iúl go soiléir?','Mínigh an cuspóir agus an bhfuil cead ag an duine imeacht. Ní chruthaíonn fiosrúchán ginearálta cumhacht coinneála. Ní hionann toilteanas labhairt agus ciontacht nó neamhchiontacht.',
    'Soiléirigh gur fiosrúchán deonach é agus mínigh a chuspóir.','Cuidíonn sé le Alex cinneadh a dhéanamh gan dualgas nach bhfuil bunaithe a thabhairt le tuiscint.',

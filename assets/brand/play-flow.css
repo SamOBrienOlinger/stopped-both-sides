@@ -1121,3 +1121,13 @@ html[dir="rtl"] #main .decision-choices .feedback .phrase {padding-inline:1rem 0
  #main .decision-choices .feedback .feedback-principle {margin-block-start:.85rem;}
 }
 @media (forced-colors:active) {#main .first-decision-guide {background:Canvas;color:CanvasText;border-color:CanvasText;}}
+
+#main .route-next-role {display:grid;gap:.22rem;max-inline-size:100%;margin:0;color:var(--ink);font-size:.875rem;line-height:1.55;overflow-wrap:anywhere;}
+#main .route-next-role>span {font-weight:400;}
+#main .feedback .source-review-note {margin-block-start:.7rem;}
+/* Once the learner has answered on a phone, keep their selected response and
+   feedback in view. Try another answer restores all choices in place. */
+@media (max-width:42rem) {
+ #main .flow-game .choices:has(.choice.selected) .choice:disabled:not(.selected) {display:none;}
+ #main .flow-game .choices:has(.choice.selected) {gap:0;}
+}
