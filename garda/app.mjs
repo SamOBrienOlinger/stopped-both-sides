@@ -88,14 +88,16 @@ function render(focus=true,{position=focus}={}){
 }
 main.addEventListener('click',event=>{
  const jump=event.target.closest('a[href^="#about/"]');
- if(jump&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!jump.target||jump.target==='_self')&&main.querySelector('.about-redesign')){
-  const hash=jump.getAttribute('href'),id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
+ const hash=jump?.getAttribute?.('href');
+ if(hash?.startsWith('#about/')&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!jump.target||jump.target==='_self')&&main.querySelector?.('.about-redesign')){
+  const id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
   if(target){
    event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
    main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
    focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
   }
- }if(paired.handleClick(event))return;
+ }
+ if(paired.handleClick(event))return;
  const button=event.target.closest('button[data-action]');if(!button)return;
  switch(button.dataset.action){
   case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;

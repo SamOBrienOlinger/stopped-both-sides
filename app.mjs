@@ -83,14 +83,16 @@ try{let hash=paired.referenceRoute(location.hash.slice(1)||'play');
   }else if(hash==='rights'||hash.startsWith('rights/')){view='rights';html=rights(hash);}else if(hash==='about'||aboutSectionId(hash)){view='about';html=about(hash);}else{html=paired.landing();}document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=hash.startsWith('scenario/')?`${scenarioById[session.scenarioId].title} | Stopped: Both Sides`:`${view==='play'?'Stopped: Both Sides':view==='rights'?'Human and Civil Rights & sources':'About the project'} | Stopped: Both Sides — public perspective`;paired.updateSiteLink(hash);reading.decorate(hash,html);if(position){const element=aboutSectionId(hash)?document.getElementById(aboutSectionId(hash)):rightsTarget(hash);if(element){if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}}catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read <a href="https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/">Citizens Information’s guidance</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}}
 main.addEventListener('click',event=>{
  const jump=event.target.closest('a[href^="#about/"]');
- if(jump&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!jump.target||jump.target==='_self')&&main.querySelector('.about-redesign')){
-  const hash=jump.getAttribute('href'),id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
+ const hash=jump?.getAttribute?.('href');
+ if(hash?.startsWith('#about/')&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!jump.target||jump.target==='_self')&&main.querySelector?.('.about-redesign')){
+  const id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
   if(target){
    event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
    main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
    focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
   }
- }if(paired.handleClick(event))return;const button=event.target.closest('button[data-action]');if(!button)return;switch(button.dataset.action){case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}case 'change':{
+ }
+ if(paired.handleClick(event))return;const button=event.target.closest('button[data-action]');if(!button)return;switch(button.dataset.action){case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}case 'change':{
    if(!session||session.complete||session.selected===null)return;
    session={...session,selected:null};render(false);focusControl(document.querySelector('#choice-title'));break;
   }case 'next':{const next=advance(session);if(next===session)return;session=next;render();break;}case 'back':session=previous(session);render();break;}});
