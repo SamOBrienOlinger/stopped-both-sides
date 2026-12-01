@@ -3,7 +3,7 @@ import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=civic-re
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
+import {renderAboutRedesign,aboutSectionId} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=civic-redesign-20261129-1';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
@@ -54,7 +54,7 @@ function evidence(open=''){
  <section class="info-block"><h2>Three distinctions worth keeping</h2><dl class="evidence-distinctions"><dt>A pattern and its cause</dt><dd>A disparity calls for careful inquiry. Counts alone cannot identify every mechanism or determine an individual case.</dd><dt>A fair explanation and a lawful power</dt><dd>Respectful communication matters alongside a valid basis for the action. One does not replace the other.</dd><dt>Learning and changed practice</dt><dd>Knowing more or completing a learning activity does not establish lasting changes in real encounters.</dd></dl>${sourceLinks(['carvalho','petersen','fraRacism'])}</section>
  </div>`;
 }
-function about(){return renderAboutRedesign({siteRole:'garda',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']}),resume:paired.resumeLink(),returnToSession:returnToSession()});}
+function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'garda',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']}),resume:paired.resumeLink(),returnToSession:returnToSession()});}
 function notFound(){return '<div class="content-page"><h1>This page was not found.</h1><p>Choose a situation or explore the evidence library.</p><a class="primary" href="#play">All situations</a></div>';}
 function render(focus=true,{position=focus}={}){
  let html;
@@ -77,7 +77,7 @@ function render(focus=true,{position=focus}={}){
     view='encounters';html=game();
    }
   }else if(hash==='evidence'||hash.startsWith('evidence/')){view='evidence';const id=hash.slice(9);if(id&&!hasOwn(sources,id)&&!(id.startsWith('group-')&&hasOwn(groups,id.slice(6)))){html=notFound();view='missing';}else{html=evidence(id);target=id?(hasOwn(sources,id)?`source-${id}`:id):'';}}
-  else if(hash==='about'){view='about';html=about();}
+  else if(hash==='about'||aboutSectionId(hash)){view='about';html=about(hash);target=aboutSectionId(hash)||'';}
   else if(hash==='play'||hash==='main'){html=paired.landing();}
   else{view='missing';html=notFound();}
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -86,7 +86,18 @@ function render(focus=true,{position=focus}={}){
   if(position){if(target){const element=document.getElementById(target);if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}
  }catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf">Garda Decision Making Model</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}
 }
-main.addEventListener('click',event=>{if(paired.handleClick(event))return;
+main.addEventListener('click',event=>{
+ const jump=event.target.closest('a[href^="#about/"]');
+ const hash=jump?.getAttribute?.('href');
+ if(hash?.startsWith('#about/')&&!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&(!jump.target||jump.target==='_self')&&main.querySelector?.('.about-redesign')){
+  const id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
+  if(target){
+   event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
+   main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+   focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
+  }
+ }
+ if(paired.handleClick(event))return;
  const button=event.target.closest('button[data-action]');if(!button)return;
  switch(button.dataset.action){
   case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;
@@ -105,11 +116,12 @@ await reading.ready;
 // User-initiated route changes still focus their heading through render().
 const pageStart=window.__stoppedPageStart;
 const reloading=pageStart?.reloading??(performance.getEntriesByType('navigation')[0]?.type==='reload'||performance.navigation?.type===1);
-const sourceLink=!pageStart?.restoringHistory&&location.hash.startsWith('#evidence/');
+const sourceLink=!pageStart?.restoringHistory&&(location.hash.startsWith('#evidence/')||!!aboutSectionId(location.hash.slice(1)));
 const refreshPosition=reloading&&(pageStart?.active??true);
 render(!reloading&&sourceLink,{position:refreshPosition||(!reloading&&sourceLink)});
 // Re-resolve source targets after each layout change; rendering replaces nodes.
 pageStart?.claim(()=>{
+ const section=aboutSectionId(location.hash.slice(1));if(section)return document.getElementById(section);
  const hash=location.hash.slice(1).split('~')[0];
  const id=hash.startsWith('evidence/')?hash.slice(9):'';
  return id?document.getElementById(hasOwn(sources,id)?'source-'+id:id):null;

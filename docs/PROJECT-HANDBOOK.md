@@ -35,6 +35,10 @@ Complete usage, development and research notes for **Stopped: Both Sides**.
 
 The resource supports independent exploration and suggested facilitated learning activities. **Perspective-taking does not imply equal legal powers or equal responsibility.** A member of the public is never scored as responsible for another person's misconduct, and cooperation is not presented as a guarantee of safety.
 
+## About the project and collaboration
+
+The About page has the same reading order on both entry points: purpose and potential, current catalogue, educational approach, collaboration and funding, practical use, research and supporting materials, creator, and review status/privacy. The section navigation provides direct links without discarding open disclosures during a jump. For partnership outreach use [public collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/#about/collaboration) or [Garda collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/garda/#about/collaboration). The proposed deliverables and invitation to eligible organisation-led applications are visible before the detailed funding pathways. No grant, partnership, endorsement or evaluated outcome is asserted; programme eligibility and current calls must be checked separately. New interface translations remain working versions awaiting independent review.
+
 ## How it works
 
 1. **Choose a role and situation.** Start as a member of the public or a Garda. A character is ready to use; change it if you wish.
