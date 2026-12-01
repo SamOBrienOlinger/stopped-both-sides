@@ -69,60 +69,32 @@ const contributorGroups = [
  ]]
 ];
 
-export function prototypeInput(siteRole='public') {
- const summary='Partnership details and funding pathways';
- return `<section class="info-block important partnership-overview" aria-labelledby="partnership-heading">
+export function prototypeInput(siteRole='public',contact='https://samobrienolinger.github.io/SamOBrienOlinger/#contact') {
+ return `<section class="about-partnership" aria-labelledby="partnership-heading">
+ <div class="info-block important partnership-overview">
   <h2 id="partnership-heading">Collaboration &amp; funding</h2>
   <p class="partnership-lead"><strong>Help shape what comes next.</strong></p>
   <p>Stopped: Both Sides is a working prototype and a foundation for something more ambitious.</p>
-  <p>Its potential lies in bringing together community experience, specialist knowledge, research and creative digital development to make human and civil rights more accessible and support fair, informed encounters between Gardaí and members of the public.</p>
-  <p>We welcome opportunities to work with community organisations, charities, educational institutions, researchers, legal specialists, public bodies and funding partners.</p>
-  <p>Through collaboration, we can determine what this resource needs to become, who it can best serve and how its impact can be meaningfully evaluated.</p>
-  <a class="primary" href="https://samobrienolinger.github.io/SamOBrienOlinger/#top" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a>
- </section>
- <details class="info-block input-disclosure"><summary><span class="card-summary-title">${summary}<span class="contribution-intro">Community voices and independent expertise could help shape the next version.</span></span></summary>
-  <div class="contribution-status"><strong>Help shape what comes next</strong><span>Bring your experience, expertise or resources to the next stage of Stopped: Both Sides. Community organisations, researchers, practitioners, and funders are welcome to collaborate on reviewing the content, developing new situations, testing the resource with learners to support its further development and evaluation. Get involved as a contributor, project partner or funder, and help turn this prototype into a stronger shared learning resource that empowers and protects members of An Garda Síochána and the public.</span></div>
-  <div class="contribution-content">
-   <div class="contribution-columns">
-    <section aria-labelledby="contribution-help"><h3 id="contribution-help">How input could help</h3>
-     <ul class="contribution-points">
-      <li>Review legal wording, powers and sources.</li>
-      <li>Shape realistic situations with people affected.</li>
-      <li>Test accessibility and review translations.</li>
-      <li>Develop facilitated learning and evaluate its impact.</li>
-     </ul>
-    </section>
-    <section aria-labelledby="contribution-priorities"><h3 id="contribution-priorities">Priorities for further development</h3>
-     <ul class="contribution-points">
-      <li>Traveller and Roma perspectives.</li>
-      <li>Disability and communication needs.</li>
-      <li>Immigration and border contexts.</li>
-      <li>Facilitator-led learning.</li>
-     </ul>
-    </section>
-   </div>
-   <section class="contribution-contributors partnership-detail" aria-labelledby="partnership-pilot" lang="en-IE" dir="ltr" data-no-translate>
-    <h3 id="partnership-pilot">What a partnership could deliver</h3>
+  <p>By bringing together community experience, specialist expertise, research and creative digital development, we can shape a resource that makes human and civil rights more accessible and supports fair, informed encounters between Gardaí and members of the public.</p>
+  <p>We welcome contributors, research partners, community organisations and eligible institutions interested in developing projects, leading funding applications and independently evaluating the resource.</p>
+ </div>
+ <div class="about-contribution-options">
+  <article><span class="about-option-number" aria-hidden="true">01</span><h3>Community participation</h3><p>Co-design realistic scenarios with rights holders and support participation expenses. Priorities include Traveller and Roma perspectives, disability and communication needs, and immigration and border contexts.</p></article>
+  <article><span class="about-option-number" aria-hidden="true">02</span><h3>Specialist review</h3><p>Independently review legal wording, powers and sources, educational design, accessibility and translations.</p></article>
+  <article><span class="about-option-number" aria-hidden="true">03</span><h3>Research and evaluation</h3><p>Develop facilitated pilots with communities and practitioners. Assess understanding, transfer and retention independently, and publish findings and limitations.</p></article>
+  <article><span class="about-option-number" aria-hidden="true">04</span><h3>Funding and development</h3><p>Develop software and facilitator materials, and maintain legal references and accessible content.</p><p>We welcome eligible organisations interested in leading or jointly developing funding applications for an agreed project or pilot.</p></article>
+ </div>
+ <div class="about-collaboration-action"><a class="primary" href="${contact}" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a><p class="funding-caveat">Proposed activities only: no secured funding, confirmed partners or completed outcomes. Partners would agree eligibility, scope, governance and costs.</p></div>
+ <div class="about-partnership-disclosures">
+  <details class="info-block input-disclosure pilot-disclosure"><summary id="partnership-pilot">Pilot and governance details</summary><div class="contribution-content partnership-detail" lang="en-IE" dir="ltr" data-no-translate>
     <p>The following work is proposed, not commissioned or completed. Scope, costs and responsibilities would be agreed with partners.</p>
     <ol class="partnership-deliverables">
-     <li><strong>Community-led design and independent review.</strong> Work with rights holders and community organisations to identify learning needs, review representation and develop realistic fictional scenarios. Legal specialists would review wording, powers and sources. A review record would document decisions and revisions.</li>
-     <li><strong>Accessible educational materials and a pilot.</strong> Develop reviewed translations, accessible scenarios and facilitator resources for community education. With appropriate partners, adapt a separate professional learning activity for Gardaí. Invite feedback on relevance, safety and usability without requiring disclosure of personal encounters.</li>
-     <li><strong>Independent evaluation and sustainable development.</strong> Test whether learners can identify relevant rights and sources, distinguish evidence from assumptions, explain choices and apply principles to unfamiliar situations. Use baseline, follow-up and delayed assessments where feasible. Publish findings and limitations, and agree a plan for maintaining legal references and accessible content.</li>
+     <li>A review record would document decisions and revisions, including how scenarios represent community experience.</li>
+     <li>With appropriate partners, adapt a separate professional learning activity for Gardaí. Invite feedback on relevance, safety and usability without requiring disclosure of personal encounters.</li>
+     <li>Research involving participants would require suitable ethics, safeguarding and data protection arrangements.</li>
     </ol>
-    <p>Funding could support community participation and appropriate expenses, independent legal and accessibility review, translation, development, facilitation and evaluation. Research involving participants would require suitable ethics, safeguarding and data protection arrangements.</p>
-    <p>Better learning scores would not by themselves demonstrate less discrimination, improved police conduct or greater community trust. The resource is not legal advice or official Garda training.</p>
-   </section>
-   <section class="contribution-contributors partnership-detail" aria-labelledby="partnership-evidence" lang="en-IE" dir="ltr" data-no-translate>
-    <h3 id="partnership-evidence">Why community participation and evaluation matter</h3>
-    <p>A systematic review of police-led interventions found benefits for satisfaction, confidence and perceived procedural fairness; the pooled legitimacy estimate remained uncertain. A later meta-analysis found that the relationship between procedural justice and legitimacy varies across social contexts and groups. These findings support attention to fair treatment, listening and community experience, not a claim that this prototype has achieved these outcomes.</p>
-    <ul class="partnership-sources" role="list">
-     <li>${external('https://consensus.app/papers/details/w:3484c66a-b6b2-4650-a464-7171b7c79188/?utm_source=chatgpt','Mazerolle et al. (2013) — Legitimacy in Policing: A Systematic Review')}</li>
-     <li>${external('https://consensus.app/papers/details/w:6952f0a3-9eff-48b0-b49b-3b042649c47d/?utm_source=chatgpt','Chan, Bradford &amp; Stott (2023) — systematic review and meta-analysis')}</li>
-    </ul>
-    <p>The educational approach and its separate proposed assessment framework are described on this page. Community-led review and independent evaluation would help determine whether the approach is useful in Ireland.</p>
-   </section>
-   <section class="contribution-contributors partnership-detail" aria-labelledby="partnership-funding" lang="en-IE" dir="ltr" data-no-translate>
-    <h3 id="partnership-funding">Potential funding and research pathways</h3>
+  </div></details>
+  <details class="info-block funding-disclosure"><summary id="partnership-funding">Potential funding pathways</summary><div class="contribution-content partnership-detail" lang="en-IE" dir="ltr" data-no-translate>
     <p>These are examples of relevant programmes or funders to explore with eligible partners, not confirmed funding, current open calls or endorsements. Eligibility and programme priorities would need to be checked before any application.</p>
     <ul class="partnership-deliverables partnership-funding-list">
      <li><strong>${external('https://www.researchireland.ie/funding/new-foundations/','Research Ireland — New Foundations')}</strong><p>community-engaged research and knowledge exchange with eligible academic researchers. Previous calls have included a policing and community safety strand in partnership with the Policing and Community Safety Authority.</p></li>
@@ -130,27 +102,36 @@ export function prototypeInput(siteRole='public') {
      <li><strong>${external('https://rethinkireland.ie/our-funds/','Rethink Ireland')}</strong><p>potential fit for a nonprofit-led social innovation project focused on equality or education, subject to the particular fund criteria. Standalone research projects and for-profit applicants are not eligible under its general criteria.</p></li>
      <li><strong>${external('https://www.communityfoundation.ie/apply-for-funding/','Community Foundation Ireland')}</strong><p>possible support for community-led equality and inclusion activity, depending on the grant round or donor priorities.</p></li>
     </ul>
-    <p>Potential partners can help identify an appropriate lead organisation, funding route, governance arrangements and an achievable pilot.</p>
-   </section>
-   <section class="contribution-contributors" aria-labelledby="contribution-contributors"><h3 id="contribution-contributors">Potential contributors</h3>
+  </div></details>
+  <details class="info-block contributors-disclosure"><summary id="contribution-contributors">Potential partner organisations</summary><div class="contribution-content contribution-contributors">
     <p>Examples of organisations and institutions to approach, alongside people with lived experience:</p>
     <ul class="contribution-organisations" role="list">${contributorGroups.map(([title,items])=>`<li><h4>${title}</h4><ul role="list">${items.map(item=>`<li>${item.startsWith('<a ')?item:`<span>${item}</span>`}</li>`).join('')}</ul></li>`).join('')}</ul>
-   </section>
-  </div>
- </details>`;
+  </div></details>
+ </div>
+ </section>`;
+}
+
+export function partnershipEvidence(){
+ return `<details class="info-block partnership-evidence"><summary id="partnership-evidence">Community experience and policing research</summary><div class="contribution-content" lang="en-IE" dir="ltr" data-no-translate>
+  <p>A systematic review of police-led interventions found benefits for satisfaction, confidence and perceived procedural fairness; the pooled legitimacy estimate remained uncertain. A later meta-analysis found that the relationship between procedural justice and legitimacy varies across social contexts and groups. These findings support attention to fair treatment, listening and community experience, not a claim that this prototype has achieved these outcomes.</p>
+  <ul class="partnership-sources" role="list">
+   <li>${external('https://consensus.app/papers/details/w:3484c66a-b6b2-4650-a464-7171b7c79188/?utm_source=chatgpt','Mazerolle et al. (2013) — Legitimacy in Policing: A Systematic Review')}</li>
+   <li>${external('https://consensus.app/papers/details/w:6952f0a3-9eff-48b0-b49b-3b042649c47d/?utm_source=chatgpt','Chan, Bradford &amp; Stott (2023) — systematic review and meta-analysis')}</li>
+  </ul>
+  <p>Better learning scores would not by themselves demonstrate less discrimination, improved police conduct or greater community trust.</p>
+ </div></details>`;
 }
 
 export function firstTimeGuide() {
  const pdf=new URL('../docs/user-guide/stopped-both-sides-user-flow.pdf?v=mobile-roles-20261127',import.meta.url).href;
  const preview=new URL('../docs/user-guide/stopped-both-sides-user-flow.png?v=mobile-roles-20261127',import.meta.url).href;
  return `<section class="info-block first-time-guide" aria-labelledby="first-time-guide-heading">
-  <h2 id="first-time-guide-heading">First-time user guide</h2>
+  <h3 id="first-time-guide-heading">First-time user guide</h3>
   <div class="guide-layout">
    <a class="guide-thumbnail" href="${pdf}" target="_blank" rel="noopener noreferrer" aria-labelledby="guide-open-label first-time-guide-heading">
     <span class="guide-preview"><img src="${preview}" width="1400" height="5943" alt="Preview of the first-time user guide" loading="lazy" decoding="async"></span>
     <span class="guide-open" id="guide-open-label">Open the full PDF</span>
    </a>
-   <div class="guide-introduction"><p>Learn how to choose a role, explore a situation, compare perspectives and review your decisions.</p></div>
   </div>
  </section>`;
 }
@@ -244,14 +225,17 @@ function panel(number, title, subtitle, content) {
  return `<details class="learning-panel"><summary><span class="learning-panel-number" aria-hidden="true">${number}</span><span class="learning-panel-label"><span class="learning-panel-title">${title}</span><span class="learning-panel-subtitle">${subtitle}</span></span><span class="learning-toggle" aria-hidden="true"></span></summary><div class="learning-panel-body">${content}</div></details>`;
 }
 
-export function learningAbout() {
+export function learningAbout(content='') {
  return `<section class="learning-section" aria-labelledby="learning-heading">
-  <div class="learning-intro"><p class="eyebrow">EDUCATIONAL APPROACH</p><h2 id="learning-heading">Learning through choices</h2><p class="learning-lead">Practise decisions. Understand the reasons.</p><p>Explore human and civil rights, responsibilities and Garda decision-making through fictional encounters. Make a choice, read the explanation, compare perspectives and reconsider your response.</p><p class="learning-status"><strong>Research-informed educational prototype</strong><span>These are intended learning outcomes. The learning effects of this particular resource remain to be evaluated.</span></p></div>
-  <div class="learning-cycle-description" id="learning-cycle-description">${[...goals,goals[0]].map(([,title])=>`<span>${title}</span>`).join(' → ')}</div>
-  <div class="learning-goals" role="list" aria-label="Learning through choices" aria-describedby="learning-cycle-description">${goals.map(([number,title,description])=>`<div class="learning-goal learning-goal--${number}" role="listitem"><span class="learning-goal-number" aria-hidden="true">${number}</span><h3>${title}</h3><p>${description}</p></div><span class="learning-goal-link learning-goal-link--${number}" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M6 20h26m-8-8 8 8-8 8"/></svg></span>`).join('')}</div>
-  <div class="learning-cycle"><h3>In the resource</h3><p>Read a situation, choose a response, explore the explanation and continue. You can switch perspectives, try another answer and revisit the decisions in your recap.</p></div>
-  <div class="learning-context"><div><h3>Different perspectives, different responsibilities</h3><p>Considering both sides does not imply equal powers, equal responsibility or equal blame. A member of the public is not responsible for another person’s misconduct. Human and civil rights never depend on a learning score.</p></div></div>
-  <details class="learning-disclosure"><summary>Using the resource for learning</summary><p>The resource provides choices, explanations, sources and opportunities to revisit decisions. The workshops, learner-written reflections and assessments below are suggested ways to use it.</p>
+  <div class="learning-intro"><h2 id="learning-heading">Learning through choices</h2><p>Make a choice, read the explanation, compare perspectives and reconsider your response.</p></div>
+  <div class="learning-goals" role="list" aria-label="Learning through choices">${goals.map(([number,title,description])=>`<div class="learning-goal learning-goal--${number}" role="listitem"><span class="learning-goal-number" aria-hidden="true">${number}</span><h3>${title}</h3><p>${description}</p></div><span class="learning-goal-link learning-goal-link--${number}" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M6 20h26m-8-8 8 8-8 8"/></svg></span>`).join('')}</div>
+  <div class="learning-context"><p>Considering both sides does not imply equal powers, equal responsibility or equal blame. A member of the public is not responsible for another person’s misconduct. Human and civil rights never depend on a learning score.</p></div>
+  ${content}
+ </section>`;
+}
+
+export function researchAbout() {
+ return `<details class="learning-disclosure"><summary>Methodology, outcomes and evaluation</summary><p>These are intended learning outcomes. The learning effects of this particular resource remain to be evaluated.</p>
   <div class="learning-panels">
    ${panel('01','Research and teaching examples','Six ways to support learning through situations',`
     <p>These situations and features already exist in the resource. The accompanying exercises are optional activities for independent reflection or facilitated learning.</p>
@@ -297,6 +281,5 @@ export function learningAbout() {
     <p>This review complements the scenario evidence library and the separate content-review record.</p><p>${external('https://github.com/SamOBrienOlinger/stopped-both-sides/blob/main/README.md#educational-approach-methodology-and-learning-outcomes','Read the full educational methodology in the README')}</p>
    `)}
   </div>
-  </details>
- </section>`;
+  </details>`;
 }

@@ -180,7 +180,7 @@ for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${lan
  // The project introduction now lives at the beginning of About, in every language.
  await page.goto('./#about');
  await expect(page.locator('.about-opening .brand-intro')).toBeVisible();
- await expect(page.locator('.about-opening .about-overview p')).toHaveCount(3);
+ await expect(page.locator('.about-opening .about-overview p')).toHaveCount(2);
  await fits(page,'about');
  await page.goto('./');
  await page.locator('.single-mode summary').click();await page.locator('.single-mode').getByRole('link',{name:translateText('Browse situations',language),exact:true}).click();await fits(page,'original cards');

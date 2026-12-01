@@ -18,14 +18,15 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   await page.setViewportSize({width,height:900});
   await page.goto(path+'?lang='+language+'#about');
   const section=page.locator('.learning-section');
-  await expect(section.locator('h2')).toHaveText(translateText('Learning through choices',language));
+  await expect(section.locator('#learning-heading')).toHaveText(translateText('Learning through choices',language));
   await expect(section.locator('.learning-goal')).toHaveCount(4);
   await expect(page.locator('.guide-thumbnail')).toHaveAccessibleName(
    translateText('Open the full PDF',language)+' '+translateText('First-time user guide',language));
-  const disclosure=section.locator('.learning-disclosure');
+  const research=page.locator('.about-resource-section');
+  const disclosure=research.locator('.learning-disclosure');
   const trigger=disclosure.locator(':scope > summary');
   const panels=disclosure.locator('.learning-panel');
-  await expect(trigger).toHaveText(translateText('Using the resource for learning',language));
+  await expect(trigger).toHaveText(translateText('Methodology, outcomes and evaluation',language));
   await expect(disclosure).not.toHaveAttribute('open','');
   await expect(panels).toHaveCount(5);
   await expect(panels.first()).not.toBeVisible();
@@ -59,14 +60,14 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
    await expect(disclosure).toHaveAttribute('open','');
    await expect(disclosure.locator('.learning-panel[open]')).toHaveCount(5);
   }
-  await expect(section.locator('.learning-examples article')).toHaveCount(6);
-  await expect(section.locator('.learning-stages>li')).toHaveCount(6);
-  await expect(section.locator('.learning-outcomes>li')).toHaveCount(8);
-  await expect(section.locator('.learning-references>li')).toHaveCount(8);
+  await expect(research.locator('.learning-examples article')).toHaveCount(6);
+  await expect(research.locator('.learning-stages>li')).toHaveCount(6);
+  await expect(research.locator('.learning-outcomes>li')).toHaveCount(8);
+  await expect(research.locator('.learning-references>li')).toHaveCount(8);
   expect(new URL(page.url()).hash).toBe('#about');
   const layout=await page.evaluate(()=>({
    width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
-   clipped:[...document.querySelectorAll('.learning-section p,.learning-section h2,.learning-section h3,.learning-section summary,.learning-section li,.learning-section dd')]
+   clipped:[...document.querySelectorAll('.learning-section :is(p,h2,h3,summary,li,dd),.about-resource-section :is(p,h2,h3,summary,li,dd)')]
     .filter(element=>element.getClientRects().length&&element.scrollWidth>element.clientWidth+2)
     .map(element=>element.textContent.slice(0,80)),
    targets:[...document.querySelectorAll('.learning-disclosure>summary,.learning-panel>summary')].map(element=>element.getBoundingClientRect().height)
@@ -76,7 +77,7 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   expect(layout.targets.every(height=>height>=44)).toBe(true);
   if(language==='ar'){
    await expect(page.locator('#main')).toHaveAttribute('dir','rtl');
-   await expect(section.locator('.learning-references [data-no-translate]').first()).toHaveCSS('direction','ltr');
+   await expect(research.locator('.learning-references [data-no-translate]').first()).toHaveCSS('direction','ltr');
   }
   expect(errors).toEqual([]);
  });

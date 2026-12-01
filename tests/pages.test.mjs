@@ -23,9 +23,9 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  assert.ok(landing.includes('One situation. Two perspectives.'));
  assert.match(landing,/<h1\b[^>]*data-no-translate[^>]*>Stopped: Both Sides<\/h1>/);
   assert.ok(shared.includes('Browse all situations'));
-  assert.ok(shared.includes("Stopped: Both Sides explores human and civil rights and police powers through everyday encounters involving questioning, searches, arrest, young people and racism."));
-  assert.ok(shared.includes("It helps the public understand their human and civil rights and access support, while encouraging Gardaí to reflect on evidence, bias and respectful communication."));
-  assert.ok(shared.includes("Exploring both perspectives invites learners to question assumptions, while recognising Gardaí’s particular responsibility to exercise their powers fairly."));
+ assert.match(shared,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
+ assert.ok(shared.includes('An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.'));
+ assert.ok(shared.includes('For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.'));
  assert.match(shared,/<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides<\/h1>/);
  for(const path of ['','garda/']){
   const html=readFileSync(new URL('../'+path+'index.html',import.meta.url),'utf8');

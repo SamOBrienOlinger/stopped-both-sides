@@ -311,16 +311,16 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    </div>`}
   </div>`;
  }
- function introduction({secondary=false}={}){
+ function introduction({secondary=false,showDescription=true}={}){
   const logo=new URL('../assets/brand/profiles-hexagon.webp?v=all-logos-transparent-20261127',import.meta.url).href;
   const title=secondary?'<h2 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h2>':'<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h1>';
-  return `<section class="home-intro clear-intro brand-intro" aria-labelledby="game-title"><img class="brand-profiles" src="${logo}" width="512" height="512" alt=""><div>${title}<p>An interactive learning resource for the public and Gardaí.</p></div></section>`;
+  return `<section class="home-intro clear-intro brand-intro" aria-labelledby="game-title"><img class="brand-profiles" src="${logo}" width="512" height="512" alt=""><div>${title}${showDescription?'<p>An interactive learning resource for the public and Gardaí.</p>':''}</div></section>`;
  }
  function aboutIntroduction({eyebrow='',taglineLines=[]}={}){
   const heading=eyebrow&&taglineLines.length
-   ?'<div class="about-heading-block"><p class="eyebrow">'+esc(eyebrow)+'</p><h2 class="about-tagline">'+taglineLines.map(esc).join('<br>')+'</h2></div>'
+   ?'<div class="about-heading-block"><p class="eyebrow">'+esc(eyebrow)+'</p><p class="about-tagline">'+taglineLines.map(esc).join('<br>')+'</p></div>'
    :'';
-  return `<section class="about-opening" aria-label="About Stopped: Both Sides">${introduction()}${heading}<div class="info-block landing-overview about-overview"><p>Stopped: Both Sides explores human and civil rights and police powers through everyday encounters involving questioning, searches, arrest, young people and racism.</p><p>It helps the public understand their human and civil rights and access support, while encouraging Gardaí to reflect on evidence, bias and respectful communication.</p><p>Exploring both perspectives invites learners to question assumptions, while recognising Gardaí’s particular responsibility to exercise their powers fairly.</p></div></section>`;
+  return `<header class="about-opening" aria-label="About Stopped: Both Sides">${introduction({showDescription:false})}${heading}<div class="info-block landing-overview about-overview"><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></div></header>`;
  }
  function perspectiveChoice(){
   return renderPosterLanding({siteRole,perspectiveIcon});

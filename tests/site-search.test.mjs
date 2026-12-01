@@ -23,6 +23,14 @@ test('Keyword search ignores case and accents, requires every word and treats pu
  assert.deepEqual(ids('<script>'),ids('script'));
 });
 
+test('Search indexes the consolidated About headings and retains detailed funding, governance and contributor content',()=>{
+ for(const siteRole of ['public','garda'])for(const query of [
+  'Research and supporting resources','Potential funding pathways',
+  'Potential partner organisations','Pilot and governance details',
+  'Research Ireland','safeguarding','AONTAS','Traveller Roma'
+ ])assert.ok(searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': '+query);
+});
+
 test('Search uses translated keywords and each entrypoint’s reference routes',async()=>{
  for(const language of ['ar','fr','zh-Hans'])await loadLanguage(language);
  for(const [language,query] of [['ar','التمييز'],['fr','discrimination'],['zh-Hans','歧视']]){
