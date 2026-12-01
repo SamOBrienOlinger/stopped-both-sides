@@ -7,11 +7,11 @@ export const gaContent={
    'Cad a déarfá ar dtús?','Féadfaidh Garda fiosrúcháin a dhéanamh. Ní chruthaíonn iarratas chun cainte dualgas dlíthiúil go huathoibríoch fanacht nó freagra a thabhairt; féadfaidh cumhacht shonrach an scéal a athrú.',
    'Mínigh d’oíche ar fad láithreach.','Is féidir leat labhairt más mian leat, ach cuidíonn sé fios a bheith agat ar dtús an comhrá deonach atá ann.',
    'Fiafraigh cén fáth a bhfuil tú á stopadh agus an bhfuil cead agat imeacht.','Lorgaíonn sé seo cuspóir agus stádas na teagmhála gan glacadh leis go bhfuil gach iarratas éigeantach.',
-   'Abair nach bhfuil cead ag Gardaí ceisteanna a chur go poiblí riamh.','Is féidir le Gardaí fiosrúcháin ghinearálta a dhéanamh. Is í an cheist an bhfuil freagra nó gníomh áirithe riachtanach faoin dlí.'
+   'Áitigh nach féidir leis an nGarda ceisteanna a chur ort mura bhfuil amhras ort faoi chion.','Is féidir le Gardaí fiosrúcháin ghinearálta a dhéanamh. Is í an cheist an bhfuil freagra nó gníomh áirithe riachtanach faoin dlí.'
   ],[
    'Mar Gharda, conas a chuirfeá stádas an fhiosrúcháin in iúl go soiléir?','Mínigh an cuspóir agus an bhfuil cead ag an duine imeacht. Ní chruthaíonn fiosrúchán ginearálta cumhacht coinneála. Ní hionann toilteanas labhairt agus ciontacht nó neamhchiontacht.',
    'Soiléirigh gur fiosrúchán deonach é agus mínigh a chuspóir.','Cuidíonn sé le Alex cinneadh a dhéanamh gan dualgas nach bhfuil bunaithe a thabhairt le tuiscint.',
-   'Lig do Alex glacadh leis go gcaithfear gach ceist a fhreagairt.','D’fhéadfadh doiléire brú a chruthú i gcomhrá a bhfuil cuma dheonach air. Soiléirigh an scéal.'
+   'Cuir do cheisteanna ar dtús agus soiléirigh an bhfuil siad deonach má fhiafraíonn Alex de sin amháin.','D’fhéadfadh doiléire brú a chruthú i gcomhrá a bhfuil cuma dheonach air. Soiléirigh an scéal.'
   ]),
   'street-status':n('Cad a athraíonn an scéal?','Míníonn an Garda gur fiosrúchán ginearálta é agus nach bhfuil Alex faoi choinneáil. Fiafraíonn an cleachtadh anois cad a d’fhéadfadh iarratas eile a dhéanamh éigeantach.',[
    'Cén t-idirdhealú atá tábhachtach?','I gcás cionta áirithe, d’fhéadfadh éileamh dleathach d’ainm agus do sheoladh a éileamh. Ná glac leis go bhfuil gach ceist éigeantach ná go bhfuil sonraí aitheantais roghnach i gcónaí.',
@@ -58,12 +58,12 @@ export const gaContent={
   'search-start':n('“Oscail do mhála, le do thoil.”','Tá Niamh ag fanacht ar bhus. Deir Garda gur mian leo mála Niamh a chuardach. Níor míníodh cúis ná cumhacht dhlíthiúil fós.',[
    'Cad a chuideodh leat an t-iarratas a thuiscint?','Fiafraigh cén fáth a bhfuil an cuardach beartaithe agus cén chumhacht atá á húsáid. Ná glac leis go mbíonn do thoiliú nó barántas riachtanach do gach cuardach.',
    'Fiafraigh faoi na forais agus faoin gcumhacht dhlíthiúil.','Soiléiríonn sé seo an gníomh beartaithe agus an difríocht idir iarratas ar thoiliú agus cuardach reachtúil.',
-   'Abair go bhfuil gach cuardach gan bharántas páipéir neamhdhleathach.','Ceadaíonn reachtaíocht áirithe cuardach gan bharántas má chomhlíontar a coinníollacha.',
+   'Glac leis nach féidir leis an nGarda do mhála a chuardach mura dtaispeánann an Garda barántas duit.','Ceadaíonn reachtaíocht áirithe cuardach gan bharántas má chomhlíontar a coinníollacha.',
    'Glac leis gur ionann iarratas ar thoiliú agus cuardach reachtúil.','Is bunúis dhlíthiúla éagsúla iad. Fiafraigh cén ceann atá i gceist.'
   ],[
    'Mar Gharda, cad ba chóir a dhéanamh sula dtéann tú ar aghaidh?','Sainaithin agus meas an bunús iarbhír don chuardach, ansin mínigh é. Ní hionann iarratas ar thoiliú agus cuardach reachtúil.',
    'Seiceáil na forais agus an chumhacht, agus mínigh iad do Niamh.','Ba chóir don mhíniú bunús atá ann cheana a léiriú, seachas ceann a chruthú tar éis an chinnidh.',
-   'Caith le mála a oscailt faoi bhrú mar chruthúnas go bhfuil an cuardach deonach.','Ní léiríonn comhlíonadh dealraitheach go bhfuil toiliú bailí nó bunús reachtúil ann.'
+   'Glac le Niamh ag oscailt an mhála gan tuilleadh ceisteanna mar leor chun toiliú a shuíomh.','Ní léiríonn comhlíonadh dealraitheach go bhfuil toiliú bailí nó bunús reachtúil ann.'
   ]),
   'search-power':n('Cumhacht chuardaigh shonrach','Tugann an Garda cúis le hamhras faoi sheilbh neamhdhleathach druga rialaithe agus luann alt 23. Cuireann Niamh in aghaidh an amhrais. Níl dóthain sonraí sa radharc chun a chinneadh go neamhspleách an leor na forais a luaitear.',[
    'Cad air a mbraitheann an chumhacht sin?','Éilíonn alt 23 cúis réasúnach le hamhras faoi sheilbh neamhdhleathach druga rialaithe. Ceadaíonn sé cuardach gan bharántas agus coinneáil atá riachtanach go réasúnach dó. Ní chruthaíonn dearbhú Garda amháin go bhfuil na forais dleathach.',
@@ -284,12 +284,12 @@ Object.assign(gaContent,{
   'street-start':n('Cad a tharraing d’aird?','Tá Alex in aice le siopa dúnta ag féachaint ar ghuthán. Féachann Alex ar shiúl agus Garda patróil ag teacht. Luadh gadaíochtaí i bhfaisnéisiú, ach níor tugadh cur síos ábhartha. Níl bagairt láithreach ná nasc sonrach le cion ann.',[
    'Mar Alex, cad a chabhródh leat an teagmháil a thuiscint?','Is féidir cuspóir na ceiste agus an bhfuil tú saor le himeacht a iarraidh. Ní chruthaíonn féachaint ar shiúl ná bheith in aice le siopa dúnta dualgas dlíthiúil fanacht ann féin.',
    'Fiafraí cén fáth a bhfuil an Garda ag teacht chugam agus an gá dom fanacht.','Lorgaíonn sé soiléireacht faoi chuspóir agus stádas na teagmhála.',
-   'Glacadh leis go gcaithfidh mé cuntas a thabhairt ar an oíche ar fad gach uair a thagann Garda chugam.','Tá roinnt ceisteanna deonach; d’fhéadfadh cumhacht dhlíthiúil ar leith é sin a athrú. Soiléirigh an staid.'
+   'Tabhair cuntas iomlán ar d’oíche mar go gcreideann tú go bhfuil dualgas ort freagra a thabhairt.','Tá roinnt ceisteanna deonach; d’fhéadfadh cumhacht dhlíthiúil ar leith é sin a athrú. Soiléirigh an staid.'
   ],[
    'Cad a dhéanann tú leis an gcéad tuiscint seo?','Is spreagadh chun eolas a scrúdú í an chéad tuiscint. Ní bunús dlíthiúil léirithe le coinneáil nó cuardach í inti féin.',
    'Nasc sonrach le cion a sheiceáil sula gcinnim ar theagmháil.','Tugann sé deis an chéad léirmhíniú a thástáil gan gnáthiompar Alex a chur faoi cheist.',
    'Ceist oscailte a chur agus a rá go soiléir go bhfuil an comhrá deonach.','Teastaíonn cuspóir dlisteanach agus roghnú cóir freisin. Coinnigh an rogha imeachta fíor agus meas an bhfuil teagmháil ag teastáil ar chor ar bith.',
-   'Éileamh go bhfanfadh Alex go dtí go bhfaighim amach an bhfuil an t-iompar neamhurchóideach.','Cuireann sé ualach ar Alex sula n-aithnítear cumhacht coinneála agus a coinníollacha. Déan athmheas ar an srian.'
+   'Abair le Alex fanacht agus tú ag seiceáil an bhfuil aon rud le himscrúdú.','Cuireann sé ualach ar Alex sula n-aithnítear cumhacht coinneála agus a coinníollacha. Déan athmheas ar an srian.'
   ]),
   'street-reset':n('Is féidir treo a athrú','Fiafraíonn Alex: “An gá dom fanacht?” Níor aithin an Garda cumhacht a éilíonn fanacht agus tuigeann sé go raibh cuma éigeantach ar an bhfoclaíocht roimhe seo.',[
    'Cén difríocht ba mhaith leat a shoiléiriú?','Fiafraigh faoin stádas dlíthiúil reatha; ní freagra iomlán í foclaíocht débhríoch roimhe seo.',

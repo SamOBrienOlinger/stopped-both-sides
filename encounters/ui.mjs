@@ -373,7 +373,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
       <h2 id="choice-title" tabindex="-1">${esc(view.prompt)}</h2>
       ${choice?'<p>Your answer is recorded for this role.</p>':''}
      </div>
-     ${intro&&!choice?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>Get an explanation, then try the other side.</p><p>${reflectionNote}</p></aside>`:''}
+     ${intro&&!choice?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>${otherAnswered?'Choose a response to compare with your other answer.':'Get an explanation, then try the other side.'}</p><p>${reflectionNote}</p></aside>`:!state.history.length&&!choice?`<p class="reflection-note">${reflectionNote}</p>`:''}
      ${evidenceCheck(encounter.id,stage.id)}
      <div class="choices">${view.choices.map((option,i)=>`<button class="choice ${selected===i?'selected':''}" data-action="paired-answer" data-index="${i}" aria-pressed="${selected===i}" ${choice?'disabled':''}><span class="choice-letter" aria-hidden="true">${String.fromCharCode(65+i)}</span><span>${esc(option.text)}${selected===i?'<span class="choice-selected">Selected</span>':''}</span></button>`).join('')}</div>
      ${choice?`<section class="feedback ${choice.review?'revisit':''}" id="feedback" tabindex="-1" aria-labelledby="feedback-title">
