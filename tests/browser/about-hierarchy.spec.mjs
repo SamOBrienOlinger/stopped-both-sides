@@ -16,6 +16,9 @@ for(const path of ['./','garda/']){
   await expect(page.locator('.learning-section .learning-goal')).toHaveCount(4);
   await expect(page.locator('.learning-section .first-time-guide')).toBeVisible();
   await expect(page.locator('.about-section-nav a')).toHaveCount(6);
+  // Firefox reports no client box for an inline heading inside summary.
+  // Keep the native disclosure's heading bounded at every reading size.
+  expect(await page.locator('#about-review-heading').evaluate(heading=>heading.clientWidth>0&&heading.scrollWidth<=heading.clientWidth+2)).toBe(true);
   await page.getByRole('link',{name:'Work with us',exact:true}).press('Enter');
   await expect(page).toHaveURL(/#about\/collaboration$/);
   await expect(page.locator('#partnership-heading')).toBeFocused();
