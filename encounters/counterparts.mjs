@@ -11,7 +11,7 @@ export const counterparts={
    'As the Garda, how would you make the status of the enquiry clear?',
    'Explain the purpose and whether the person is free to leave. General enquiries do not create a detention power, and willingness to talk should not be confused with guilt or innocence.',[
     choice('Clarify that this is a voluntary enquiry and explain its purpose.','This helps Alex decide whether to speak without implying an obligation that has not been established.',false,'street-status'),
-    choice('Let Alex assume that every question must be answered.','Ambiguity can turn an apparently voluntary conversation into felt compulsion. Clarify the position.',true,'street-voluntary')],['garda:ethics']),
+    choice('Ask your questions first and clarify whether they are voluntary only if Alex asks.','Ambiguity can turn an apparently voluntary conversation into felt compulsion. Clarify the position.',true,'street-voluntary')],['garda:ethics']),
   'street-status':pair('The Garda explains that this is a general enquiry and Alex is not detained. The exercise now asks what could make a different request compulsory.',
    'What must you check before making an identification demand?',
    'Identify the relevant power and whether its actual conditions are met. A uniform or general wish for information is not a substitute.',[
@@ -38,7 +38,7 @@ export const counterparts={
    'As the Garda, what should come before proceeding?',
    'Identify and assess the actual basis for the proposed search, then explain it. A request for consent and a statutory search are not interchangeable.',[
     choice('Check the grounds and legal power, and explain them to Niamh.','The explanation should describe a basis that exists, not create one after the decision.'),
-    choice('Treat opening the bag under pressure as proof that the search is voluntary.','Apparent compliance does not answer whether consent is valid or a statutory basis exists.',true)],['garda:ethics','garda:drugs']),
+    choice('Take Niamh opening the bag without further questions as enough to establish consent.','Apparent compliance does not answer whether consent is valid or a statutory basis exists.',true)],['garda:ethics','garda:drugs']),
   'search-power':pair('The Garda gives a reason for suspecting unlawful possession of a controlled drug and invokes section 23. Niamh disputes the suspicion. This scene does not provide enough detail to independently determine whether the asserted grounds are sufficient.',
    'What must you assess beyond naming section 23?',
    'The reasonable-cause requirement and limits of the power must actually be met. Stating a section number does not establish the facts or decide a later challenge.',[
@@ -153,7 +153,7 @@ export const counterparts={
    'As Alex, what could help you understand the contact?',
    'You can ask the purpose of the enquiry and whether you are free to leave. Looking away or being near a closed shop does not itself establish a legal obligation to stay.',[
     choice('Ask why the Garda is approaching and whether you have to stay.','This seeks clarity about the purpose and status of the encounter.',false,'street-reset'),
-    choice('Assume you must account for your whole evening whenever a Garda approaches.','Some questions are voluntary; a particular legal power can change that. Clarify the position.',true,'street-enquiry')],['public:questioning']),
+    choice('Give a full account of your evening because you believe you are required to answer.','Some questions are voluntary; a particular legal power can change that. Clarify the position.',true,'street-enquiry')],['public:questioning']),
   'street-reset':pair('Alex asks, “Do I have to stay?” The Garda has not identified a power requiring Alex to remain and recognises that the earlier wording sounded compulsory.',
    'What distinction would you want clarified?',
    'Ask about the present legal status rather than treating earlier ambiguous language as a complete answer.',[

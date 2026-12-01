@@ -1038,7 +1038,206 @@ const partnershipCopy = [
   ]
  ]
 ];
-const translations = new Map([...partnershipCopy,...overviewAndControls,...labels,...content,...terminology,...communityResearch,...contributionCopy,...additionalContributorLabels,...communityResourceCopy,...searchCopy,...posterCopy]);
+const firstEncounterCopy = [
+ [
+  "For reflection, not a test of professional competence or personal bias. Your rights do not depend on your answers or score.",
+  [
+   "Chun machnaimh, ní chun inniúlacht ghairmiúil ná claonadh pearsanta a thástáil. Ní bhraitheann do chearta ar do fhreagraí ná ar do scór.",
+   "Para reflexão, não para avaliar a competência profissional ou os preconceitos pessoais. Os teus direitos não dependem das tuas respostas nem da pontuação.",
+   "للتأمل، وليس لاختبار الكفاءة المهنية أو التحيز الشخصي. لا تعتمد حقوقك على إجاباتك أو نتيجتك.",
+   "Do refleksji, nie do oceny kompetencji zawodowych ani osobistych uprzedzeń. Twoje prawa nie zależą od odpowiedzi ani wyniku.",
+   "Pentru reflecție, nu pentru evaluarea competenței profesionale sau a prejudecăților personale. Drepturile tale nu depind de răspunsuri sau de punctaj.",
+   "Pour réfléchir, non pour évaluer la compétence professionnelle ou les biais personnels. Vos droits ne dépendent ni de vos réponses ni de votre score.",
+   "Para reflexionar, no para evaluar la competencia profesional ni los sesgos personales. Tus derechos no dependen de tus respuestas ni de tu puntuación.",
+   "用于反思，而非考核专业能力或个人偏见。你的权利不取决于你的回答或得分。"
+  ]
+ ],
+ [
+  "Your answers stay separate. The current perspective’s answer determines the next stage.",
+  [
+   "Fanann do fhreagraí ar leithligh. Cinneann freagra an dearcaidh reatha an chéad chéim eile.",
+   "As tuas respostas mantêm-se separadas. A resposta da perspetiva atual determina a etapa seguinte.",
+   "تبقى إجاباتك منفصلة. تحدد إجابة المنظور الحالي المرحلة التالية.",
+   "Twoje odpowiedzi pozostają oddzielne. Odpowiedź z bieżącej perspektywy decyduje o kolejnym etapie.",
+   "Răspunsurile tale rămân separate. Răspunsul din perspectiva actuală determină etapa următoare.",
+   "Vos réponses restent distinctes. La réponse de la perspective actuelle détermine l’étape suivante.",
+   "Tus respuestas se mantienen separadas. La respuesta de la perspectiva actual determina la etapa siguiente.",
+   "两种视角的回答分别保留。当前视角的回答决定下一阶段。"
+  ]
+ ],
+ [
+  "Switching changes the recap, not your completed route.",
+  [
+   "Athraíonn athrú dearcaidh an achoimre, ní an bealach atá críochnaithe agat.",
+   "Mudar de perspetiva altera o resumo, não o percurso concluído.",
+   "يغيّر تبديل المنظور الملخص، لا المسار الذي أكملته.",
+   "Zmiana perspektywy zmienia podsumowanie, a nie ukończoną ścieżkę.",
+   "Schimbarea perspectivei modifică recapitularea, nu traseul parcurs.",
+   "Changer de perspective modifie le récapitulatif, pas le parcours achevé.",
+   "Cambiar de perspectiva modifica el resumen, no el recorrido completado.",
+   "切换视角会改变回顾内容，不会改变已完成的路线。"
+  ]
+ ],
+ [
+  "Both perspectives explored. Compare your answers or continue.",
+  [
+   "Tá an dá dhearcadh scrúdaithe. Cuir do fhreagraí i gcomparáid nó lean ar aghaidh.",
+   "Exploraste ambas as perspetivas. Compara as respostas ou continua.",
+   "لقد استكشفت المنظورين. قارن إجاباتك أو تابع.",
+   "Obie perspektywy zostały poznane. Porównaj odpowiedzi lub kontynuuj.",
+   "Ai explorat ambele perspective. Compară răspunsurile sau continuă.",
+   "Vous avez exploré les deux perspectives. Comparez vos réponses ou continuez.",
+   "Has explorado ambas perspectivas. Compara tus respuestas o continúa.",
+   "你已体验两种视角。比较回答或继续。"
+  ]
+ ],
+ [
+  "Try the other perspective before moving on.",
+  [
+   "Bain triail as an dearcadh eile sula leanann tú ar aghaidh.",
+   "Experimenta a outra perspetiva antes de continuar.",
+   "جرّب المنظور الآخر قبل المتابعة.",
+   "Wypróbuj drugą perspektywę, zanim przejdziesz dalej.",
+   "Încearcă cealaltă perspectivă înainte de a continua.",
+   "Essayez l’autre perspective avant de poursuivre.",
+   "Prueba la otra perspectiva antes de continuar.",
+   "继续前，试试另一种视角。"
+  ]
+ ],
+ [
+  "You can continue without comparing.",
+  [
+   "Is féidir leanúint ar aghaidh gan comparáid a dhéanamh.",
+   "Podes continuar sem comparar.",
+   "يمكنك المتابعة دون المقارنة.",
+   "Możesz kontynuować bez porównywania.",
+   "Poți continua fără a compara.",
+   "Vous pouvez continuer sans comparer.",
+   "Puedes continuar sin comparar.",
+   "你也可以不比较而继续。"
+  ]
+ ],
+ [
+  "Start as a Garda",
+  [
+   "Tosaigh mar Gharda",
+   "Começar como Garda",
+   "ابدأ بدور أحد أفراد الغاردا",
+   "Zacznij jako funkcjonariusz Garda",
+   "Începe ca membru Garda",
+   "Commencer en tant que Garda",
+   "Empezar como Garda",
+   "以警员身份开始"
+  ]
+ ],
+ [
+  "Start as a member of the public",
+  [
+   "Tosaigh mar bhall den phobal",
+   "Começar como membro do público",
+   "ابدأ بدور فرد من الجمهور",
+   "Zacznij jako osoba z grona społeczeństwa",
+   "Începe ca membru al publicului",
+   "Commencer en tant que membre du public",
+   "Empezar como miembro del público",
+   "以公众身份开始"
+  ]
+ ],
+ [
+  "Independent educational prototype. Legal, operational and community review remain outstanding.",
+  [
+   "Fréamhshamhail oideachais neamhspleách. Tá athbhreithniú dlíthiúil, oibríochtúil agus pobail fós le déanamh.",
+   "Protótipo educativo independente. Falta a revisão jurídica, operacional e comunitária.",
+   "نموذج تعليمي أولي مستقل. لا تزال المراجعة القانونية والميدانية والمجتمعية مطلوبة.",
+   "Niezależny prototyp edukacyjny. Nadal potrzebna jest weryfikacja prawna, operacyjna i społeczna.",
+   "Prototip educațional independent. Evaluarea juridică, operațională și comunitară rămâne necesară.",
+   "Prototype pédagogique indépendant. Les examens juridique, opérationnel et communautaire restent à réaliser.",
+   "Prototipo educativo independiente. Aún requiere revisión jurídica, operativa y comunitaria.",
+   "独立教育原型。仍需法律、实务和社区方面的审查。"
+  ]
+ ],
+ [
+  "Not legal advice or official Garda training. Translations are working versions awaiting independent review.",
+  [
+   "Ní comhairle dlí ná oiliúint oifigiúil don Gharda Síochána é. Leaganacha oibre iad na haistriúcháin atá ag feitheamh le hathbhreithniú neamhspleách.",
+   "Não constitui aconselhamento jurídico nem formação oficial da Garda. As traduções são versões de trabalho a aguardar revisão independente.",
+   "ليس استشارة قانونية أو تدريبًا رسميًا للغاردا. الترجمات نسخ عمل تنتظر مراجعة مستقلة.",
+   "Nie jest to porada prawna ani oficjalne szkolenie Garda. Tłumaczenia to wersje robocze oczekujące na niezależną weryfikację.",
+   "Nu este consultanță juridică sau instruire oficială Garda. Traducerile sunt versiuni de lucru care așteaptă o evaluare independentă.",
+   "Il ne s’agit ni de conseils juridiques ni d’une formation officielle de la Garda. Les traductions sont des versions de travail en attente d’une révision indépendante.",
+   "No es asesoramiento jurídico ni formación oficial de la Garda. Las traducciones son versiones de trabajo pendientes de revisión independiente.",
+   "不构成法律意见或警察官方培训。译文为有待独立审校的工作版本。"
+  ]
+ ]
+];
+const firstEncounterFollowupCopy = [
+ [
+  "Choose a response to compare with your other answer.",
+  [
+   "Roghnaigh freagra le cur i gcomparáid le do fhreagra eile.",
+   "Escolhe uma resposta para comparar com a tua outra resposta.",
+   "اختر إجابة لتقارنها بإجابتك الأخرى.",
+   "Wybierz odpowiedź, aby porównać ją z drugą odpowiedzią.",
+   "Alege un răspuns pentru a-l compara cu celălalt răspuns.",
+   "Choisissez une réponse pour la comparer à votre autre réponse.",
+   "Elige una respuesta para compararla con tu otra respuesta.",
+   "选择一个回答，与另一视角的回答进行比较。"
+  ]
+ ],
+ [
+  "Independent prototype — review pending",
+  [
+   "Fréamhshamhail neamhspleách — athbhreithniú fós le déanamh",
+   "Protótipo independente — revisão pendente",
+   "نموذج أولي مستقل — المراجعة لم تُستكمل بعد",
+   "Niezależny prototyp — weryfikacja nadal potrzebna",
+   "Prototip independent — evaluare în așteptare",
+   "Prototype indépendant — révision à réaliser",
+   "Prototipo independiente — revisión pendiente",
+   "独立原型——尚待审查"
+  ]
+ ],
+ [
+  "Explain whether the person is free to leave.",
+  [
+   "Mínigh an bhfuil cead ag an duine imeacht.",
+   "Explica se a pessoa é livre de ir embora.",
+   "وضّح ما إذا كان للشخص حرية المغادرة.",
+   "Wyjaśnij, czy dana osoba może swobodnie odejść.",
+   "Explică dacă persoana este liberă să plece.",
+   "Expliquez si la personne est libre de partir.",
+   "Explica si la persona es libre de marcharse.",
+   "说明对方是否可以自由离开。"
+  ]
+ ],
+ [
+  "Ask the purpose of the enquiry and whether you are free to leave.",
+  [
+   "Fiafraigh faoi chuspóir an fhiosrúcháin agus an bhfuil cead agat imeacht.",
+   "Pergunta qual é a finalidade da abordagem e se podes ir embora.",
+   "اسأل عن غرض الاستفسار وما إذا كنت حرًا في المغادرة.",
+   "Zapytaj o cel rozmowy i o to, czy możesz odejść.",
+   "Întreabă care este scopul întrebărilor și dacă ești liber să pleci.",
+   "Demandez quel est le but de l’échange et si vous êtes libre de partir.",
+   "Pregunta por la finalidad de las preguntas y si eres libre de marcharte.",
+   "询问问话的目的以及自己是否可以自由离开。"
+  ]
+ ],
+ [
+  "Establish the basis for the search before proceeding.",
+  [
+   "Bunaigh an bonn don chuardach sula dtéann tú ar aghaidh.",
+   "Estabelece o fundamento da revista antes de prosseguir.",
+   "تحقّق من أساس التفتيش قبل المضي فيه.",
+   "Ustal podstawę przeszukania przed przystąpieniem do niego.",
+   "Stabilește temeiul percheziției înainte de a continua.",
+   "Établissez le fondement de la fouille avant d’y procéder.",
+   "Establece el fundamento del registro antes de proceder.",
+   "在实施搜查前确认其依据。"
+  ]
+ ]
+];
+const translations = new Map([...firstEncounterFollowupCopy,...firstEncounterCopy,...partnershipCopy,...overviewAndControls,...labels,...content,...terminology,...communityResearch,...contributionCopy,...additionalContributorLabels,...communityResourceCopy,...searchCopy,...posterCopy]);
 export function learningCopy(text,language){
  return translations.get(text)?.[languages.indexOf(language)];
 }

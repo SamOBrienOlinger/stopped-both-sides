@@ -17,6 +17,7 @@ export function figure(role, className, hero = false) {
 
 export function renderPosterHero(siteRole = 'public') {
   const role = siteRole === 'garda' ? 'garda' : 'public';
+  const other = role === 'garda' ? 'public' : 'garda';
   return `<section class="poster-hero" aria-labelledby="paired-title">
       <header class="poster-brand">
         <div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
@@ -30,6 +31,8 @@ export function renderPosterHero(siteRole = 'public') {
             <a class="poster-browse" href="#encounters/${role}">Browse situations</a>
           </div>
           <p class="hero-start-role" id="hero-start-role">${role === 'garda' ? 'Garda perspective' : 'Public perspective'}</p>
+          <button class="text-button poster-other-start" data-action="paired-intro-start" data-id="${other}-street" data-role="${other}">${other==='garda'?'Start as a Garda':'Start as a member of the public'}</button>
+          <details class="hero-review-status"><summary>Independent prototype — review pending</summary><p>Independent educational prototype. Legal, operational and community review remain outstanding.</p><p>Not legal advice or official Garda training. Translations are working versions awaiting independent review.</p><a href="#about">About</a></details>
         </div>
       </header>
       <figure class="hero-scene">
@@ -69,10 +72,12 @@ export async function showEarlyHero() {
   poster.setAttribute('aria-labelledby', 'paired-title');
   poster.setAttribute('data-initial-poster', '');
   poster.innerHTML = renderPosterHero(document.documentElement.dataset.perspective);
-  const start = poster.querySelector('.poster-first-step');
-  start.disabled = true;
-  start.setAttribute('aria-busy', 'true');
-  start.setAttribute('aria-describedby', 'hero-start-role loading');
+  const starts = [...poster.querySelectorAll('.poster-first-step,.poster-other-start')];
+  for (const start of starts) {
+    start.disabled = true;
+    start.setAttribute('aria-busy', 'true');
+    start.setAttribute('aria-describedby', start.matches('.poster-first-step')?'hero-start-role loading':'loading');
+  }
   loading.parentElement.replaceWith(poster, loading);
   // The normal renderer retains this exact hero and removes its early-paint
   // marker only after event handlers exist. Keep the first action unavailable
@@ -80,9 +85,12 @@ export async function showEarlyHero() {
   const readiness = new MutationObserver(() => {
     if (!poster.isConnected) { readiness.disconnect(); return; }
     if (poster.hasAttribute('data-initial-poster')) return;
-    start.disabled = false;
-    start.removeAttribute('aria-busy');
-    start.setAttribute('aria-describedby', 'hero-start-role');
+    for (const start of starts) {
+      start.disabled = false;
+      start.removeAttribute('aria-busy');
+      if(start.matches('.poster-first-step'))start.setAttribute('aria-describedby', 'hero-start-role');
+      else start.removeAttribute('aria-describedby');
+    }
     readiness.disconnect();
   });
   readiness.observe(poster.parentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-initial-poster']});
