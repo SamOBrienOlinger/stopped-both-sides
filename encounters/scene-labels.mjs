@@ -12,13 +12,16 @@ const roleDescriptions={
 export function installSceneCaptionLayout(root){
  if(!root||typeof root.querySelectorAll!=='function')return()=>{};
  const doc=root.ownerDocument,win=doc.defaultView,watched=new Set();
- let frame=0,disposed=false,dialog=null,modalController=null,returnFocus=null;
+ let frame=0,disposed=false,dialog=null,modalController=null,returnFocus=null,inspectedScene=null;
  const schedule=()=>{if(!disposed&&!frame)frame=win.requestAnimationFrame(update);};
  const resize=typeof win.ResizeObserver==='function'?new win.ResizeObserver(schedule):null;
 
  function update(){
   frame=0;
   if(disposed)return;
+  if(inspectedScene&&(!root.contains(inspectedScene)||!inspectedScene.contains(returnFocus))){
+   clearInspection();modalController?.close();
+  }
   const tracks=[...root.querySelectorAll('[data-scene-label-track]')],live=new Set();
   for(const track of tracks){
    live.add(track);
@@ -57,6 +60,11 @@ export function installSceneCaptionLayout(root){
   }
  }
 
+ function clearInspection(){
+  inspectedScene?.removeAttribute('data-scene-inspected');
+  inspectedScene=null;
+ }
+
  function ensureDialog(){
   if(dialog)return dialog;
   dialog=doc.createElement('dialog');
@@ -66,6 +74,7 @@ export function installSceneCaptionLayout(root){
   dialog.innerHTML='<div class="scene-profile-shell"><div class="scene-profile-top"><div class="scene-profile-portrait" aria-hidden="true"><img alt=""></div><div class="scene-profile-info"><h2 id="scene-character-dialog-name" data-no-translate></h2><p class="scene-profile-role"></p></div></div><p class="scene-profile-body" id="scene-character-dialog-summary"></p><p class="scene-profile-setting"></p><div class="scene-profile-actions"><button type="button" class="scene-profile-change">Change character</button><button type="button" class="scene-profile-close" autofocus>Close character details</button></div></div>';
   doc.body.append(dialog);
   modalController=createDialogController(dialog,()=>{
+   clearInspection();
    const trigger=returnFocus;returnFocus=null;
    if(trigger?.isConnected)trigger.focus({preventScroll:true});
   },'.scene-profile-close');
@@ -102,10 +111,14 @@ export function installSceneCaptionLayout(root){
   const place=button.closest('.scene-panel')?.querySelector('[data-scene-place]')?.dataset.locationLabel;
   modal.querySelector('.scene-profile-setting').textContent=t('Scene:')+' '+t(place||'A shared encounter');
   image.src=art.src;image.width=art.width;image.height=art.height;image.style.cssText=art.style;
+  // Inspection is temporary presentation state, separate from encounter answers.
+  clearInspection();
+  inspectedScene=button.closest('.encounter-scene[data-scene-id^="public-street/"]');
+  if(inspectedScene)inspectedScene.dataset.sceneInspected=role;
   returnFocus=button;
   modalController.open();
  }
- function onRouteChange(){modalController?.close();}
+ function onRouteChange(){clearInspection();modalController?.close();}
  root.addEventListener('click',onCaptionClick);
  const content=new win.MutationObserver(schedule);
  content.observe(root,{childList:true,subtree:true,characterData:true});
@@ -124,6 +137,7 @@ export function installSceneCaptionLayout(root){
  schedule();
  return()=>{
   disposed=true;
+  clearInspection();
   if(frame)win.cancelAnimationFrame(frame);
   resize?.disconnect();content.disconnect();preferences.disconnect();watched.clear();
   win.removeEventListener('resize',schedule);
