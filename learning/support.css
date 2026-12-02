@@ -14,7 +14,7 @@
 .support-heading p{margin:0;color:var(--muted);line-height:1.75}
 .support-grid{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
  gap:clamp(1rem,2vw,1.25rem);
  align-items:stretch;
 }
@@ -51,6 +51,8 @@
  max-inline-size:min(100%,12rem);
  max-block-size:3.5rem;
 }
+.source-card>.source-logo {display:flex;align-items:center;min-block-size:3.5rem;margin-block-end:.75rem}
+.source-logo img {display:block;inline-size:auto;block-size:auto;max-inline-size:min(100%,14rem);max-block-size:3.5rem}
 .support-card h3{
  margin:0 0 1rem;
  color:var(--ink);

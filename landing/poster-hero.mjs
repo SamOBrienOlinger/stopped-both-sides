@@ -32,7 +32,6 @@ export function renderPosterHero(siteRole = 'public') {
           </div>
           <p class="hero-start-role" id="hero-start-role">${role === 'garda' ? 'Garda perspective' : 'Public perspective'}</p>
           <button class="text-button poster-other-start" data-action="paired-intro-start" data-id="${other}-street" data-role="${other}">${other==='garda'?'Start as a Garda':'Start as a member of the public'}</button>
-          <details class="hero-review-status"><summary>Independent prototype — review pending</summary><p>Independent educational prototype. Legal, operational and community review remain outstanding.</p><p>Not legal advice or official Garda training. Translations are working versions awaiting independent review.</p><a href="#about">About</a></details>
         </div>
       </header>
       <figure class="hero-scene">

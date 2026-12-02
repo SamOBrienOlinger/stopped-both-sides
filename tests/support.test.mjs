@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {supportSection,supportRecap} from '../learning/support.mjs';
 import {learningCopy} from '../locales/play-copy.mjs?v=site-repairs-20261125';
 import {messages} from '../locales/messages.mjs?v=site-repairs-20261125';
+import {redesignCopy} from '../locales/redesign-copy.mjs';
 import {languages} from '../locales/languages.mjs';
 import {loadLanguage,translateHTML,translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 
@@ -14,16 +15,18 @@ test('Support descriptions and controls translate without changing official dest
  const destinations=[
   'https://www.fiosru.ie/complaints/submit-a-complaint/',
   'https://www.pcsaireland.ie/about-us/what-we-do/',
-  'https://www.flac.ie/help/'
+  'https://www.flac.ie/help/',
+  'https://www.mrci.ie/',
+  'https://inar.ie/'
  ];
  assert.deepEqual(links(section),destinations);
- for(const text of strings)assert.ok(messages.includes(text)||learningCopy(text,'ga'),`Unregistered support text: ${text}`);
- for(const {id} of languages.filter(language=>!['en','ga'].includes(language.id))){
+ for(const text of strings)assert.ok(messages.includes(text)||learningCopy(text,'ga')||redesignCopy(text,'ga'),`Unregistered support text: ${text}`);
+ for(const {id} of languages.filter(language=>language.id!=='en')){
   await loadLanguage(id);
   for(const text of strings)assert.notEqual(translateText(text,id),text,`${id}: untranslated support text: ${text}`);
   const html=translateHTML(section,id);
   assert.deepEqual(links(html),destinations);
-  for(const name of ['Fiosrú','PCSA','FLAC'])assert.ok(html.includes(`data-no-translate>${name}<span>`));
+  for(const name of ['Fiosrú','PCSA','FLAC','MRCI','INAR'])assert.ok(html.includes(`data-no-translate>${name}<span>`));
  }
  for(const text of [...textNodes(recap),'Advice & support'])assert.notEqual(translateText(text,'ga'),text,`Untranslated Irish support control: ${text}`);
 });

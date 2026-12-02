@@ -5,7 +5,6 @@ import {learningCopy} from '../locales/play-copy.mjs';
 import {startEncounter,currentStage,answer,continueEncounter} from '../encounters/engine.mjs?v=redesign-20261128';
 const keys=[
  "Choose a response to compare with your other answer.",
- "Independent prototype — review pending",
  "Explain whether the person is free to leave.",
  "Ask the purpose of the enquiry and whether you are free to leave.",
  "Establish the basis for the search before proceeding.",
@@ -16,9 +15,7 @@ const keys=[
  "Try the other perspective before moving on.",
  "You can continue without comparing.",
  "Start as a Garda",
- "Start as a member of the public",
- "Independent educational prototype. Legal, operational and community review remain outstanding.",
- "Not legal advice or official Garda training. Translations are working versions awaiting independent review."
+ "Start as a member of the public"
 ];
 for(const lang of ['ga','pt','ar','pl','ro','fr','es','zh-Hans'])test(lang+' first-use guidance is translated',async()=>{
  await loadLanguage(lang);

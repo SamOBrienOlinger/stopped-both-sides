@@ -6,6 +6,7 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(entry+'?lang=en#play');
+  await expect(page.locator('.hero-review-status')).toHaveCount(0);
   await page.locator('.poster-first-step').click();
   await expect(page.locator('#scene-title')).toBeFocused();
   expect(read(page).id).toBe(role+'-street');
@@ -47,9 +48,7 @@ test('mobile keeps the chosen response, practical takeaway, reasoning and route 
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('./?lang=en#play');
- await expect(page.locator('.hero-review-status>summary')).toContainText('review pending');
- await page.locator('.hero-review-status>summary').click();
- await expect(page.locator('.hero-review-status')).toContainText('Legal, operational and community review remain outstanding.');
+ await expect(page.locator('.hero-review-status')).toHaveCount(0);
  await page.locator('.poster-first-step').click();
  await page.locator('[data-action="paired-answer"]').nth(1).click();
  await expect(page.locator('.choices .choice:visible')).toHaveCount(1);

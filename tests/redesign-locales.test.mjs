@@ -9,6 +9,7 @@ import {decisionComparison,recapPractice} from '../learning/play.mjs?v=civic-red
 import {renderPathways,renderTerms,homeLearningResources,pathways} from '../learning/pathways.mjs?v=civic-redesign-20261129-1';
 import {renderResearch} from '../learning/evidence-explorer.mjs?v=civic-redesign-20261129-1';
 import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
+import {supportSection} from '../learning/support.mjs';
 import {startEncounter,answer,currentStage,continueEncounter} from '../encounters/engine.mjs';
 import {emptyProgress,recordProgress} from '../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {references} from '../encounters/catalog.mjs';
@@ -121,7 +122,7 @@ for(const id of pathways[0].encounters){
 const phaseTwoHtml=['public','garda'].flatMap(role=>[
  renderPathways({progress:inProgress,role}),
  ...pathways.map(pathway=>renderPathways({progress:inProgress,role,id:pathway.id})),
- renderTerms(role),renderResearch(role),renderAboutRedesign({siteRole:role})
+ renderTerms(role),renderResearch(role),renderAboutRedesign({siteRole:role}),supportSection()
 ]).concat(homeLearningResources(),renderPathways({progress:completed,role:'public',id:pathways[0].id})).join('\n');
 const phaseTwoKeys=interfaceText(phaseTwoHtml);
 // These labels are set by navigation or after slider input, not the first paint.
@@ -176,7 +177,7 @@ for(const language of redesignLanguages){
   assert.match(translated,/<h1\b[^>]*\bdata-no-translate\b[^>]*>Stopped: Both Sides<\/h1>/,'the project name stays intact');
  });
 
- test(language+': rendered pathways, terms, research and About have no missing interface translations',()=>{
+ test(language+': rendered pathways, terms, research, About and support have no missing interface translations',()=>{
   for(const source of phaseTwoKeys){
    if(preservedNames.has(source))continue;
    // The French and English unit is literally the same word; this is not an

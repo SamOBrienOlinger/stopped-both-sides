@@ -200,6 +200,19 @@ html:lang(ar) .reference-landing.encounter-hero .landing-instructions :is(#paire
 .setup-role>strong {display:flex;align-items:center;gap:.65rem;min-inline-size:0;max-inline-size:100%}
 .setup-role>strong>.perspective-icon {inline-size:clamp(2.5rem,8vw,3rem);max-inline-size:25%}
 .setup-role>strong>span {min-inline-size:0;overflow-wrap:anywhere}
+.setup-role>details {max-inline-size:48rem;padding:.25rem .875rem .875rem;border:1px solid var(--line);border-radius:.875rem;background:var(--paper,#fff)}
+.setup-role>details:not([open]) {padding-block-end:.25rem}
+.setup-role .role-picker {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem;margin:.5rem 0 0;container:starting-role/inline-size}
+.setup-role .role-picker>.primary {display:grid;grid-template-columns:3rem minmax(0,1fr);align-content:center;align-items:center;justify-items:start;gap:.25rem .875rem;padding:1rem;text-align:start;border-radius:.75rem}
+.setup-role .role-picker>.primary>.perspective-icon {grid-column:1;grid-row:1/span 2;inline-size:100%;block-size:auto}
+.setup-role .role-picker__label {grid-column:2;grid-row:1;min-inline-size:0;line-height:var(--ui-control-line);overflow-wrap:anywhere}
+.setup-role .role-picker>.primary>.role-status {grid-column:2;grid-row:2;line-height:var(--ui-control-line)}
+@container starting-role (max-width:14em) {
+ .setup-role .role-picker>.primary {grid-template-columns:minmax(0,1fr);padding:.5rem}
+ .setup-role .role-picker>.primary>.perspective-icon {grid-column:1;grid-row:auto;inline-size:min(3rem,25%)}
+ .setup-role .role-picker>.primary>.role-picker__label,
+ .setup-role .role-picker>.primary>.role-status {grid-column:1;grid-row:auto}
+}
 .simple-setup .setup-character {border-radius:.75rem}
 /* Phone setup keeps the first action and character close to the role choice.
    Text can still grow; compact spacing never becomes a fixed-height crop. */
@@ -1099,9 +1112,6 @@ html[dir="rtl"] #main .decision-choices .feedback .phrase {padding-inline:1rem 0
 /* First-use guidance: keep the current role, next action and short takeaway together.
    No fixed heights; controls wrap at large reading sizes and in RTL. */
 #main .sbs-poster .poster-other-start {display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%;margin-block:.15rem;white-space:normal;text-align:start;overflow-wrap:anywhere;}
-#main .sbs-poster .hero-review-status {margin-block-start:.45rem;max-inline-size:100%;font-size:.875rem;line-height:1.55;color:var(--ink);}
-#main .sbs-poster .hero-review-status>summary {cursor:pointer;min-block-size:44px;padding-block:.55rem;font-weight:650;overflow-wrap:anywhere;}
-#main .sbs-poster .hero-review-status p {margin-block:.5rem;}
 #main .role-switch-guidance {margin:.45rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted);max-inline-size:100%;overflow-wrap:anywhere;}
 #main .first-decision-guide {border-inline-start:3px solid var(--decision-accent,var(--deep));padding:.65rem .8rem;margin-block:.6rem 1rem;background:var(--paper,#fff);color:var(--ink);border-radius:.4rem;}
 #main .first-decision-guide strong {display:block;font-size:.9375rem;line-height:1.4;}

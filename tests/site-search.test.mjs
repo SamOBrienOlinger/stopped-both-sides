@@ -73,7 +73,9 @@ test('Search finds printed page and citation titles, support services, authors a
    }
    assert.match(search('Garda Guidance')[0].href,/#evidence$/);
    assert.match(search('Human and Civil Rights')[0].href,/#rights$/);
-   for(const name of ['FLAC','PCSA'])assert.match(search(name)[0].href,/#rights\/support\/(advice|oversight)$/);
+   for(const [name,id] of [['FLAC','advice'],['PCSA','oversight'],['MRCI','migrants'],['INAR','racism']]){
+    assert.ok(search(name)[0].href.endsWith('#rights/support/'+id),language+' '+siteRole+': '+name+' opens its support card');
+   }
    assert.ok(search('Nickerson').some(entry=>entry.href===references['garda:nickerson'].url));
    for(const encounter of Object.values(encounters)){
     assert.equal(search(translateText(encounter.title,language))[0].id,encounter.id);
