@@ -100,20 +100,26 @@
 
 .footer {--footer-block-padding:.375rem}
 .footer>.footer-inner,.footer .footer-top {gap:.25rem}
+.footer>.footer-inner {container:footer-content/inline-size}
 .footer .footer-tools {gap:.375rem}
 .footer .footer-tools>:is(a,button) {
  min-block-size:44px;
  padding:.35em .65em;
 }
 .footer .footer-identity {
+ grid-template-columns:minmax(0,1fr) auto;
  gap:.125rem .75rem;
  padding-block-start:.25rem;
 }
+.footer .footer-creator {display:block;min-block-size:44px;padding-block:.25rem;text-decoration:none}
+.footer .footer-creator-name {text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.23em}
+.footer .footer-creator>.footer-copyright {margin-block-start:.2rem;font-weight:400}
 @media(min-width:48rem) {
- .footer .footer-identity {grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
  .footer .footer-identity>.footer-creator {grid-column:1;grid-row:1;justify-self:start}
- .footer .footer-identity>.footer-copyright {grid-column:2;grid-row:1;text-align:center}
- .footer .footer-identity>.back-to-top {grid-column:3;grid-row:1;justify-self:end}
+ .footer .footer-identity>.back-to-top {grid-column:2;grid-row:1;justify-self:end}
+}
+@container footer-content (max-width:20em) {
+ .footer .footer-identity {grid-template-columns:minmax(0,1fr)}
 }
 @media(forced-colors:active) {
  .header .header-inner nav>:is(a,button) {

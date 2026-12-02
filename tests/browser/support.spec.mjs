@@ -6,18 +6,22 @@ import {sourceTopics} from '../../learning/rights-topics.mjs';
 import {communitySources} from '../../learning/community-resources.mjs';
 import {sources} from '../../data.mjs';
 import {preferencesStorageKey} from '../../accessibility/preferences.mjs';
+import {services} from '../../learning/support.mjs';
 
 await Promise.all(['ar','fr'].map(loadLanguage));
 const title='Advice, complaints and policing oversight';
 const destinations=[
  'https://www.fiosru.ie/complaints/submit-a-complaint/',
  'https://www.pcsaireland.ie/about-us/what-we-do/',
- 'https://www.flac.ie/help/'
+ 'https://www.flac.ie/help/',
+ 'https://www.mrci.ie/',
+ 'https://inar.ie/'
 ];
 
 for(const {language,width,large} of [
  {language:'en',width:1280,large:false},
  {language:'en',width:320,large:false},
+ {language:'en',width:390,large:false},
  {language:'ar',width:390,large:true},
  {language:'fr',width:390,large:true},
  {language:'ga',width:390,large:false}
@@ -28,7 +32,9 @@ for(const {language,width,large} of [
  const section=page.locator('#rights-support');
  await expect(section).toBeFocused();
  await expect(section.locator('#support-heading')).toHaveText(translateText(title,language));
- await expect(section.locator('.support-card')).toHaveCount(3);
+ await expect(section.locator('.support-card')).toHaveCount(5);
+ await expect(section.locator('.support-card[data-support="migrants"] h3')).toContainText('MRCI');
+ await expect(section.locator('.support-card[data-support="racism"] h3')).toContainText('INAR');
  await expect(section).toHaveJSProperty('open',true);
  await expect(section.locator(':scope > summary')).toHaveText(translateText('Advice & support',language));
  expect(await section.locator('.support-link').evaluateAll(links=>links.map(link=>link.href))).toEqual(destinations);
@@ -53,7 +59,7 @@ for(const {language,width,large} of [
     Math.abs(width-height*image.naturalWidth/image.naturalHeight)<1,
    alt:image.getAttribute('alt')
   };
- }))).toEqual(['fiosru.png','pcsa.png','flac.png'].map(file=>({file,local:true,fits:true,alt:''})));
+ }))).toEqual(services.map(service=>({file:service.logo.file,local:true,fits:true,alt:''})));
  const layout=await section.evaluate(section=>({
   width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
   clipped:[...section.querySelectorAll('p,h2,h3,a')].filter(element=>element.scrollWidth>element.clientWidth+2).map(element=>element.textContent),

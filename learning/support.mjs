@@ -19,12 +19,26 @@ export const services=[
   logo:{file:'flac.png',width:169,height:98},
   description:'FLAC offers free, confidential legal information and referrals. Limited phone advice appointments may be available through Citizens Information for people who cannot afford legal advice. These provide once-off, basic advice and depend on suitability and volunteer availability.',
   action:'Find legal information and advice',url:'https://www.flac.ie/help/'
+ },
+ {
+  id:'migrants',kind:'Migrant rights and support',name:'MRCI',fullName:'Migrant Rights Centre Ireland',
+  // https://www.mrci.ie/app/uploads/2019/10/mrci_logo.png
+  logo:{file:'mrci.png',width:700,height:205},
+  description:'Information and support for migrant workers and their families in Ireland.',
+  action:'Explore migrant rights and support',url:'https://www.mrci.ie/'
+ },
+ {
+  id:'racism',kind:'Racism information and reporting',name:'INAR',fullName:'Irish Network Against Racism',
+  // https://inar.ie/wp-content/uploads/2026/05/cropped-INAR-LOGO-landscape.png
+  logo:{file:'inar.png',width:512,height:221},
+  description:'Information and resources on racism, including routes to report racist incidents through iReport.',
+  action:'Explore anti-racism resources',url:'https://inar.ie/'
  }
 ];
 
 export function supportSection(){
  return `<section class="support-section" aria-labelledby="support-heading">
-  <div class="support-heading"><h2 id="support-heading">Advice, complaints and policing oversight</h2><p>Different services can help with legal questions, complaints about Garda conduct, and the wider oversight of policing. Choose the service that matches what you need.</p></div>
+  <div class="support-heading"><h2 id="support-heading">Advice, complaints and policing oversight</h2><p>Different services can help with legal questions, migrant rights, racism, complaints about Garda conduct and policing oversight. Choose the service that matches what you need.</p></div>
   <div class="support-grid">${services.map(service=>`<article class="support-card" id="rights-support-${service.id}" tabindex="-1" data-support="${service.id}">
    <p class="support-kind">${service.kind}</p>
    <header class="support-organisation" dir="ltr">

@@ -21,6 +21,7 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  assert.ok(landing.includes('Try your first situation'));
  assert.match(landing, /<figure class="hero-scene">/);
  assert.ok(landing.includes('One situation. Two perspectives.'));
+ assert.doesNotMatch(landing,/hero-review-status|Independent prototype — review pending/);
  assert.match(landing,/<h1\b[^>]*data-no-translate[^>]*>Stopped: Both Sides<\/h1>/);
   assert.ok(shared.includes('Browse all situations'));
  assert.match(shared,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
@@ -34,8 +35,11 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
   assert.ok(html.includes(subtitle));
   const aboutHeading=path==='garda/'?"paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE'":"paired.aboutIntroduction({eyebrow:'ABOUT THE PROJECT'";
   assert.ok(app.includes(aboutHeading));
-  assert.ok(html.includes('>Social Fabric Software</a>'));
-  assert.ok(html.includes('Copyright © 2026. All rights reserved'));
+  const creator=html.match(/<a class="footer-creator"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  assert.ok(creator,'footer creator link');
+  assert.ok(creator.includes('Social Fabric Software'));
+  assert.match(creator,/<p class="footer-copyright"[^>]*>Copyright © 2026\. All rights reserved<\/p>/);
+  assert.equal((html.match(/class="footer-copyright"/g)||[]).length,1,'copyright appears once inside the creator link');
   assert.doesNotMatch(html+app,/Why are you stopping me\?|Why am I stopping you\?/);
  }
  assert.notEqual(translateText(subtitle,'ga'),subtitle);

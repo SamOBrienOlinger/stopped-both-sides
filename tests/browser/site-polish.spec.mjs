@@ -4,12 +4,19 @@ const cases=[{path:'./',role:'public'},{path:'garda/',role:'garda'}];
 const portfolio='https://samobrienolinger.github.io/SamOBrienOlinger/';
 
 for(const {path,role} of cases){
- test(path+' shared footer puts the disclaimer below the controls and above the copyright',async({page})=>{
+ test(path+' shared footer keeps the disclaimer above the creator link and its nested copyright',async({page})=>{
   await page.goto(path);
   const identity=page.locator('.footer-top + .footer-identity');
-  await expect(identity.locator('.footer-creator')).toHaveText('Social Fabric Software');
-  await expect(identity.locator('.footer-creator')).toHaveAttribute('href',portfolio);
-  await expect(identity.locator('.footer-copyright')).toHaveText('Copyright © 2026. All rights reserved');
+  const creator=identity.locator('.footer-creator');
+  await expect(creator.locator(':scope > .footer-creator-name')).toHaveText('Social Fabric Software');
+  await expect(creator).toHaveAttribute('href',portfolio);
+  await expect(creator).toHaveAttribute('target','_blank');
+  await expect(creator).toHaveAttribute('rel',/noopener/);
+  await expect(creator).toHaveAttribute('rel',/noreferrer/);
+  await expect(creator.locator(':scope > .footer-copyright')).toHaveText('Copyright © 2026. All rights reserved');
+  await expect(identity.locator(':scope > .footer-copyright')).toHaveCount(0);
+  await expect(creator).toHaveAccessibleName(/Social Fabric Software\s+Copyright © 2026\. All rights reserved/);
+  expect(await creator.locator('.sr-only').count()).toBeLessThanOrEqual(1);
   await expect(page.locator('.footer-top > .footer-tools + .footer-note')).toHaveText('General information, not legal advice. Not endorsed by any organisation or An Garda Síochána.');
   await expect(page.locator('.footer-top > .footer-tools > :is(a,button)')).toHaveCount(4);
   await page.evaluate(()=>document.documentElement.classList.add('contrast-high'));
@@ -62,11 +69,13 @@ for(const {path,role} of cases){
     if(lang==='en'){
      if(width>=768){
       await expect.poll(()=>footer.locator('.footer-identity').evaluate(element=>{
-       const centres=[...element.children].map(child=>{
-        const box=child.getBoundingClientRect();return box.top+box.height/2;
-       });
-       return Math.max(...centres)-Math.min(...centres);
-      }),'desktop identity and copyright share one row').toBeLessThanOrEqual(1);
+       const creator=element.querySelector('.footer-creator').getBoundingClientRect();
+       const copyright=element.querySelector('.footer-copyright').getBoundingClientRect();
+       const back=element.querySelector('.back-to-top').getBoundingClientRect();
+       return copyright.left>=creator.left-1&&copyright.right<=creator.right+1&&
+        copyright.top>=creator.top-1&&copyright.bottom<=creator.bottom+1&&
+        (creator.right<=back.left+1||back.right<=creator.left+1);
+      }),'nested copyright fits its clickable creator area beside the back-to-top action').toBe(true);
      }
      if(width===375||width===1366)await footer.screenshot({path:testInfo.outputPath(`${role}-compact-footer-${width}.png`)});
     }

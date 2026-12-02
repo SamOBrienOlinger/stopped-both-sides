@@ -18,6 +18,14 @@ const layout=createLayout({main});
 const motion=createMotion({main,getLegacyState:()=>session});
 const reading=createReadingTools({main,siteRole:'public',rerender:(focus=true)=>render(focus),transformContent:(html,hash)=>paired.personalize(html,hash),onRender:hash=>{layout.update(hash);motion.update(hash);},onDialogOpen:dialog=>motion.openDialog(dialog)});
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sourceBranding=new Map([
+ ['https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/',{file:'citizens-information.png',width:306,height:41}],
+ ['https://www.iccl.ie/wp-content/uploads/2017/11/ICCL_KYR_Justice_2014_LR.pdf',{file:'iccl.png',width:180,height:72}]
+]);
+function sourceLogo(url){
+ const logo=sourceBranding.get(url);
+ return logo?`<span class="source-logo" aria-hidden="true"><img src="${new URL('./assets/organisations/'+logo.file,import.meta.url).href}" width="${logo.width}" height="${logo.height}" alt="" decoding="async"></span>`:'';
+}
 const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources</summary><ul lang="en-IE" data-no-translate>${[...new Set(ids)].map(id=>`<li><a href="${esc(sources[id].url)}" target="_blank" rel="noopener noreferrer">${esc(sources[id].title)} ↗</a></li>`).join('')}</ul></details>`;
 const focusMain=(focus=true)=>focusPageStart(main,{focus});
 function game(){
@@ -45,7 +53,7 @@ function topicResources(topic){
    <div class="publication-body"><p>${esc(source.note)}</p>
     <a class="source-card" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" aria-labelledby="source-link-${id} publication-${id}"><span id="source-link-${id}">Original source</span> <span aria-hidden="true">↗</span></a>
    </div></details>`;
-  return `<a class="source-card" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer"><strong lang="en-IE" data-no-translate>${esc(source.title)} ↗</strong><span>${esc(source.note)}</span></a>`;
+  return `<a class="source-card" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${sourceLogo(source.url)}<strong lang="en-IE" data-no-translate>${esc(source.title)} ↗</strong><span>${esc(source.note)}</span></a>`;
  });
  return `<div class="${community?'community-publications':'sources-grid'}">${cards.join('')}</div>
   <button class="primary secondary" data-action="paired-start" data-id="${topic.situation}" data-role="public">Practise a related situation</button>`;

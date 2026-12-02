@@ -253,7 +253,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    <h1>${heading}</h1>
    <div class="setup-role"><strong>${perspectiveIcon(role)}<span>${role==='public'?'Public perspective':'Garda perspective'}</span></strong>
     <details><summary>Change starting role</summary><div class="role-picker" role="group" aria-label="Starting role">
-     ${roles.map(r=>`<a class="primary ${role===r?'':'secondary'}" href="${esc(listHref(mode,r,topic,browse))}" data-role-tone="${r}" ${role===r?'aria-current="true"':''}>${perspectiveIcon(r)}<span>${r==='public'?'Member of the public':'Member of An Garda Síochána'}</span><span class="role-status">${role===r?'Selected':'Choose'}</span></a>`).join('')}
+     ${roles.map(r=>`<a class="primary ${role===r?'':'secondary'}" href="${esc(listHref(mode,r,topic,browse))}" data-role-tone="${r}" ${role===r?'aria-current="true"':''}>${perspectiveIcon(r)}<span class="role-picker__label">${r==='public'?'Member of the public':'Member of An Garda Síochána'}</span><span class="role-status">${role===r?'Selected':'Choose'}</span></a>`).join('')}
     </div></details>
    </div>
    ${topic==='discrimination'?`<div class="info-block discrimination-intro"><p>Housing assistance applies to accommodation. The rules for other grounds depend on the setting.</p><a class="text-button" href="${ihrecGroundsUrl}" target="_blank" rel="noopener noreferrer"><span>Read IHREC’s protected grounds</span> ↗</a></div>`:''}
