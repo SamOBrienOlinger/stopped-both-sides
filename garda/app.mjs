@@ -5,7 +5,7 @@ import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-2026112
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
 import {renderAboutRedesign,aboutSectionId} from '../learning/about-redesign.mjs?v=civic-redesign-20261129-1';
 import {hasOwn} from '../compatibility.mjs';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=civic-redesign-20261129-1';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=initial-language-interaction-20261202';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
 import {createEncounterMode} from '../encounters/ui.mjs?v=civic-redesign-20261129-1';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
