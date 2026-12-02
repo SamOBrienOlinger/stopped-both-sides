@@ -188,7 +188,7 @@ For bugs, include the perspective, situation, steps and browser/device. For cont
 
 ---
 
-Created by **Sam O’Brien-Olinger** / [Sam Tim Solutions](https://samobrienolinger.github.io/SamOBrienOlinger/).
+Created by **Sam O’Brien-Olinger** / [Social Fabric Software](https://samobrienolinger.github.io/SamOBrienOlinger/).
 
 **© 2026 Sam O’Brien-Olinger. All rights reserved for original project code and content.** Use the live website as intended; other reuse requires permission unless an applicable licence or law permits it. See the full [copyright and reuse terms](docs/PROJECT-HANDBOOK.md#copyright--reuse), including GitHub viewing and forking rights and third-party licences.
 

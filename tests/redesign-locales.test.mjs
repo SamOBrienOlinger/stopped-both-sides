@@ -127,7 +127,7 @@ const phaseTwoKeys=interfaceText(phaseTwoHtml);
 // These labels are set by navigation or after slider input, not the first paint.
 phaseTwoKeys.add('Back to your pathway');
 phaseTwoKeys.add('The find rates are different.');
-const preservedNames=new Set(['Stopped: Both Sides','Sam Tim Solutions','Garda','DOI',
+const preservedNames=new Set(['Stopped: Both Sides','Social Fabric Software','Garda','DOI',
  ...Object.values(references).flatMap(source=>[source.title,source.short,source.authors]).filter(Boolean)]);
 assert.ok(phaseTwoKeys.has('Current catalogue'),'the inventory includes accessible names');
 assert.ok(phaseTwoKeys.has('Sequence completed. Revisit a situation or explore the other perspective.'),'the inventory includes completion-only copy');

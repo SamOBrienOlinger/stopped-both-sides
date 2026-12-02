@@ -7,7 +7,7 @@ for(const {path,role} of cases){
  test(path+' shared footer puts the disclaimer below the controls and above the copyright',async({page})=>{
   await page.goto(path);
   const identity=page.locator('.footer-top + .footer-identity');
-  await expect(identity.locator('.footer-creator')).toHaveText('Sam Tim Solutions');
+  await expect(identity.locator('.footer-creator')).toHaveText('Social Fabric Software');
   await expect(identity.locator('.footer-creator')).toHaveAttribute('href',portfolio);
   await expect(identity.locator('.footer-copyright')).toHaveText('Copyright © 2026. All rights reserved');
   await expect(page.locator('.footer-top > .footer-tools + .footer-note')).toHaveText('General information, not legal advice. Not endorsed by any organisation or An Garda Síochána.');

@@ -34,7 +34,7 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
   assert.ok(html.includes(subtitle));
   const aboutHeading=path==='garda/'?"paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE'":"paired.aboutIntroduction({eyebrow:'ABOUT THE PROJECT'";
   assert.ok(app.includes(aboutHeading));
-  assert.ok(html.includes('>Sam Tim Solutions</a>'));
+  assert.ok(html.includes('>Social Fabric Software</a>'));
   assert.ok(html.includes('Copyright © 2026. All rights reserved'));
   assert.doesNotMatch(html+app,/Why are you stopping me\?|Why am I stopping you\?/);
  }

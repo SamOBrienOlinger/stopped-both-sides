@@ -632,7 +632,7 @@ Distinguish legal duties from practical advice. Do not imply that identity deter
 
 ## Credits and reuse
 
-Created by **Sam O’Brien-Olinger** / [Sam Tim Solutions](https://samobrienolinger.github.io/SamOBrienOlinger/) · [GitHub profile](https://github.com/SamOBrienOlinger).
+Created by **Sam O’Brien-Olinger** / [Social Fabric Software](https://samobrienolinger.github.io/SamOBrienOlinger/) · [GitHub profile](https://github.com/SamOBrienOlinger).
 
 ### Design and acknowledgements
 

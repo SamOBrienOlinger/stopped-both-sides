@@ -423,15 +423,15 @@ export const redesignRows=[
   "Sobre el creador",
   "关于创作者"
  ]],
- ["Created by Sam O’Brien-Olinger / Sam Tim Solutions.",[
-  "Cruthaithe ag Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "Criado por Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "إعداد Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "Autor: Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "Creat de Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "Créé par Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "Creado por Sam O’Brien-Olinger / Sam Tim Solutions.",
-  "由 Sam O’Brien-Olinger / Sam Tim Solutions 创作。"
+ ["Created by Sam O’Brien-Olinger / Social Fabric Software.",[
+  "Cruthaithe ag Sam O’Brien-Olinger / Social Fabric Software.",
+  "Criado por Sam O’Brien-Olinger / Social Fabric Software.",
+  "إعداد Sam O’Brien-Olinger / Social Fabric Software.",
+  "Autor: Sam O’Brien-Olinger / Social Fabric Software.",
+  "Creat de Sam O’Brien-Olinger / Social Fabric Software.",
+  "Créé par Sam O’Brien-Olinger / Social Fabric Software.",
+  "Creado por Sam O’Brien-Olinger / Social Fabric Software.",
+  "由 Sam O’Brien-Olinger / Social Fabric Software 创作。"
  ]],
  ["Back to your pathway",[
   "Ar ais chuig do bhealach foghlama",

@@ -216,7 +216,7 @@ def draw(c, page):
 output=OUT/'stopped-both-sides-user-flow.pdf'
 c=canvas.Canvas(str(output),pagesize=A4,invariant=1,pageCompression=1)
 c.setTitle('Stopped: Both Sides - How it works')
-c.setAuthor('Sam Tim Solutions')
+c.setAuthor('Social Fabric Software')
 c.setSubject('A first-time player guide to Explore both perspectives.')
 scale=min((A4[0]-36)/W,(A4[1]-36)/H)
 for page,title in enumerate(['Get started','Choose a response','Continue and review']):
@@ -235,7 +235,7 @@ with TemporaryDirectory(prefix='stopped-learning-guide-') as temporary:
     poster=Path(temporary)/'poster.pdf'
     c=canvas.Canvas(str(poster),pagesize=(W,H*3),invariant=1,pageCompression=1)
     c.setTitle('Stopped: Both Sides - How it works')
-    c.setAuthor('Sam Tim Solutions')
+    c.setAuthor('Social Fabric Software')
     for page in range(3):
         c.saveState()
         c.translate(0,H*(2-page))
