@@ -128,8 +128,12 @@ export function createReadingTools({main,rerender,siteRole='public',transformCon
   // Commit the finished route once so intermediate images never start duplicate requests.
   const rendered=withTapIcons(transformContent(html,hash));
   const initial=main.firstElementChild;
+  let retainedViewport;
   if(hash==='play'&&language==='en'&&!initialLoadFailed&&initial?.hasAttribute('data-initial-poster')){
    // Preserve the painted hero and its image request when completing the homepage.
+   // WebKit can move its native scroll anchor during this handoff. Preserve
+   // the current viewport, including a native Back position or a fresh gesture.
+   retainedViewport={top:window.scrollY,left:window.scrollX};
    const template=document.createElement('template');
    template.innerHTML=rendered;
    const article=template.content.querySelector('.reference-landing');
@@ -153,6 +157,12 @@ export function createReadingTools({main,rerender,siteRole='public',transformCon
   const heading=main.querySelector?.('h1')?.textContent?.replace(/\s+/g,' ').trim();
   if(heading||language!=='en')document.title=(heading==='Stopped: Both Sides'?'Stopped: Both Sides — '+t(siteRole==='garda'?'Garda perspective':'Public perspective'):(heading||t('Explore both perspectives'))+' | Stopped: Both Sides');
   onRender(hash);
+  if(retainedViewport){
+   // Settle our own DOM changes before compensating once. Later navigation
+   // and user input remain under the browser's normal scroll policy.
+   main.getBoundingClientRect();
+   if(Math.abs(window.scrollY-retainedViewport.top)>.5||Math.abs(window.scrollX-retainedViewport.left)>.5)window.scrollTo({...retainedViewport,behavior:'instant'});
+  }
  }
  applyDisplay();
  // A dialog keeps its rendered language and drafts while the initial pack loads.

@@ -143,6 +143,7 @@ html:lang(ar) .reference-landing.encounter-hero .landing-instructions :is(#paire
  font-size:clamp(1.0625rem,calc(1rem + .5cqi),1.125rem);
 }
 .flow-save-copy>span {color:var(--muted);font-size:.9375rem;line-height:1.5}
+.flow-save .decision-number {white-space:nowrap}
 #main .flow-save .saved-session-link {
  justify-self:stretch;
  inline-size:100%;

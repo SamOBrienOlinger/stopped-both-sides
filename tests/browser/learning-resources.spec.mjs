@@ -13,15 +13,24 @@ const records=page=>page.evaluate(()=>Object.fromEntries(Object.entries(localSto
 
 for(const siteRole of ['public','garda']){
  const base=siteRole==='garda'?'garda/':'';
- test(`${siteRole}: Keep exploring opens by keyboard and preserves all resource destinations`,async({page})=>{
-  await page.setViewportSize({width:320,height:900});
+ test(`${siteRole}: compact learning resources keep a visible hint and open by keyboard`,async({page})=>{
+  await page.setViewportSize({width:390,height:900});
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const language of ['en','fr','ar']){
    await loadLanguage(language);
    await page.goto(`${base}?lang=${language}#play`);await ready(page);
    const disclosure=page.locator('details.home-learning-resources'),summary=disclosure.locator(':scope > summary');
    await expect(disclosure).not.toHaveAttribute('open','');
-   await expect(summary.locator('#home-learning-title')).toHaveText(translateText('Choose what you want to understand',language));
+   await expect(summary.locator('#home-learning-title')).toHaveText(translateText('Learning resources',language));
+   const hint=summary.locator('.home-learning-hint');
+   await expect(hint).toHaveText(translateText('Pathways, evidence and key terms',language));
+   await expect(hint).toBeVisible();
+   if(language!=='en')for(const label of ['Learning resources','Pathways, evidence and key terms'])expect(translateText(label,language)).not.toBe(label);
+   if(language==='en'){
+    expect(await disclosure.evaluate(element=>element.getBoundingClientRect().height)).toBeLessThan(120);
+    expect(await disclosure.evaluate(element=>{const style=getComputedStyle(element);return parseFloat(style.marginBlockStart)+parseFloat(style.marginBlockEnd);})).toBeLessThanOrEqual(24);
+   }
+   await page.setViewportSize({width:320,height:900});
    await expect(disclosure.locator('.home-learning-links a:visible')).toHaveCount(0);
    await summary.focus();await page.keyboard.press('Enter');
    await expect(disclosure).toHaveAttribute('open','');await expect(summary).toBeFocused();
@@ -31,12 +40,13 @@ for(const siteRole of ['public','garda']){
    await expect(links.first()).toBeVisible();
    await page.evaluate(()=>{document.documentElement.style.setProperty('--reading-size','200%');document.documentElement.classList.add('reading-spacious','contrast-high');});
    expect(await disclosure.evaluate(element=>{
-    const root=document.documentElement,elements=[element,element.querySelector('summary'),...element.querySelectorAll('.home-learning-links a')];
+    const root=document.documentElement,elements=[element,element.querySelector('summary'),element.querySelector('.home-learning-hint'),...element.querySelectorAll('.home-learning-links a')];
     return root.scrollWidth<=root.clientWidth+2&&elements.every(node=>{
      const bounds=node.getBoundingClientRect();return bounds.left>=-1&&bounds.right<=root.clientWidth+1&&node.scrollWidth<=node.clientWidth+2;
     });
    })).toBe(true);
    await summary.press('Space');await expect(disclosure).not.toHaveAttribute('open','');await expect(summary).toBeFocused();
+   await expect(hint).toBeVisible();
    await expect(links.first()).toBeHidden();
   }
   for(const route of ['pathways','research','terms']){
