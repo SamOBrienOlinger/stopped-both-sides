@@ -35,9 +35,9 @@
 #main .about-redesign .learning-goal {padding:clamp(.85rem,2vw,1.25rem);box-shadow:none}
 #main .about-redesign .learning-context {padding-block:1rem}
 #main .about-redesign>.learning-section>:is(p,.resume-link) {margin-inline:var(--about-inset)}
-.about-first-guide {margin:0 var(--about-inset) 1rem}
+.about-first-guide {margin:1rem 0}
 #main .about-first-guide .first-time-guide {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin:0;padding:.875rem;border-radius:.75rem;box-shadow:none;background:var(--sbs-surface,#fff)}
-#main .about-first-guide h3 {margin:0;font-size:1.125rem;line-height:1.4}
+#main .about-first-guide #first-time-guide-heading {margin:0;font-size:1.125rem;line-height:1.4}
 #main .about-first-guide .guide-layout {display:block;margin:0}
 #main .about-first-guide .guide-thumbnail {flex-direction:row;align-items:center;max-inline-size:none;box-shadow:none}
 #main .about-first-guide .guide-preview {flex:0 0 3rem;inline-size:3rem;block-size:4.25rem;border-radius:0;border-start-start-radius:.65rem;border-end-start-radius:.65rem}
@@ -120,6 +120,7 @@
 @media(hover:hover) and (pointer:fine) {.about-entry-routes>a:hover,.about-resource-card:hover {border-color:var(--deep,#267575);background:#fafdff}}
 .contrast-high #main .about-redesign :is(.about-catalogue,.about-partnership,.about-resource-section,.about-contribution-options>article,.about-resource-card,.about-research-link,.about-learning-companion) {background:transparent;color:inherit;border:1px solid currentColor}
 .contrast-high #main .about-redesign :is(h2,h3,p,a,summary,dt,dd,.about-research-link span,.about-resource-format,.about-resource-action) {color:inherit}
+.contrast-high #main .about-redesign .about-purpose-actions a.primary:not(.secondary) {color:#fff}
 @media(forced-colors:active) {
  #main .about-redesign :is(.about-catalogue,.about-partnership,.about-resource-section,.about-contribution-options>article,.about-resource-card,.about-research-link,.about-learning-companion) {background:Canvas;color:CanvasText;border:1px solid CanvasText}
  #main .about-redesign :is(h2,h3,p,summary,dt,dd,.about-research-link span,.about-resource-format) {color:CanvasText}

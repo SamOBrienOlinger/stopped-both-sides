@@ -12,6 +12,32 @@ const test=base.extend({
  deviceScaleFactor:2,
  userAgent:async({browserName},use)=>use(devices[browserName==='webkit'?'iPhone 13':'Pixel 5'].userAgent)
 });
+// Only these two resize-isolation checks disable Firefox's native anchoring.
+// A separate launch keeps every history/refresh and other mobile case native.
+// Keep the same mobile context options and retain useful failure artifacts.
+const headerResizeTest=test.extend({
+ page:async({page,browserName,playwright,contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent},use,testInfo)=>{
+  if(browserName!=='firefox'){await use(page);return;}
+  const browser=await playwright.firefox.launch({firefoxUserPrefs:{'layout.css.scroll-anchoring.enabled':false}});
+  let isolatedPage;
+  try{
+   const context=await browser.newContext({...contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent});
+   isolatedPage=await context.newPage();
+   // The runner automatically traces this context under retain-on-failure.
+   testInfo.annotations.push({type:'native-scroll-anchoring',description:'Disabled only for this application resize-isolation check.'});
+   await use(isolatedPage);
+  }
+  finally{
+   try{
+    if(isolatedPage&&testInfo.status!==testInfo.expectedStatus){
+     const screenshot=testInfo.outputPath('header-resize-firefox.png');
+     await isolatedPage.screenshot({path:screenshot});
+     await testInfo.attach('header-resize-firefox',{path:screenshot,contentType:'image/png'});
+    }
+   }finally{await browser.close();}
+  }
+ }
+});
 const cast={public:'public-2',garda:'garda-5'};
 const observationKey='sitewide-render-observation',seedKey='sitewide-render-seeded';
 const departureKey='sitewide-render-departure';
@@ -521,7 +547,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   expect(await focused.evaluate(element=>parseFloat(getComputedStyle(element).outlineWidth))).toBeGreaterThan(0);
  });
 
- test(role+' changing header size preserves the reading position and keeps a focused control visible',async({page})=>{
+ headerResizeTest(role+' changing header size preserves the reading position and keeps a focused control visible',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(path+'?lang=en#play');
@@ -532,9 +558,13 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   const heading=page.locator('#main h1'),header=page.locator('.header');
   await expect(heading).toBeFocused();
   await page.evaluate(()=>document.fonts.ready);
-  // The reader controls the scroll position. Disable native anchoring so a
-  // browser correction cannot mask the application's resize behavior.
-  await page.evaluate(()=>{document.documentElement.style.overflowAnchor='none';});
+  // The reader controls the scroll position. Disable native anchoring across
+  // both viewport surfaces: Chromium and Firefox can still anchor body content
+  // when only html opts out. This isolates the application's resize repair.
+  await page.evaluate(()=>{
+   for(const surface of [document.documentElement,document.body])surface.style.overflowAnchor='none';
+   document.body.getBoundingClientRect();
+  });
   const growHeader=async()=>{
    // Compact headers can keep their height as text scales. Grow the actual
    // observed element and wait for the application's ResizeObserver to run.
@@ -555,7 +585,14 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   expect(before).toBeGreaterThan(20);
   await growHeader();
   await expect(heading).toBeFocused();
-  expect(Math.abs(await page.evaluate(()=>scrollY)-before),'a previously focused route heading must not pull back the reader').toBeLessThanOrEqual(2);
+  const readingPosition=await page.evaluate(()=>{
+   const header=document.querySelector('.header'),focused=document.activeElement;
+   const box=header.getBoundingClientRect();
+   return {scrollY,header:{position:getComputedStyle(header).position,height:box.height,top:box.top,bottom:box.bottom},
+    focused:{tag:focused?.tagName,id:focused?.id,tabIndex:focused?.tabIndex},
+    anchoring:{html:getComputedStyle(document.documentElement).overflowAnchor,body:getComputedStyle(document.body).overflowAnchor}};
+  });
+  expect(Math.abs(readingPosition.scrollY-before),'a previously focused route heading must not pull back the reader: '+JSON.stringify({before,...readingPosition})).toBeLessThanOrEqual(2);
 
   const disclosure=page.locator('.learning-disclosure');
   const control=disclosure.locator(':scope > summary');

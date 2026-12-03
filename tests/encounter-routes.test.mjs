@@ -337,3 +337,49 @@ test('All topics collapses all groups and practice includes its original situati
  const discrimination=[...main.innerHTML.matchAll(/data-action="paired-start" data-id="(discrimination-[^"]+)"/g)].map(match=>match[1]);
  assert.deepEqual(discrimination.sort(),Object.keys(encounters).filter(id=>id.startsWith('discrimination-')).sort());
 });
+
+test('Learning safeguards have one shared-game home while scoring limits and individual-practice guidance remain',()=>{
+ const reflection='For reflection, not a test of professional competence or personal bias.';
+ const legacyReflection=reflection+' Your rights do not depend on your answers or score.';
+ const safeguards=[
+  ['Perspective-taking does not mean equal power or blame.','Understanding each person’s viewpoint preserves differences in authority and accountability.'],
+  ['Learning choices do not excuse misconduct.','A member of the public’s response never makes them responsible for someone else’s wrongdoing.'],
+  ['Scores assess the exercise.','They do not measure someone’s worth or entitlement to rights.']
+ ];
+ let completed=startEncounter(siteRole+'-street',siteRole);
+ route(stateHash(completed));
+ const help=main.innerHTML.match(/<details class="play-help">([\s\S]*?)<\/details>/)?.[1];
+ assert.ok(help,'native shared-game help remains available');
+ const list=help.match(/<ul class="learning-safeguards">([\s\S]*?)<\/ul>/)?.[1];
+ assert.ok(list,'the complete safeguards are available in help');
+ assert.equal((list.match(/<li>/g)||[]).length,3);
+ for(const [lead,body] of safeguards){
+  assert.ok(list.includes('<strong>'+lead+'</strong> '+body),lead);
+  assert.equal(main.innerHTML.split(lead).length-1,1,'no repeated safeguard: '+lead);
+ }
+ assert.equal((main.innerHTML.match(/class="learning-safeguards"/g)||[]).length,1);
+ assert.ok(main.innerHTML.includes(reflection));
+ assert.ok(!main.innerHTML.includes(legacyReflection),'the shared game uses the short reflection cue');
+ assert.doesNotMatch(help,/One point means the response supports an appropriate resolution\./);
+ assert.match(help,/class="role-scores compact"/,'actual route points remain available');
+ assert.match(help,/Read the explanation after each choice\. Its source links show where the information comes from\./);
+ for(let step=0;!completed.complete&&step<20;step++)completed=continueEncounter(answer(completed,0));
+ assert.ok(completed.complete);
+ route(stateHash(completed));
+ assert.match(main.innerHTML,/<p class="score-explanation">1 point for a choice that supports an appropriate resolution on these facts; 0 when the reasoning needs review\. This measures learning, not personal bias\.<\/p>/);
+ assert.doesNotMatch(main.innerHTML,/personal bias or responsibility for someone else’s conduct/);
+ assert.equal((main.innerHTML.match(/class="role-score /g)||[]).length,2,'both role totals remain available in the recap');
+ route('#progress');
+ assert.match(main.innerHTML,/<p class="reflection-note">For reflection, not a test of professional competence or personal bias\.<\/p>/);
+ assert.match(main.innerHTML,/Each stage awards 1 point/);
+ assert.match(main.innerHTML,/There are no deductions for taking time or switching roles\./);
+ assert.match(main.innerHTML,/Best completed results use percentages because different routes can have different lengths\./);
+ assert.match(main.innerHTML,/repeating a stage cannot inflate the total/);
+ assert.match(main.innerHTML,/<p>A score is not a measure of a person’s bias, a professional qualification or a prediction of a real encounter\.<\/p>/);
+ assert.doesNotMatch(main.innerHTML,/class="learning-safeguards"|Human and civil rights remain the same regardless of a score\./);
+ for(const [lead] of safeguards)assert.ok(!main.innerHTML.includes(lead),'full safeguard is not repeated in progress: '+lead);
+ route('#scenario/street');
+ assert.match(main.innerHTML,/class="legacy-perspective"|class="flow-role-bar legacy-perspective"/);
+ assert.ok(main.innerHTML.includes(legacyReflection),'individual practice retains its unique rights cue because it has no shared-game help');
+ assert.doesNotMatch(main.innerHTML,/class="learning-safeguards"|class="play-help"/);
+});

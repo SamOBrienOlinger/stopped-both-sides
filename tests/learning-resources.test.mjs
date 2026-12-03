@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pathways,validPathwayReturn} from '../learning/pathways-data.mjs?v=civic-redesign-20261129-1';
-import {renderPathways,renderTerms,pathwayProgress} from '../learning/pathways.mjs?v=civic-redesign-20261129-1';
+import {renderPathways,renderTerms,pathwayProgress,homeLearningResources} from '../learning/pathways.mjs?v=civic-redesign-20261129-1';
 import {calculateRate,normaliseFigures,renderResearch} from '../learning/evidence-explorer.mjs?v=civic-redesign-20261129-1';
 import {encounters} from '../encounters/catalog.mjs';
 import {startEncounter,currentStage,answer,continueEncounter} from '../encounters/engine.mjs';
@@ -75,4 +75,9 @@ test('evidence and terminology reuse authored lessons and original sources',()=>
   const terms=renderTerms(role);assert.equal((terms.match(/<dt>/g)||[]).length,6);
   assert.match(terms,/data-id="garda-supervision"/);
  }
+ const home=homeLearningResources();
+ assert.match(home,/^<details class="home-learning-resources" aria-labelledby="home-learning-title"><summary>/);
+ assert.doesNotMatch(home,/<details[^>]*\bopen\b/,'the extra home resources start collapsed');
+ assert.match(home,/<h2 id="home-learning-title">Choose what you want to understand<\/h2>/);
+ for(const route of ['pathways','research','terms'])assert.equal((home.match(new RegExp('href="#'+route+'"','g'))||[]).length,1);
 });

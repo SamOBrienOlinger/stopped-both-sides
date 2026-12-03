@@ -179,8 +179,28 @@ export const aboutRows=[
   'El razonamiento importa: no hay puntos por registros, detenciones o por evitar intervenir, ni puntuación personal de sesgo. Varios pasos siguientes pueden ser razonables.',
   '重在推理：搜查、逮捕或避免干预均不计分，也不提供个人偏见评分。下一步可能有多种合理选择。'
  ]],
- ['Creator portfolio',[
-  'Punann an chruthaitheora','Portefólio do criador','ملف أعمال المنشئ','Portfolio autora','Portofoliul creatorului','Portfolio du créateur','Portafolio del creador','创作者作品集'
+ ['Stopped: Both Sides was created by Sam O’Brien-Olinger of Social Fabric Software.',[
+  'Chruthaigh Sam O’Brien-Olinger de chuid Social Fabric Software Stopped: Both Sides.',
+  'Stopped: Both Sides foi criado por Sam O’Brien-Olinger, da Social Fabric Software.',
+  'تم إنشاء Stopped: Both Sides بواسطة Sam O’Brien-Olinger من Social Fabric Software.',
+  'Stopped: Both Sides stworzył Sam O’Brien-Olinger z Social Fabric Software.',
+  'Stopped: Both Sides a fost creat de Sam O’Brien-Olinger de la Social Fabric Software.',
+  'Stopped: Both Sides a été créé par Sam O’Brien-Olinger, de Social Fabric Software.',
+  'Stopped: Both Sides fue creado por Sam O’Brien-Olinger, de Social Fabric Software.',
+  'Stopped: Both Sides 由 Social Fabric Software 的 Sam O’Brien-Olinger 创建。'
+ ]],
+ ['His work combines software development and social research, drawing on experience in policing research, public policy and community development.',[
+  'Comhcheanglaíonn a chuid oibre forbairt bogearraí agus taighde sóisialta, bunaithe ar thaithí i dtaighde póilíneachta, i mbeartas poiblí agus i bhforbairt pobail.',
+  'O seu trabalho combina desenvolvimento de software e investigação social, apoiando-se na experiência em investigação sobre policiamento, políticas públicas e desenvolvimento comunitário.',
+  'يجمع عمله بين تطوير البرمجيات والبحث الاجتماعي، مستندًا إلى خبرته في أبحاث العمل الشرطي والسياسات العامة والتنمية المجتمعية.',
+  'Jego praca łączy tworzenie oprogramowania z badaniami społecznymi i opiera się na doświadczeniu w badaniach nad policją, polityce publicznej oraz rozwoju społeczności.',
+  'Activitatea sa îmbină dezvoltarea de software cu cercetarea socială, valorificând experiența în cercetarea activității polițienești, politici publice și dezvoltare comunitară.',
+  'Son travail associe développement de logiciels et recherche en sciences sociales, en s’appuyant sur une expérience dans la recherche sur la police, les politiques publiques et le développement communautaire.',
+  'Su trabajo combina el desarrollo de software y la investigación social, apoyándose en su experiencia en investigación policial, políticas públicas y desarrollo comunitario.',
+  '他的工作结合软件开发与社会研究，并借鉴其在警务研究、公共政策和社区发展方面的经验。'
+ ]],
+ ['Visit Social Fabric Software',[
+  'Tabhair cuairt ar Social Fabric Software','Visitar Social Fabric Software','زُر Social Fabric Software','Odwiedź Social Fabric Software','Vizitează Social Fabric Software','Visiter Social Fabric Software','Visita Social Fabric Software','访问 Social Fabric Software'
  ]],
  ['Community experience and policing research',[
   'Taithí an phobail agus taighde póilíneachta','Experiência comunitária e investigação sobre policiamento','الخبرة المجتمعية وأبحاث العمل الشرطي','Doświadczenia społeczności i badania nad policją','Experiența comunităților și cercetarea activității polițienești','Expérience des communautés et recherche sur la police','Experiencia comunitaria e investigación policial','社区经验与警务研究'

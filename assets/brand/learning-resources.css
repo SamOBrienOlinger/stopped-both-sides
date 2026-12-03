@@ -30,9 +30,12 @@
 .terms-list dd{margin:0}.terms-list dd p{line-height:1.7}
 .terms-list dd details{margin-block:1rem}.terms-list summary{font-weight:700;cursor:pointer;padding-block:.55rem}
 .terms-list ul{padding-inline-start:1.4rem;overflow-wrap:anywhere}
-.home-learning-resources{margin:3rem auto 2.5rem;border-top:1px solid var(--sbs-line);padding-top:2.5rem}
-.home-learning-resources h2{font-size:clamp(1.8rem,3vw,2.4rem);margin:.4rem 0 .8rem;max-width:32rem}
-.home-learning-resources>div>p{max-width:38rem;line-height:1.65}
+.home-learning-resources{margin:3rem auto 2.5rem;border-block:1px solid var(--sbs-line);padding-block:1.25rem}
+.home-learning-resources>summary{cursor:pointer;padding:.75rem .375rem}
+.home-learning-resources>summary>.eyebrow{display:inline-block;max-inline-size:calc(100% - 1.5em);vertical-align:top}
+.home-learning-resources h2{font-size:clamp(1.8rem,3vw,2.4rem);margin:.4rem 0 .2rem;margin-inline-start:1.1rem;max-inline-size:32rem;overflow-wrap:anywhere}
+.home-learning-content{min-inline-size:0;padding-block-start:.5rem}
+.home-learning-content>p{max-inline-size:38rem;line-height:1.65}
 .home-learning-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.5rem}
 .home-learning-links a{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.5rem;background:#fff;border:1px solid var(--sbs-line);border-radius:var(--sbs-radius);text-decoration:none;line-height:1.6;color:var(--sbs-ink)}
 .home-learning-links strong{font-size:1.15rem;color:var(--sbs-public);text-decoration:underline;text-underline-offset:.22em}

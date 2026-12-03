@@ -55,6 +55,18 @@ const phaseOneKeys=[
  'View all progress','Saved progress'
 ];
 const tokens=text=>(text.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g)||[]).sort();
+const learningSafeguardKeys=[
+ 'Make a choice, read the explanation and reconsider your response. Compare perspectives while recognising their different powers and responsibilities.',
+ 'Perspective-taking does not mean equal power or blame.',
+ 'Understanding each person’s viewpoint preserves differences in authority and accountability.',
+ 'Learning choices do not excuse misconduct.',
+ 'A member of the public’s response never makes them responsible for someone else’s wrongdoing.',
+ 'Scores assess the exercise.',
+ 'They do not measure someone’s worth or entitlement to rights.',
+ 'For reflection, not a test of professional competence or personal bias.',
+ '1 point for a choice that supports an appropriate resolution on these facts; 0 when the reasoning needs review. This measures learning, not personal bias.',
+ 'A score is not a measure of a person’s bias, a professional qualification or a prediction of a real encounter.'
+];
 
 test('redesign copy has one exact key per row and a complete plain-text value for every supported non-English language',()=>{
  assert.deepEqual(redesignLanguages,languages.filter(language=>language.id!=='en').map(language=>language.id));
@@ -136,6 +148,12 @@ assert.ok(phaseTwoKeys.has('Sequence completed. Revisit a situation or explore t
 for(const language of redesignLanguages){
  await loadLanguage(language);
  test(language+': new and reused redesign labels resolve through the application translation pipeline',()=>{
+  for(const source of learningSafeguardKeys){
+   const registered=redesignCopy(source,language);
+   assert.ok(registered,'unregistered learning safeguard: '+source);
+   assert.notEqual(registered,source,'untranslated learning safeguard: '+source);
+   assert.equal(translateText(source,language),registered,'learning safeguard pipeline: '+source);
+  }
   for(const [source,values] of redesignRows){
    assert.equal(translateText(source,language),values[redesignLanguages.indexOf(language)],source);
    assert.equal(translateText(source,'en'),source);

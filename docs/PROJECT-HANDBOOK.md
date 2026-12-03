@@ -37,11 +37,11 @@ The resource supports independent exploration and suggested facilitated learning
 
 ## About the project and collaboration
 
-The About page has six sections on both entry points: **About Stopped: Both Sides**, **Learning through choices**, **Collaboration & funding**, **Research and supporting resources**, **About the creator**, and **Review status and privacy**. The introduction includes the current catalogue; the learning section brings together the four learning goals, first-time guide, pathways and terms. Detailed methodology, all eight intended outcomes, assessment examples and research citations sit together under research disclosures.
+The About page has six sections on both entry points: **About Stopped: Both Sides**, **Learning through choices**, **Collaboration & funding**, **Research and supporting resources**, **About the creator**, and **Review status and privacy**. The opening includes the first-time guide immediately above **On this page** and the current catalogue. The learning section brings together the four learning goals, saved activities, pathways and terms. Detailed methodology, all eight intended outcomes, assessment examples and research citations sit together under research disclosures.
 
 Four development cards cover community participation, specialist review, research/evaluation, and funding/development. Eligible organisations are invited to lead or jointly develop funding applications. Separate native disclosures retain potential funding pathways, examples of partner organisations to approach, and detailed pilot/governance proposals. Priority populations, participation safeguards, review limitations and privacy information remain available. No grant, partnership, endorsement, current funding call or evaluated outcome is asserted; eligibility and calls must be checked separately. All eight non-English interface translations remain working versions awaiting independent review.
 
-The section navigation preserves open disclosures and keyboard focus during a jump. Existing links remain valid: [purpose](https://samobrienolinger.github.io/stopped-both-sides/#about/purpose), [learning](https://samobrienolinger.github.io/stopped-both-sides/#about/learning), [collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/#about/collaboration), and [creator](https://samobrienolinger.github.io/stopped-both-sides/#about/creator). The same routes work on the [Garda entry point](https://samobrienolinger.github.io/stopped-both-sides/garda/#about).
+The section navigation preserves open disclosures and keyboard focus during a jump. Existing links remain valid: [purpose](https://samobrienolinger.github.io/stopped-both-sides/#about/purpose), [learning](https://samobrienolinger.github.io/stopped-both-sides/#about/learning), [collaboration and funding](https://samobrienolinger.github.io/stopped-both-sides/#about/collaboration), and [creator](https://samobrienolinger.github.io/stopped-both-sides/#about/creator). The same routes work on the [Garda entry point](https://samobrienolinger.github.io/stopped-both-sides/garda/#about). Both home pages keep guided pathways, evidence and terms inside the initially collapsed **Keep exploring** disclosure.
 
 ## How it works
 
@@ -49,6 +49,8 @@ The section navigation preserves open disclosures and keyboard focus during a ju
 2. **Make a decision.** Read the scene, choose a response and open the explanation and sources.
 3. **Compare the other side.** Switch roles at the same moment. Both answers are kept; the active role's answer determines the next branch.
 4. **Reflect and return.** Review the paired recap, try another answer or resume a saved situation later.
+
+During a situation, **Scores, sources and help** brings together the three principles on perspective-taking, responsibility and rights. Detailed point calculations remain under **Scores & progress → How your score works**.
 
 **[Start as a member of the public](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public)** · **[Start as a Garda](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda)** · **[Printable guide (PDF)](../docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true&v=mobile-roles-20261127)**
 

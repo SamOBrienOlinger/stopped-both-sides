@@ -19,6 +19,8 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   await page.goto(path+'?lang='+language+'#about');
   const section=page.locator('.learning-section');
   await expect(section.locator('#learning-heading')).toHaveText(translateText('Learning through choices',language));
+  await expect(section.locator('.learning-intro > p')).toHaveText(translateText('Make a choice, read the explanation and reconsider your response. Compare perspectives while recognising their different powers and responsibilities.',language));
+  await expect(page.locator('.about-redesign .learning-context,.about-redesign .learning-safeguards')).toHaveCount(0);
   await expect(section.locator('.learning-goal')).toHaveCount(4);
   await expect(page.locator('.guide-thumbnail')).toHaveAccessibleName(
    translateText('Open the full PDF',language)+' '+translateText('First-time user guide',language));
@@ -67,7 +69,7 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   expect(new URL(page.url()).hash).toBe('#about');
   const layout=await page.evaluate(()=>({
    width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
-   clipped:[...document.querySelectorAll('.learning-section :is(p,h2,h3,summary,li,dd),.about-resource-section :is(p,h2,h3,summary,li,dd)')]
+   clipped:[...document.querySelectorAll('.learning-section :is(p,h2,h3,summary,li,dd),.about-first-guide :is(p,h2,h3,summary,li,dd),.about-resource-section :is(p,h2,h3,summary,li,dd)')]
     .filter(element=>element.getClientRects().length&&element.scrollWidth>element.clientWidth+2)
     .map(element=>element.textContent.slice(0,80)),
    targets:[...document.querySelectorAll('.learning-disclosure>summary,.learning-panel>summary')].map(element=>element.getBoundingClientRect().height)

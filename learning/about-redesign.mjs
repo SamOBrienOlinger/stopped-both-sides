@@ -2,7 +2,7 @@ import {encounters,references,stageCount} from '../encounters/catalog.mjs?v=site
 import {characters} from '../encounters/characters.mjs?v=redesign-20261128';
 import {languages} from '../locales/languages.mjs';
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=mobile-grounded-20261127';
+import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=about-guide-links-20261203';
 
 // This destination and its email link were verified in the creator's public
 // portfolio. Opening it is an invitation; the website sends no enquiry itself.
@@ -70,7 +70,7 @@ function gardaCompanion(){
 export function renderAboutRedesign({siteRole='public',opening='',resume='',returnToSession='',activeSection='about'}={}){
  const isGarda=siteRole==='garda';
  const header=opening||`<header class="about-opening"><h1 id="game-title">About Stopped: Both Sides</h1><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></header>`;
- const using=`${resume}${returnToSession}<div class="about-first-guide">${firstTimeGuide()}</div>
+ const using=`${resume}${returnToSession}
    <nav class="about-entry-routes" aria-label="Explore the resource">${routes.map(([href,title,description])=>`<a href="${href}"><h3>${title}</h3><p>${description}</p></a>`).join('')}</nav>
    ${isGarda?'<p>Reasoning matters: no points for searches, arrests or avoiding intervention, and no personal bias score. Several next steps may be reasonable.</p>':''}
    ${isGarda?gardaCompanion():''}`;
@@ -78,16 +78,17 @@ export function renderAboutRedesign({siteRole='public',opening='',resume='',retu
   <section class="about-purpose" aria-labelledby="game-title">
   ${header}
   <div class="about-purpose-actions">
-   <div class="action-group"><a class="primary" href="#play">Explore the resource</a><a class="primary secondary" href="#about/collaboration">Work with us</a></div>
+   <div class="action-group"><a class="primary" href="#play">Explore the resource</a><a class="primary secondary" href="#about/collaboration">Collaboration &amp; funding</a></div>
   </div>
+  <div class="about-first-guide">${firstTimeGuide()}</div>
   ${aboutNavigation(activeSection)}
   ${catalogue()}<p class="about-catalogue-note">Each playthrough follows one route. Language settings await independent review.</p>
   </section>
   ${learningAbout(using)}
   ${prototypeInput(siteRole,collaborationContact)}
   ${resourceShelf()}
-  <section class="about-creator" aria-labelledby="about-creator-heading"><div><h2 id="about-creator-heading">About the creator</h2><p>Created by Sam O’Brien-Olinger / Social Fabric Software.</p><p>Software developer and social researcher with experience in policing research, public policy and community development.</p>
-  <p class="contribution-link"><a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer">Creator portfolio</a></p>
+  <section class="about-creator" aria-labelledby="about-creator-heading"><div><h2 id="about-creator-heading">About the creator</h2><p>Stopped: Both Sides was created by Sam O’Brien-Olinger of Social Fabric Software.</p><p>His work combines software development and social research, drawing on experience in policing research, public policy and community development.</p>
+  <p class="contribution-link"><a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software</a></p>
   </div></section>
   <details class="info-block privacy-disclosure"><summary><h2 id="about-review-heading">Review status and privacy</h2></summary><p>This is general educational information, not legal advice. The prototype has not been signed off by a practising solicitor. Laws, guidance and procedures can change.</p><p>It is not official Garda training. Legal, operational and community review remain outstanding.</p><p>The resource has no account form, analytics or complaint collection. Fictional choices, scores and a resume point are saved in this browser. The resource-site link carries this learning record to the companion site in the link. You can review or clear local records under Scores &amp; progress. Separate browsers do not automatically sync. Hosting providers may keep standard access logs; external sources have their own privacy arrangements.</p><a class="text-button" data-privacy-link href="${esc(new URL('../privacy.html?perspective='+siteRole,import.meta.url).href)}">Privacy &amp; local storage</a></details>
 

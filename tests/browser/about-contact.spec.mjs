@@ -2,12 +2,12 @@ import {test,expect} from '@playwright/test';
 import {languages} from '../../locales/languages.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
-const information='Creator portfolio';
+const information='Visit Social Fabric Software';
 const newTab='opens in a new tab';
 const portfolio='https://samobrienolinger.github.io/SamOBrienOlinger/';
 
 for(const path of ['./','garda/']){
- test(path+' creator portfolio link stays translated and accessible',async({page})=>{
+ test(path+' creator website link stays translated and accessible',async({page})=>{
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   for(const {id,tag,dir} of languages){
