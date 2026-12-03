@@ -219,8 +219,8 @@ const outcomes = [
  ['Evaluate learning and fairness claims','Explain why a learning score or limited statistics cannot establish broader effects.','Interpret fictional results and identify what evidence is still needed.']
 ];
 
-function panel(number, title, subtitle, content) {
- return `<details class="learning-panel"><summary><span class="learning-panel-number" aria-hidden="true">${number}</span><span class="learning-panel-label"><span class="learning-panel-title">${title}</span><span class="learning-panel-subtitle">${subtitle}</span></span><span class="learning-toggle" aria-hidden="true"></span></summary><div class="learning-panel-body">${content}</div></details>`;
+function panel(number, title, subtitle, content, summaryId='') {
+ return `<details class="learning-panel"><summary${summaryId?` id="${summaryId}"`:''}><span class="learning-panel-number" aria-hidden="true">${number}</span><span class="learning-panel-label"><span class="learning-panel-title">${title}</span><span class="learning-panel-subtitle">${subtitle}</span></span><span class="learning-toggle" aria-hidden="true"></span></summary><div class="learning-panel-body">${content}</div></details>`;
 }
 
 export function learningAbout(content='') {
@@ -250,10 +250,10 @@ export function researchAbout() {
      <li>Offer discussion, writing, observation or individual work. Use the language and reading controls. Participation should not require disclosure of personal encounters.</li>
      <li>Use fictional or appropriately anonymised examples and make room for disagreement supported by law and evidence. This activity should not be used as a staff appraisal.</li>
     </ul>
-    <h3>Ground the learning in Irish sources</h3><p>The published Garda Decision Making Model connects gathering information, considering options, justifying choices and reviewing action with human rights and ethics. This educational interpretation does not imply official approval.</p><p>${external('https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf','Read the Garda Decision Making Model (PDF)')}</p>
+    <h3>Ground the learning in Irish sources</h3><p>The published Garda Decision Making Model connects gathering and checking information, assessing risk, considering the operational environment and legal powers, comparing options, justifying choices and reviewing action with human rights and ethics. This educational interpretation does not imply official approval.</p><p>Members should use the current official model, policy and training in their work.</p><p>${external('https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf','Read the Garda Decision Making Model (PDF)')}</p>
     <p>The INAR/ICCL community and rights report combines desk research with participatory workshops and other engagement. It offers a reference point for proposed community input and independent legal review; it does not establish that this resource has been co-designed or endorsed.</p><p>${external('https://inar.ie/wp-content/uploads/2024/04/1.-POLICING-AND-RACIAL-DISCRIMINATION-1.pdf','Read the community and rights report (PDF)')}</p>
     <p>The 2025 PABI report adds research on policing experiences, trust and barriers to reporting among Brazilians and people of African descent in Ireland. It supports attention to community experience; it does not evaluate this resource.</p><p>${external(pabiReport.url,'Read the PABI report (PDF)')} · ${external(pabiReport.projectUrl,'PABI project and multilingual summaries')}</p>
-   `)}
+   `,'about-workshop-summary')}
    ${panel('03','Intended learning outcomes','Eight objectives and ways to demonstrate them',`
     <p>These are assessment targets for selected situations and associated reflection activities. The website records choices and scores; written explanations, observed communication and independent assessments require an accompanying activity.</p>
     <ol class="learning-outcomes">${outcomes.map(([title,description,assessment])=>`<li><h3>${title}</h3><p>${description}</p><p class="learning-assessment"><strong>Possible assessment</strong><span>${assessment}</span></p></li>`).join('')}</ol>

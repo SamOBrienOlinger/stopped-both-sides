@@ -1,14 +1,14 @@
 import {rightsTopics} from './learning/rights-topics.mjs?v=site-repairs-20261125';
 import {communitySources} from "./learning/community-resources.mjs?v=site-repairs-20261125";
-import {createSiteSearch} from "./search/site-search.mjs?v=civic-redesign-20261129-1";
+import {createSiteSearch} from "./search/site-search.mjs?v=about-disclosure-polish-20261203";
 import {focusControl,focusPageStart} from './accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision} from './learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from './accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportSection,supportRecap} from './learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId} from './learning/about-redesign.mjs?v=about-guide-links-20261203';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=about-disclosure-polish-20261203';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=initial-language-interaction-20261202';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from './encounters/ui.mjs?v=about-guide-links-20261203';
+import {createEncounterMode} from './encounters/ui.mjs?v=about-disclosure-polish-20261203';
 import {scenarios,scenarioById,sources} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -71,6 +71,15 @@ function rights(hash){
   <section class="info-block important"><h2>Start with the right question</h2><ul><li><strong>During an encounter:</strong> “Why am I being stopped? Am I free to leave?”</li><li><strong>If a requirement is unclear:</strong> “What legal power applies, and what do I have to provide?”</li><li><strong>At a station:</strong> “I want a solicitor. Please explain my rights and the help available.”</li></ul><p>These are learning prompts, not a script guaranteed to produce a particular result.</p></section></div>`;
 }
 function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'public',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE PROJECT',taglineLines:['Learn through situations.','Make room for lived experience.']}),resume:paired.resumeLink()});}
+function jumpAbout(hash){
+ if(!main.querySelector?.('.about-redesign'))return false;
+ const id=aboutSectionId(hash)||(hash==='about'?'game-title':null),target=id&&document.getElementById(id);
+ if(!target)return false;
+ revealAboutTarget(target);
+ const current=hash==='about/workshop'?'#about/research':'#'+hash;
+ main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+ target.scrollIntoView({block:'start',behavior:'instant'});focusControl(target);return true;
+}
 function render(focus=true,{position=focus}={}){
  let html;
 try{let hash=paired.referenceRoute(location.hash.slice(1)||'play');
@@ -88,7 +97,7 @@ try{let hash=paired.referenceRoute(location.hash.slice(1)||'play');
     if(reading.language==='ga'){paired.transferOriginal(session,focus);if(position&&!focus)focusMain(false);return;}
     view='encounters';html=game();
    }
-  }else if(hash==='rights'||hash.startsWith('rights/')){view='rights';html=rights(hash);}else if(hash==='about'||aboutSectionId(hash)){view='about';html=about(hash);}else{html=paired.landing();}document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=hash.startsWith('scenario/')?`${scenarioById[session.scenarioId].title} | Stopped: Both Sides`:`${view==='play'?'Stopped: Both Sides':view==='rights'?'Human and Civil Rights & sources':'About the project'} | Stopped: Both Sides — public perspective`;paired.updateSiteLink(hash);reading.decorate(hash,html);if(position){const element=aboutSectionId(hash)?document.getElementById(aboutSectionId(hash)):rightsTarget(hash);if(element){if(element?.id==='about-review-heading')element.closest('details').open=true;if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}}catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read <a href="https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/">Citizens Information’s guidance</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}}
+  }else if(hash==='rights'||hash.startsWith('rights/')){view='rights';html=rights(hash);}else if(hash==='about'||aboutSectionId(hash)){view='about';html=about(hash);}else{html=paired.landing();}document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});document.title=hash.startsWith('scenario/')?`${scenarioById[session.scenarioId].title} | Stopped: Both Sides`:`${view==='play'?'Stopped: Both Sides':view==='rights'?'Human and Civil Rights & sources':'About the project'} | Stopped: Both Sides — public perspective`;paired.updateSiteLink(hash);reading.decorate(hash,html);if(position){const element=aboutSectionId(hash)?document.getElementById(aboutSectionId(hash)):rightsTarget(hash);if(element){revealAboutTarget(element);element?.scrollIntoView({block:'start',behavior:'instant'});if(focus)focusControl(element);}else focusMain(focus);}}catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read <a href="https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/">Citizens Information’s guidance</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}}
 main.addEventListener('click',event=>{
  const jump=event.target.closest('a[href^="#about/"]');
  const hash=jump?.getAttribute?.('href');
@@ -96,8 +105,7 @@ main.addEventListener('click',event=>{
   const id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
   if(target){
    event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
-   main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
-   if(target.id==='about-review-heading')target.closest('details').open=true;focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
+   jumpAbout(hash.slice(1));return;
   }
  }
  if(paired.handleClick(event))return;const button=event.target.closest('button[data-action]');if(!button)return;switch(button.dataset.action){case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}case 'change':{
@@ -120,7 +128,7 @@ document.documentElement?.addEventListener?.('click',event=>{
   target.scrollIntoView({block:'start',behavior:'instant'});
  }
 });
-window.addEventListener('hashchange',()=>render());
+window.addEventListener('hashchange',()=>{if(!jumpAbout(location.hash.slice(1)))render();});
 await reading.ready;
 // Establish the refresh position without giving static headings keyboard focus.
 // User-initiated route changes still focus their heading through render().

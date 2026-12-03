@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {aboutSectionId,renderAboutRedesign} from '../learning/about-redesign.mjs';
+import {aboutSectionId,renderAboutRedesign,revealAboutTarget} from '../learning/about-redesign.mjs';
 import {redesignCopy,redesignLanguages} from '../locales/redesign-copy.mjs';
 import {loadLanguage,translateText} from '../locales/active-language.mjs';
 
@@ -56,7 +56,8 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  for(const retired of ['about-funding-deliverables','contribution-status','How input could help','What funding could support','In the resource','class="about-using"','Stopped: Both Sides is a working prototype and a foundation for something more ambitious.','By bringing together community experience, specialist expertise, research and creative digital development','We welcome contributors, research partners, community organisations and eligible institutions interested in developing projects','The following work is proposed, not commissioned or completed. Scope, costs and responsibilities would be agreed with partners.','participant research remains outstanding'])assert.ok(!html.includes(retired),retired);
  assert.match(html,/This work has not been commissioned\./);
  assert.match(html,/Working documents for a proposed pilot and independent review\. This prototype has not yet been evaluated with participants\./);
- assert.match(html,/href="#research"><strong>Open the research library<\/strong>/);
+ assert.match(html,/href="#research"><strong>Explore the evidence<\/strong>/);
+ assert.doesNotMatch(html,/Open the research library/);
  for(const label of ['Potential funding pathways','Potential partner organisations','Pilot and governance details'])assert.ok(html.includes(label),label);
  for(const url of fundingURLs)assert.ok(html.includes('href="'+url+'"'),url);
  for(const phrase of ['Traveller and Roma','disability and communication','immigration and border','ethics, safeguarding and data protection','without requiring disclosure of personal encounters','not confirmed funding, current open calls or endorsements'])assert.ok(html.includes(phrase),phrase);
@@ -77,19 +78,46 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.match(html,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software<\/a>/);
  if(role==='garda'){
   assert.match(html,/cannot assess live incidents/);
-  assert.match(html,/should not be used as a staff appraisal/);
+  const companion=html.match(/<details class="about-learning-companion">([\s\S]*?)<\/div><\/details>/)?.[1];
+  assert.ok(companion);
+  assert.equal((companion.match(/<li><strong>/g)||[]).length,3,'retain the three short Garda discussion steps');
+  assert.match(companion,/href="#about\/workshop">Open the optional workshop<\/a>/);
+  assert.doesNotMatch(companion,/fictional or appropriately anonymised examples|staff appraisal|The learning prompts support gathering/);
+  assert.equal((companion.match(/class="source-details"/g)||[]).length,1,'group all companion citations behind one disclosure');
+  assert.match(companion,/<\/ol><\/section>\s*<p>Facilitation guidance/,'no stray content between discussion steps and workshop pointer');
+  for(const id of ['miller','wouters','merla','model','ethics'])assert.match(companion,new RegExp('href="#evidence/'+id+'"'));
  }
+ assert.equal((html.match(/Use fictional or appropriately anonymised examples/g)||[]).length,1,'keep the full facilitation guidance once');
+ assert.equal((html.match(/should not be used as a staff appraisal/g)||[]).length,1);
+ assert.match(html,/<summary id="about-workshop-summary">/);
+ assert.match(html,/gathering and checking information, assessing risk, considering the operational environment and legal powers, comparing options, justifying choices and reviewing action with human rights and ethics/);
+ assert.match(html,/This educational interpretation does not imply official approval\./);
+ assert.equal((html.match(/Members should use the current official model, policy and training in their work\./g)||[]).length,1);
 });
 
 test('About deep routes preserve the established targets and add research and review routes',()=>{
  for(const [slug,id] of [['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']])assert.equal(aboutSectionId('about/'+slug),id);
+ assert.equal(aboutSectionId('about/workshop'),'about-workshop-summary');
+ const html=renderAboutRedesign({activeSection:'about/workshop'}),navigation=html.match(/<nav class="about-section-nav"[\s\S]*?<\/nav>/)[0];
+ assert.equal((navigation.match(/<a /g)||[]).length,6,'the nested workshop route is not an extra top-level section');
+ assert.match(navigation,/href="#about\/research" aria-current="location"/);
  assert.equal(aboutSectionId('about'),null);
  assert.equal(aboutSectionId('about/__proto__'),null);
  assert.equal(aboutSectionId('about/unknown'),null);
 });
 
+test('nested About targets reveal every ancestor without closing unrelated disclosures',()=>{
+ const unrelated={open:true},outer={open:false,parentElement:{closest:()=>null}};
+ const workshop={open:false,parentElement:{closest:()=>outer}};
+ revealAboutTarget({closest:()=>workshop});
+ assert.equal(outer.open,true);
+ assert.equal(workshop.open,true);
+ assert.equal(unrelated.open,true);
+ assert.doesNotThrow(()=>revealAboutTarget(null));
+});
+
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Open the research library','Visit Social Fabric Software',...creatorBio];
+const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);

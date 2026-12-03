@@ -1,13 +1,13 @@
-import {createSiteSearch} from "../search/site-search.mjs?v=civic-redesign-20261129-1";
+import {createSiteSearch} from "../search/site-search.mjs?v=about-disclosure-polish-20261203";
 import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId} from '../learning/about-redesign.mjs?v=about-guide-links-20261203';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=about-disclosure-polish-20261203';
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=initial-language-interaction-20261202';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=about-guide-links-20261203';
+import {createEncounterMode} from '../encounters/ui.mjs?v=about-disclosure-polish-20261203';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -55,6 +55,15 @@ function evidence(open=''){
  </div>`;
 }
 function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'garda',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']}),resume:paired.resumeLink(),returnToSession:returnToSession()});}
+function jumpAbout(hash){
+ if(!main.querySelector?.('.about-redesign'))return false;
+ const id=aboutSectionId(hash)||(hash==='about'?'game-title':null),target=id&&document.getElementById(id);
+ if(!target)return false;
+ revealAboutTarget(target);
+ const current=hash==='about/workshop'?'#about/research':'#'+hash;
+ main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+ target.scrollIntoView({block:'start',behavior:'instant'});focusControl(target);return true;
+}
 function notFound(){return '<div class="content-page"><h1>This page was not found.</h1><p>Choose a situation or explore the evidence library.</p><a class="primary" href="#play">All situations</a></div>';}
 function render(focus=true,{position=focus}={}){
  let html;
@@ -83,7 +92,7 @@ function render(focus=true,{position=focus}={}){
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=`${view==='evidence'?'Evidence & sources':view==='about'?'About the Garda perspective':view==='missing'?'Page not found':hash.startsWith('scenario/')&&session?scenarioById[session.scenarioId].title:'Stopped: Both Sides'} | Stopped: Both Sides — Garda perspective`;
   paired.updateSiteLink(hash);reading.decorate(hash,html);
-  if(position){if(target){const element=document.getElementById(target);if(element?.id==='about-review-heading')element.closest('details').open=true;if(focus)element?.focus({preventScroll:true});element?.scrollIntoView({block:'start',behavior:'instant'});}else focusMain(focus);}
+  if(position){if(target){const element=document.getElementById(target);revealAboutTarget(element);element?.scrollIntoView({block:'start',behavior:'instant'});if(focus)focusControl(element);}else focusMain(focus);}
  }catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf">Garda Decision Making Model</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}
 }
 main.addEventListener('click',event=>{
@@ -93,8 +102,7 @@ main.addEventListener('click',event=>{
   const id=aboutSectionId(hash.slice(1)),target=id&&document.getElementById(id);
   if(target){
    event.preventDefault();if(location.hash!==hash)history.pushState(null,'',hash);
-   main.querySelectorAll('.about-section-nav a').forEach(link=>{if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
-   if(target.id==='about-review-heading')target.closest('details').open=true;focusControl(target);target.scrollIntoView({block:'start',behavior:'instant'});return;
+   jumpAbout(hash.slice(1));return;
   }
  }
  if(paired.handleClick(event))return;
@@ -110,7 +118,7 @@ main.addEventListener('click',event=>{
  }
 });
 document.querySelector('.skip')?.addEventListener('click',event=>{event.preventDefault();main.focus({preventScroll:true});focusPageStart(main,{focus:false});});
-window.addEventListener('hashchange',()=>render());
+window.addEventListener('hashchange',()=>{if(!jumpAbout(location.hash.slice(1)))render();});
 await reading.ready;
 // Establish the refresh position without giving static headings keyboard focus.
 // User-initiated route changes still focus their heading through render().

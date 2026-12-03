@@ -27,7 +27,8 @@ test('Search indexes the consolidated About headings and retains detailed fundin
  for(const siteRole of ['public','garda'])for(const query of [
   'Research and supporting resources','Potential funding pathways',
   'Potential partner organisations','Pilot and governance details',
-  'Research Ireland','safeguarding','AONTAS','Traveller Roma'
+  'Research Ireland','safeguarding','AONTAS','Traveller Roma',
+  'An optional 45-minute workshop','operational environment and legal powers'
  ])assert.ok(searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': '+query);
 });
 

@@ -76,8 +76,10 @@ test('evidence and terminology reuse authored lessons and original sources',()=>
   assert.match(terms,/data-id="garda-supervision"/);
  }
  const home=homeLearningResources();
- assert.match(home,/^<details class="home-learning-resources" aria-labelledby="home-learning-title"><summary>/);
+ assert.match(home,/^<details class="home-learning-resources" aria-labelledby="home-learning-title"><summary class="landing-disclosure-trigger">/);
  assert.doesNotMatch(home,/<details[^>]*\bopen\b/,'the extra home resources start collapsed');
- assert.match(home,/<h2 id="home-learning-title">Choose what you want to understand<\/h2>/);
+ assert.match(home,/<h2 id="home-learning-title">Learning resources<span class="landing-disclosure-caret" aria-hidden="true"><\/span><\/h2>/);
+ assert.match(home,/<span class="home-learning-hint">Pathways, evidence and key terms<\/span><\/summary>/);
+ assert.doesNotMatch(home,/KEEP EXPLORING|Choose what you want to understand/,'the compact summary has one short title and a useful hint');
  for(const route of ['pathways','research','terms'])assert.equal((home.match(new RegExp('href="#'+route+'"','g'))||[]).length,1);
 });

@@ -24,6 +24,8 @@ for(const path of ['./','garda/']){
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const width of [320,390]){
    await page.setViewportSize({width,height:844});
+   // Each viewport starts a fresh visit; hash-only About jumps preserve panels.
+   await page.goto('about:blank');
    await page.goto(path+'?lang=en#about');
    const navigation=page.locator('.about-section-nav');
    await expect(navigation.getByText('On this page',{exact:true})).toBeVisible();
@@ -62,7 +64,7 @@ for(const path of ['./','garda/']){
    expect(await pilot.evaluate(panel=>panel.querySelector('.contribution-content > p').getBoundingClientRect().top-panel.querySelector(':scope > summary').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(8);
    await expect(pilot).toContainText('This work has not been commissioned.');
    await expect(page.locator('.about-section-heading > p')).toContainText('This prototype has not yet been evaluated with participants.');
-   await expect(page.locator('.about-research-link')).toHaveText('Open the research library');
+   await expect(page.locator('.about-research-link')).toHaveText('Explore the evidence');
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
    if(testInfo.project.name==='chromium')await testInfo.attach('mobile-'+width+'-opened-pilot',{body:await page.screenshot(),contentType:'image/png'});
   }
@@ -122,6 +124,65 @@ for(const path of ['./','garda/']){
   }
  });
 
+ test(path+' workshop links reveal their native summary and retain About state through history',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(path+'?lang=en#about/learning');
+  const original=await page.locator('.about-redesign').elementHandle();
+  await page.locator('.pilot-disclosure > summary').press('Enter');
+  const workshop=page.locator('#about-workshop-summary');
+  const expectWorkshop=async()=>{
+   await expect(page).toHaveURL(/#about\/workshop$/);
+   await expect(workshop).toBeFocused();
+   await expect(workshop.locator('..')).toHaveAttribute('open','');
+   await expect(page.locator('.learning-disclosure')).toHaveAttribute('open','');
+   await expect(workshop).toBeInViewport();
+   expect(await workshop.evaluate(summary=>{
+    const header=document.querySelector('.header'),position=header&&getComputedStyle(header).position;
+    const bottom=header&&['sticky','-webkit-sticky','fixed'].includes(position)?Math.max(0,header.getBoundingClientRect().bottom):0;
+    return summary.getBoundingClientRect().top>=bottom+8;
+   })).toBe(true);
+   await expect(page.locator('.about-section-nav a')).toHaveCount(6);
+   await expect(page.locator('.about-section-nav a[href="#about/research"]')).toHaveAttribute('aria-current','location');
+  };
+  if(path==='garda/'){
+   const companion=page.locator('.about-learning-companion');
+   await companion.locator(':scope > summary').press('Enter');
+   await expect(companion.locator('.discussion-steps > li')).toHaveCount(3);
+   await expect(companion.locator('a[href^="#evidence/"]')).toHaveCount(5);
+   await expect(companion).not.toContainText('fictional or appropriately anonymised examples');
+   await expect(companion).not.toContainText('staff appraisal');
+   await companion.locator('a[href="#about/workshop"]').press('Enter');
+  }else await page.evaluate(()=>{location.hash='about/workshop';});
+  await expectWorkshop();
+  expect(await original.evaluate(element=>element.isConnected)).toBe(true);
+  await expect(page.locator('.pilot-disclosure')).toHaveAttribute('open','');
+  await expect(page.locator('.learning-principles')).toContainText('This activity should not be used as a staff appraisal.');
+  await expect(page.getByText('Members should use the current official model, policy and training in their work.',{exact:true})).toHaveCount(1);
+  await page.goBack();
+  await expect(page).toHaveURL(/#about\/learning$/);
+  await expect(page.locator('#learning-heading')).toBeFocused();
+  await expect(page.locator('.pilot-disclosure')).toHaveAttribute('open','');
+  await expect(workshop.locator('..')).toHaveAttribute('open','');
+  expect(await original.evaluate(element=>element.isConnected)).toBe(true);
+  await page.goForward();
+  await expectWorkshop();
+  if(path==='garda/'){
+   await workshop.press('Space');
+   await expect(workshop.locator('..')).not.toHaveAttribute('open','');
+   await page.locator('.about-learning-companion a[href="#about/workshop"]').press('Enter');
+   await expectWorkshop();
+  }
+  await page.goto('about:blank');
+  await page.goto(path+'?lang=en#about/workshop');
+  await expectWorkshop();
+  await expect(page.locator('.pilot-disclosure')).not.toHaveAttribute('open','');
+  await page.reload();
+  await expect(workshop).toBeVisible();
+  await expect(workshop.locator('..')).toHaveAttribute('open','');
+  await expect(page.locator('.learning-disclosure')).toHaveAttribute('open','');
+ });
+
  test(path+' visible content fits enlarged Arabic and French layouts',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const language of ['ar','fr']){
@@ -133,7 +194,12 @@ for(const path of ['./','garda/']){
    await expect(page.locator('.contribution-link a')).toHaveAccessibleName(translateText('Visit Social Fabric Software',language)+' ('+translateText('opens in a new tab',language)+')');
    await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy'].map(label=>translateText(label,language)));
    await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.',language));
-   await expect(page.locator('.about-research-link')).toHaveText(translateText('Open the research library',language));
+   await expect(page.locator('.about-research-link')).toHaveText(translateText('Explore the evidence',language));
+   const companionURL=await page.locator('[data-site-switch]').getAttribute('href');
+   expect(new URL(companionURL,page.url()).searchParams.get('lang')).toBe(language);
+   await page.locator('.about-section-nav a[href="#about/research"]').press('Enter');
+   await expect(page.locator('#about-resource-heading')).toBeFocused();
+   await expect(page.locator('[data-site-switch]')).toHaveAttribute('href',companionURL);
    await page.evaluate(()=>{
     document.documentElement.style.setProperty('--reading-size','200%');
     document.documentElement.classList.add('reading-spacious','contrast-high');

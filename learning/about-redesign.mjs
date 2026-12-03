@@ -2,7 +2,7 @@ import {encounters,references,stageCount} from '../encounters/catalog.mjs?v=site
 import {characters} from '../encounters/characters.mjs?v=redesign-20261128';
 import {languages} from '../locales/languages.mjs';
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=about-guide-links-20261203';
+import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=about-disclosure-polish-20261203';
 
 // This destination and its email link were verified in the creator's public
 // portfolio. Opening it is an invitation; the website sends no enquiry itself.
@@ -21,9 +21,14 @@ const aboutSections=[
  ['privacy','about-review-heading','Review & privacy']
 ];
 export function aboutSectionId(hash){
+ if(hash==='about/workshop')return 'about-workshop-summary';
  return aboutSections.find(([slug])=>hash==='about/'+slug)?.[1]||null;
 }
+export function revealAboutTarget(target){
+ for(let panel=target?.closest?.('details');panel;panel=panel.parentElement?.closest?.('details'))panel.open=true;
+}
 function aboutNavigation(active){
+ if(active==='about/workshop')active='about/research';
  return `<nav class="about-section-nav" aria-labelledby="about-navigation-label"><p id="about-navigation-label">On this page</p><div class="about-section-links">${aboutSections.map(([slug,,label])=>`<a href="#about/${slug}"${active==='about/'+slug?' aria-current="location"':''}>${esc(label)}</a>`).join('')}</div></nav>`;
 }
 const resources=[
@@ -46,7 +51,7 @@ function catalogue(){
 function resourceShelf(){
  return `<section class="about-resource-section" aria-labelledby="about-resource-heading">
   <div class="about-section-heading"><h2 id="about-resource-heading">Research and supporting resources</h2><p>Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.</p></div>
-  <a class="about-research-link" href="#research"><strong>Open the research library</strong></a>
+  <a class="about-research-link" href="#research"><strong>Explore the evidence</strong></a>
   ${researchAbout()}
   ${partnershipEvidence()}
   <details class="about-materials-disclosure"><summary>Practical documents</summary><div class="about-resource-grid">${resources.map(([file,title,description])=>`<a class="about-resource-card" href="${esc(new URL('../docs/redesign-v2/'+file,import.meta.url).href)}" download="Stopped-Both-Sides-${file}"><h3>${title}</h3><p>${description}</p><span class="about-resource-action">Download</span><span class="about-resource-format" lang="en-IE" dir="ltr" data-no-translate>English · Markdown</span></a>`).join('')}</div></details>
@@ -62,8 +67,8 @@ function gardaCompanion(){
  return `<details class="about-learning-companion"><summary>A learning companion</summary><div class="about-garda-guidance">
   <p>This independent prototype is for reflection between encounters. It cannot assess live incidents, provide operational authorisation or certify that a Garda’s decisions are free from bias.</p>
   <p>The Irish examples include section 23 of the Misuse of Drugs Act and the distinction between voluntary enquiries and specific legal demands. Other powers, case law, urgent threats, custody and search procedures need their own current professional guidance.</p>
-  <section><h3>Use it in a short learning discussion</h3><ol class="discussion-steps"><li><strong>Explore one situation.</strong> Say which facts matter before looking at the feedback.</li><li><strong>Compare the reasoning.</strong> Discuss the grounds, alternative explanations, identity cues and the person’s experience.</li><li><strong>Return later.</strong> Revisit the situation and consider one practical question for briefing or supervision.</li></ol><p>Facilitators should use fictional or appropriately anonymised examples and make room for disagreement supported by law and evidence. The activity should not be used as a staff appraisal.</p>${gardaSourceLinks(['miller','wouters','merla'])}</section>
-  <section><h3>Connected to the Garda Decision Making Model</h3><p>The learning prompts support gathering and checking information, assessing risk, considering the operational environment and legal powers, comparing options, and reviewing action. Human rights and ethics run through the decision.</p><p>This is an educational interpretation of the public framework. Members should use the current official model, policy and training in their work.</p>${gardaSourceLinks(['model','ethics'])}</section>
+  <section><h3>Use it in a short learning discussion</h3><ol class="discussion-steps"><li><strong>Explore one situation.</strong> Say which facts matter before looking at the feedback.</li><li><strong>Compare the reasoning.</strong> Discuss the grounds, alternative explanations, identity cues and the person’s experience.</li><li><strong>Return later.</strong> Revisit the situation and consider one practical question for briefing or supervision.</li></ol></section>
+  <p>Facilitation guidance and the Garda Decision Making Model are covered in the workshop.</p><a class="text-button" href="#about/workshop">Open the optional workshop</a>${gardaSourceLinks(['miller','wouters','merla','model','ethics'])}
  </div></details>`;
 }
 
