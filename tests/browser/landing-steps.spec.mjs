@@ -26,10 +26,11 @@ for(const path of paths){
   await expect(content.locator(':scope > p')).toHaveText('Make choices in one role and review what you learned.');
   await expect(dropdown).not.toHaveAttribute('open','');
   await expect(content).toBeHidden();
+  await expect(page.locator('.home-learning-resources > summary.landing-disclosure-trigger').getByRole('heading',{name:'Learning resources',exact:true})).toBeVisible();
   for(const width of [390,1366]){
    await page.setViewportSize({width,height:900});
    await expect.poll(()=>page.locator('summary.landing-disclosure-trigger').evaluateAll(triggers=>{
-    if(triggers.length!==4)return false;
+    if(triggers.length!==5)return false;
     const first=triggers[0].getBoundingClientRect();
     return triggers.every(trigger=>{
      const bounds=trigger.getBoundingClientRect();

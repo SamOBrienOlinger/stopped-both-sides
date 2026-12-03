@@ -30,7 +30,7 @@
 .terms-list dd{margin:0}.terms-list dd p{line-height:1.7}
 .terms-list dd details{margin-block:1rem}.terms-list summary{font-weight:700;cursor:pointer;padding-block:.55rem}
 .terms-list ul{padding-inline-start:1.4rem;overflow-wrap:anywhere}
-.home-learning-resources{--edge:#ced9df;--paper:var(--sbs-surface,#fff);min-inline-size:0;max-inline-size:68rem;margin:0 auto 1.5rem;padding:0;border:1px solid var(--edge);border-radius:1rem;background:var(--paper);color:var(--ink);box-shadow:none;overflow-wrap:anywhere}
+.home-learning-resources{--edge:#ced9df;--paper:var(--sbs-surface,#fff);min-inline-size:0;max-inline-size:none;margin:0 auto 1.5rem;padding:0;border:1px solid var(--edge);border-radius:1rem;background:var(--paper);color:var(--ink);box-shadow:none;overflow-wrap:anywhere}
 .home-learning-resources>.landing-disclosure-trigger{min-block-size:3.5rem;padding:1.25rem}
 .home-learning-resources>.landing-disclosure-trigger h2{margin:0;font-size:clamp(1.25rem,2vw,1.7rem);color:var(--ink)}
 .home-learning-hint{display:block;margin-block-start:.25rem;font-size:.9375rem;line-height:1.5;color:var(--sbs-muted)}

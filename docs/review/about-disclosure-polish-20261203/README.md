@@ -7,6 +7,7 @@ Proposed changes for both public and Garda variants. These captures show the dra
 - The Garda companion retains its operational and legal limitations and three discussion steps. Detailed facilitation and Decision Making Model guidance lives once in the optional workshop. One evidence disclosure retains all five companion citations.
 - `#about/workshop` opens both containing disclosures, focuses the workshop summary and preserves other open About disclosures. Direct visits, reloads and Back/Forward are covered.
 - Saved progress keeps the decision label and number together while the surrounding metadata can wrap.
+- The initial homepage handoff preserves the current viewport once, preventing WebKit from shifting the native Back position as the finished content replaces the loading view. Existing strict restoration checks remain in place.
 - All five new interface phrases have working translations in the eight non-English languages. Existing translated labels are reused.
 
 ## Mobile evidence

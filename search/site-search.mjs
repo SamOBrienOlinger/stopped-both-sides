@@ -1,6 +1,6 @@
 import {encounters,references} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {accessibilityPage} from '../accessibility/ui.mjs?v=civic-redesign-20261129-1';
+import {accessibilityPage} from '../accessibility/ui.mjs?v=about-disclosure-polish-20261203';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
 import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
 import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=about-disclosure-polish-20261203';
