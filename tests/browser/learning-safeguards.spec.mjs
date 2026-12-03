@@ -55,10 +55,36 @@ for(const role of ['public','garda'])for(const {language,width,large} of profile
  await expect(help.locator('.role-scores')).toBeVisible();
  await expect(help.locator('.role-score')).toHaveCount(2);
  await expect(help).toContainText(t('Read the explanation after each choice. Its source links show where the information comes from.'));
- await expect.poll(()=>help.locator('.learning-safeguards li,.learning-safeguards strong').evaluateAll(elements=>elements.every(element=>{
-  const box=element.getBoundingClientRect();return box.left>=-1&&box.right<=document.documentElement.clientWidth+1&&element.scrollWidth<=element.clientWidth+2;
- }))).toBe(true);
- await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+ await expect.poll(()=>help.locator('.learning-safeguards > li').evaluateAll(items=>{
+  const violations=[],viewport=document.documentElement.clientWidth;
+  const bounds=box=>({left:box.left,right:box.right,top:box.top,bottom:box.bottom});
+  for(const [itemIndex,item] of items.entries()){
+   const box=item.getBoundingClientRect(),parent=item.parentElement.getBoundingClientRect(),style=getComputedStyle(item);
+   const content={left:box.left+(parseFloat(style.borderLeftWidth)||0)+(parseFloat(style.paddingLeft)||0),right:box.right-(parseFloat(style.borderRightWidth)||0)-(parseFloat(style.paddingRight)||0),top:box.top,bottom:box.bottom};
+   const reasons=[];
+   if(box.left< -1||box.right>viewport+1)reasons.push('outside viewport');
+   if(box.left<parent.left-1||box.right>parent.right+1)reasons.push('outside list');
+   if(item.scrollWidth>item.clientWidth+2)reasons.push('list item scroll overflow');
+   if(reasons.length)violations.push({kind:'list item',itemIndex,reasons,box:bounds(box),parent:bounds(parent),viewport,scrollWidth:item.scrollWidth,clientWidth:item.clientWidth,text:item.textContent.slice(0,120)});
+   for(const strong of item.querySelectorAll('strong')){
+    // Firefox may expose zero clientWidth for a legitimate inline element.
+    // Its separate wrapped line fragments are the actual layout constraint.
+    const fragments=[...strong.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);
+    if(!fragments.length)violations.push({kind:'missing lead fragments',itemIndex,text:strong.textContent});
+    for(const [fragmentIndex,fragment] of fragments.entries()){
+     const reasons=[];
+     if(fragment.left< -1||fragment.right>viewport+1)reasons.push('outside viewport');
+     if(fragment.left<content.left-2||fragment.right>content.right+2||fragment.top<content.top-2||fragment.bottom>content.bottom+2)reasons.push('outside list item content');
+     if(reasons.length)violations.push({kind:'lead fragment',itemIndex,fragmentIndex,reasons,box:bounds(fragment),content,viewport,text:strong.textContent});
+    }
+   }
+  }
+  return violations;
+ })).toEqual([]);
+ await expect.poll(()=>page.evaluate(()=>{
+  const root=document.documentElement;
+  return root.scrollWidth>root.clientWidth+2?[{kind:'page overflow',scrollWidth:root.scrollWidth,clientWidth:root.clientWidth}]:[];
+ })).toEqual([]);
  await help.screenshot({path:testInfo.outputPath(role+'-'+language+'-help-mobile.png'),animations:'disabled'});
  await page.keyboard.press('Space');
  await expect(help).not.toHaveAttribute('open','');
