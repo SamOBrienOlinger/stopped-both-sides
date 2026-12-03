@@ -12,6 +12,32 @@ const test=base.extend({
  deviceScaleFactor:2,
  userAgent:async({browserName},use)=>use(devices[browserName==='webkit'?'iPhone 13':'Pixel 5'].userAgent)
 });
+// Only these two resize-isolation checks disable Firefox's native anchoring.
+// A separate launch keeps every history/refresh and other mobile case native.
+// Keep the same mobile context options and retain useful failure artifacts.
+const headerResizeTest=test.extend({
+ page:async({page,browserName,playwright,contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent},use,testInfo)=>{
+  if(browserName!=='firefox'){await use(page);return;}
+  const browser=await playwright.firefox.launch({firefoxUserPrefs:{'layout.css.scroll-anchoring.enabled':false}});
+  let isolatedPage;
+  try{
+   const context=await browser.newContext({...contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent});
+   isolatedPage=await context.newPage();
+   // The runner automatically traces this context under retain-on-failure.
+   testInfo.annotations.push({type:'native-scroll-anchoring',description:'Disabled only for this application resize-isolation check.'});
+   await use(isolatedPage);
+  }
+  finally{
+   try{
+    if(isolatedPage&&testInfo.status!==testInfo.expectedStatus){
+     const screenshot=testInfo.outputPath('header-resize-firefox.png');
+     await isolatedPage.screenshot({path:screenshot});
+     await testInfo.attach('header-resize-firefox',{path:screenshot,contentType:'image/png'});
+    }
+   }finally{await browser.close();}
+  }
+ }
+});
 const cast={public:'public-2',garda:'garda-5'};
 const observationKey='sitewide-render-observation',seedKey='sitewide-render-seeded';
 const departureKey='sitewide-render-departure';
@@ -521,7 +547,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   expect(await focused.evaluate(element=>parseFloat(getComputedStyle(element).outlineWidth))).toBeGreaterThan(0);
  });
 
- test(role+' changing header size preserves the reading position and keeps a focused control visible',async({page})=>{
+ headerResizeTest(role+' changing header size preserves the reading position and keeps a focused control visible',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(path+'?lang=en#play');
