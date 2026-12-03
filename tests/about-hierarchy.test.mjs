@@ -11,6 +11,10 @@ const fundingURLs=[
  'https://rethinkireland.ie/our-funds/',
  'https://www.communityfoundation.ie/apply-for-funding/'
 ];
+const creatorBio=[
+ 'Stopped: Both Sides was created by Sam O’Brien-Olinger of Social Fabric Software.',
+ 'His work combines software development and social research, drawing on experience in policing research, public policy and community development.'
+];
 
 for(const role of ['public','garda'])test(role+' About consolidates development opportunities and preserves unique supporting material',()=>{
  const html=renderAboutRedesign({siteRole:role,activeSection:'about/collaboration'});
@@ -24,10 +28,16 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.equal((html.match(/class="learning-goal learning-goal--/g)||[]).length,4);
  assert.doesNotMatch(html,/class="learning-context"|class="learning-safeguards"/,'full learning safeguards belong in the in-game help disclosure');
  assert.doesNotMatch(html,/Considering both sides does not imply equal powers, equal responsibility or equal blame\./);
- assert.match(html,/href="#about\/collaboration">Work with us/);
+ assert.match(html,/href="#about\/collaboration">Collaboration &(?:amp;)? funding<\/a>/);
  assert.match(html,/href="#about\/collaboration" aria-current="location"/);
  const navigation=html.match(/<nav class="about-section-nav"[\s\S]*?<\/nav>/)?.[0];
  assert.ok(navigation,'section navigation is present');
+ const guide=html.match(/<div class="about-first-guide">[\s\S]*?<\/section>\s*<\/div>/)?.[0];
+ assert.ok(guide,'the first-time guide is present');
+ assert.equal((html.match(/class="about-first-guide"/g)||[]).length,1,'the guide is moved, not copied');
+ assert.match(guide,/<h2 id="first-time-guide-heading">First-time user guide<\/h2>/);
+ assert.ok(html.indexOf(guide)<html.indexOf('class="learning-section"'),'the guide belongs to the opening section');
+ assert.ok(html.slice(html.indexOf(guide)+guide.length).trimStart().startsWith('<nav class="about-section-nav"'),'the guide immediately precedes the section navigation');
  assert.match(navigation,/<p id="about-navigation-label"[^>]*>On this page<\/p>/);
  assert.ok(html.indexOf(navigation)<html.indexOf('class="about-catalogue"'),'section shortcuts precede the catalogue');
  for(const [slug,label] of [['purpose','Purpose'],['learning','Learning'],['collaboration','Collaboration'],['research','Research'],['creator','Creator'],['privacy','Review &amp; privacy']]){
@@ -60,6 +70,11 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.match(html,/Hosting providers may keep standard access logs/);
  assert.match(html,/has not been signed off by a practising solicitor/);
  assert.match(html,/https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact/);
+ const creator=html.match(/<section class="about-creator"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(creator,'the creator biography remains available');
+ for(const paragraph of creatorBio)assert.ok(creator.includes('<p>'+paragraph+'</p>'),paragraph);
+ assert.equal((creator.match(/<p\b/g)||[]).length,3,'two biography paragraphs and one website link');
+ assert.match(html,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software<\/a>/);
  if(role==='garda'){
   assert.match(html,/cannot assess live incidents/);
   assert.match(html,/should not be used as a staff appraisal/);
@@ -74,7 +89,7 @@ test('About deep routes preserve the established targets and add research and re
 });
 
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Open the research library'];
+const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Open the research library','Visit Social Fabric Software',...creatorBio];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);

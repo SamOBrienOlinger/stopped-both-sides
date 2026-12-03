@@ -69,7 +69,7 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   expect(new URL(page.url()).hash).toBe('#about');
   const layout=await page.evaluate(()=>({
    width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
-   clipped:[...document.querySelectorAll('.learning-section :is(p,h2,h3,summary,li,dd),.about-resource-section :is(p,h2,h3,summary,li,dd)')]
+   clipped:[...document.querySelectorAll('.learning-section :is(p,h2,h3,summary,li,dd),.about-first-guide :is(p,h2,h3,summary,li,dd),.about-resource-section :is(p,h2,h3,summary,li,dd)')]
     .filter(element=>element.getClientRects().length&&element.scrollWidth>element.clientWidth+2)
     .map(element=>element.textContent.slice(0,80)),
    targets:[...document.querySelectorAll('.learning-disclosure>summary,.learning-panel>summary')].map(element=>element.getBoundingClientRect().height)

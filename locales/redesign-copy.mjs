@@ -1,4 +1,4 @@
-import {aboutRows} from './about-copy.mjs?v=about-consolidation-20261201';
+import {aboutRows} from './about-copy.mjs?v=about-guide-links-20261203';
 import {supportRows} from './support-copy.mjs?v=source-cards-20261202';
 import {learningSafeguardRows} from './learning-safeguards-copy.mjs?v=learning-safeguards-20261203';
 // Working UI translations. Authored legal explanations and their established

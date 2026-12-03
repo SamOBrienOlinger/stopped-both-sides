@@ -1,8 +1,23 @@
 import {test,expect} from '@playwright/test';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
+import {startEncounter,answer,continueEncounter} from '../../encounters/engine.mjs?v=redesign-20261128';
+import {emptyProgress,recordProgress,packProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
 
 const sections=['about-purpose','learning-section','about-partnership','about-resource-section','about-creator','privacy-disclosure'];
 const routes=[['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']];
+function contrast([foreground,background]){
+ const linear=channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
+ const luminance=colour=>colour.match(/\d+/g).slice(0,3).map(value=>linear(Number(value)/255))
+  .reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+ const values=[luminance(foreground),luminance(background)].sort((a,b)=>b-a);
+ return (values[0]+.05)/(values[1]+.05);
+}
+function resumeAndRecap(role){
+ let completed=startEncounter('public-street',role==='public'?'garda':'public');
+ for(let step=0;!completed.complete&&step<20;step++)completed=continueEncounter(answer(completed,0));
+ expect(completed.complete).toBe(true);
+ return packProgress(recordProgress(recordProgress(emptyProgress(),completed),startEncounter('public-street',role)));
+}
 
 for(const path of ['./','garda/']){
  test(path+' mobile About keeps shortcuts compact and contact near its invitation',async({page},testInfo)=>{
@@ -29,7 +44,7 @@ for(const path of ['./','garda/']){
     await navigation.scrollIntoViewIfNeeded();
     await testInfo.attach('mobile-'+width+'-section-shortcuts',{body:await page.screenshot(),contentType:'image/png'});
    }
-   await page.getByRole('link',{name:'Work with us',exact:true}).press('Enter');
+   await page.getByRole('link',{name:'Collaboration & funding',exact:true}).press('Enter');
    await expect(page.locator('#partnership-heading')).toBeFocused();
    await expect(page.locator('.partnership-overview > p')).toHaveCount(1);
    const contact=page.locator('.about-collaboration-action > a');
@@ -56,18 +71,26 @@ for(const path of ['./','garda/']){
  test(path+' About has six sections, independent disclosures and persistent keyboard navigation',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
+  const role=path==='garda/'?'garda':'public';
+  await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:progressStorageKey(role),value:resumeAndRecap(role)});
   await page.goto(path+'?lang=en#about');
   const top=page.locator('.about-redesign > section, .about-redesign > details');
   expect(await top.evaluateAll((elements,names)=>elements.map(element=>names.find(name=>element.classList.contains(name))),sections)).toEqual(sections);
   await expect(page.locator('.about-opening .about-overview p')).toHaveCount(2);
   await expect(page.locator('.about-purpose .about-catalogue')).toBeVisible();
   await expect(page.locator('.learning-section .learning-goal')).toHaveCount(4);
-  await expect(page.locator('.learning-section .first-time-guide')).toBeVisible();
+  await expect(page.locator('.learning-section .flow-save')).toHaveCount(2);
+  await expect(page.locator('.learning-section .first-time-guide')).toHaveCount(0);
+  await expect(page.locator('.first-time-guide')).toHaveCount(1);
+  const guide=page.locator('.about-purpose > .about-first-guide');
+  await expect(guide).toBeVisible();
+  await expect(guide.getByRole('heading',{name:'First-time user guide',level:2})).toBeVisible();
+  expect(await guide.evaluate(element=>element.nextElementSibling?.matches('nav.about-section-nav'))).toBe(true);
   await expect(page.locator('.about-section-nav a')).toHaveCount(6);
   // Firefox reports no client box for an inline heading inside summary.
   // Keep the native disclosure's heading bounded at every reading size.
   expect(await page.locator('#about-review-heading').evaluate(heading=>heading.clientWidth>0&&heading.scrollWidth<=heading.clientWidth+2)).toBe(true);
-  await page.getByRole('link',{name:'Work with us',exact:true}).press('Enter');
+  await page.getByRole('link',{name:'Collaboration & funding',exact:true}).press('Enter');
   await expect(page).toHaveURL(/#about\/collaboration$/);
   await expect(page.locator('#partnership-heading')).toBeFocused();
   await expect(page.locator('#partnership-heading')).toBeInViewport();
@@ -106,6 +129,8 @@ for(const path of ['./','garda/']){
    await page.goto(path+'?lang='+language+'#about/collaboration');
    await expect(page.locator('#partnership-heading')).toHaveText(translateText('Collaboration & funding',language));
    await expect(page.locator('#about-navigation-label')).toHaveText(translateText('On this page',language));
+   await expect(page.locator('.about-purpose-actions a[href="#about/collaboration"]')).toHaveText(translateText('Collaboration & funding',language));
+   await expect(page.locator('.contribution-link a')).toHaveAccessibleName(translateText('Visit Social Fabric Software',language)+' ('+translateText('opens in a new tab',language)+')');
    await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy'].map(label=>translateText(label,language)));
    await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.',language));
    await expect(page.locator('.about-research-link')).toHaveText(translateText('Open the research library',language));
@@ -113,6 +138,10 @@ for(const path of ['./','garda/']){
     document.documentElement.style.setProperty('--reading-size','200%');
     document.documentElement.classList.add('reading-spacious','contrast-high');
    });
+   const primaryColours=await page.locator('.about-purpose-actions a.primary:not(.secondary)').evaluate(button=>{
+    const style=getComputedStyle(button);return [style.color,style.backgroundColor];
+   });
+   expect(contrast(primaryColours),`${language} primary action contrast: ${primaryColours.join(' on ')}`).toBeGreaterThanOrEqual(4.5);
    for(const width of [280,320,390,768,1366]){
     await page.setViewportSize({width,height:900});
     if(width<=390){

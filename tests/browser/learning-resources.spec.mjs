@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {decodeState} from '../../encounters/engine.mjs';
 import {pathways} from '../../learning/pathways-data.mjs?v=civic-redesign-20261129-1';
 import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 const ready=async page=>{
  await expect(page.locator('#loading')).toHaveCount(0);
@@ -12,6 +13,41 @@ const records=page=>page.evaluate(()=>Object.fromEntries(Object.entries(localSto
 
 for(const siteRole of ['public','garda']){
  const base=siteRole==='garda'?'garda/':'';
+ test(`${siteRole}: Keep exploring opens by keyboard and preserves all resource destinations`,async({page})=>{
+  await page.setViewportSize({width:320,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for(const language of ['en','fr','ar']){
+   await loadLanguage(language);
+   await page.goto(`${base}?lang=${language}#play`);await ready(page);
+   const disclosure=page.locator('details.home-learning-resources'),summary=disclosure.locator(':scope > summary');
+   await expect(disclosure).not.toHaveAttribute('open','');
+   await expect(summary.locator('#home-learning-title')).toHaveText(translateText('Choose what you want to understand',language));
+   await expect(disclosure.locator('.home-learning-links a:visible')).toHaveCount(0);
+   await summary.focus();await page.keyboard.press('Enter');
+   await expect(disclosure).toHaveAttribute('open','');await expect(summary).toBeFocused();
+   const links=disclosure.locator('.home-learning-links a');
+   await expect(links).toHaveCount(3);
+   expect(await links.evaluateAll(elements=>elements.map(link=>link.getAttribute('href')))).toEqual(['#pathways','#research','#terms']);
+   await expect(links.first()).toBeVisible();
+   await page.evaluate(()=>{document.documentElement.style.setProperty('--reading-size','200%');document.documentElement.classList.add('reading-spacious','contrast-high');});
+   expect(await disclosure.evaluate(element=>{
+    const root=document.documentElement,elements=[element,element.querySelector('summary'),...element.querySelectorAll('.home-learning-links a')];
+    return root.scrollWidth<=root.clientWidth+2&&elements.every(node=>{
+     const bounds=node.getBoundingClientRect();return bounds.left>=-1&&bounds.right<=root.clientWidth+1&&node.scrollWidth<=node.clientWidth+2;
+    });
+   })).toBe(true);
+   await summary.press('Space');await expect(disclosure).not.toHaveAttribute('open','');await expect(summary).toBeFocused();
+   await expect(links.first()).toBeHidden();
+  }
+  for(const route of ['pathways','research','terms']){
+   await page.goto(`${base}?lang=en#play`);await ready(page);
+   await page.locator('.home-learning-resources > summary').press('Enter');
+   await page.locator('.home-learning-links a[href="#'+route+'"]').press('Enter');
+   await expect(page).toHaveURL(new RegExp('#'+route+'$'));await ready(page);
+   await expect(page.locator('.learning-page h1')).toBeFocused();
+  }
+ });
+
  test(`${siteRole}: pathways resume an existing decision and preserve their return route`,async({page})=>{
   await page.setViewportSize({width:390,height:844});
   for(const pathway of pathways){

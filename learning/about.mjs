@@ -124,7 +124,7 @@ export function firstTimeGuide() {
  const pdf=new URL('../docs/user-guide/stopped-both-sides-user-flow.pdf?v=mobile-roles-20261127',import.meta.url).href;
  const preview=new URL('../docs/user-guide/stopped-both-sides-user-flow.png?v=mobile-roles-20261127',import.meta.url).href;
  return `<section class="info-block first-time-guide" aria-labelledby="first-time-guide-heading">
-  <h3 id="first-time-guide-heading">First-time user guide</h3>
+  <h2 id="first-time-guide-heading">First-time user guide</h2>
   <div class="guide-layout">
    <a class="guide-thumbnail" href="${pdf}" target="_blank" rel="noopener noreferrer" aria-labelledby="guide-open-label first-time-guide-heading">
     <span class="guide-preview"><img src="${preview}" width="1400" height="5943" alt="Preview of the first-time user guide" loading="lazy" decoding="async"></span>
