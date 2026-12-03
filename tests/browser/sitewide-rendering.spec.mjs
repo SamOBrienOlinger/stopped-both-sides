@@ -532,9 +532,13 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   const heading=page.locator('#main h1'),header=page.locator('.header');
   await expect(heading).toBeFocused();
   await page.evaluate(()=>document.fonts.ready);
-  // The reader controls the scroll position. Disable native anchoring so a
-  // browser correction cannot mask the application's resize behavior.
-  await page.evaluate(()=>{document.documentElement.style.overflowAnchor='none';});
+  // The reader controls the scroll position. Disable native anchoring across
+  // both viewport surfaces: Chromium and Firefox can still anchor body content
+  // when only html opts out. This isolates the application's resize repair.
+  await page.evaluate(()=>{
+   for(const surface of [document.documentElement,document.body])surface.style.overflowAnchor='none';
+   document.body.getBoundingClientRect();
+  });
   const growHeader=async()=>{
    // Compact headers can keep their height as text scales. Grow the actual
    // observed element and wait for the application's ResizeObserver to run.
@@ -555,7 +559,14 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   expect(before).toBeGreaterThan(20);
   await growHeader();
   await expect(heading).toBeFocused();
-  expect(Math.abs(await page.evaluate(()=>scrollY)-before),'a previously focused route heading must not pull back the reader').toBeLessThanOrEqual(2);
+  const readingPosition=await page.evaluate(()=>{
+   const header=document.querySelector('.header'),focused=document.activeElement;
+   const box=header.getBoundingClientRect();
+   return {scrollY,header:{position:getComputedStyle(header).position,height:box.height,top:box.top,bottom:box.bottom},
+    focused:{tag:focused?.tagName,id:focused?.id,tabIndex:focused?.tabIndex},
+    anchoring:{html:getComputedStyle(document.documentElement).overflowAnchor,body:getComputedStyle(document.body).overflowAnchor}};
+  });
+  expect(Math.abs(readingPosition.scrollY-before),'a previously focused route heading must not pull back the reader: '+JSON.stringify({before,...readingPosition})).toBeLessThanOrEqual(2);
 
   const disclosure=page.locator('.learning-disclosure');
   const control=disclosure.locator(':scope > summary');
