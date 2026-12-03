@@ -35,7 +35,7 @@
 #main .about-redesign .learning-goal {padding:clamp(.85rem,2vw,1.25rem);box-shadow:none}
 #main .about-redesign .learning-context {padding-block:1rem}
 #main .about-redesign>.learning-section>:is(p,.resume-link) {margin-inline:var(--about-inset)}
-.about-first-guide {margin:0 var(--about-inset) 1rem}
+.about-first-guide {margin:1rem var(--about-inset)}
 #main .about-first-guide .first-time-guide {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin:0;padding:.875rem;border-radius:.75rem;box-shadow:none;background:var(--sbs-surface,#fff)}
 #main .about-first-guide h3 {margin:0;font-size:1.125rem;line-height:1.4}
 #main .about-first-guide .guide-layout {display:block;margin:0}

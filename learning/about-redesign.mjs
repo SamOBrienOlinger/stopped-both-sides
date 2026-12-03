@@ -2,7 +2,7 @@ import {encounters,references,stageCount} from '../encounters/catalog.mjs?v=site
 import {characters} from '../encounters/characters.mjs?v=redesign-20261128';
 import {languages} from '../locales/languages.mjs';
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=mobile-grounded-20261127';
+import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=learning-safeguards-20261203';
 
 // This destination and its email link were verified in the creator's public
 // portfolio. Opening it is an invitation; the website sends no enquiry itself.

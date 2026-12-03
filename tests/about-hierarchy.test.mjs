@@ -20,6 +20,10 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
   assert.ok(at>previous,name+' in the correct order');previous=at;
  }
  assert.match(html,/href="#play">Explore the resource/);
+ assert.match(html,/<div class="learning-intro"><h2 id="learning-heading">Learning through choices<\/h2><p>Make a choice, read the explanation and reconsider your response\. Compare perspectives while recognising their different powers and responsibilities\.<\/p><\/div>/);
+ assert.equal((html.match(/class="learning-goal learning-goal--/g)||[]).length,4);
+ assert.doesNotMatch(html,/class="learning-context"|class="learning-safeguards"/,'full learning safeguards belong in the in-game help disclosure');
+ assert.doesNotMatch(html,/Considering both sides does not imply equal powers, equal responsibility or equal blame\./);
  assert.match(html,/href="#about\/collaboration">Work with us/);
  assert.match(html,/href="#about\/collaboration" aria-current="location"/);
  const navigation=html.match(/<nav class="about-section-nav"[\s\S]*?<\/nav>/)?.[0];

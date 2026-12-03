@@ -54,9 +54,6 @@
 .learning-cycle{padding:1.25rem var(--learning-space);background:var(--pale);border-block-end:1px solid var(--line)}
 .learning-cycle h3{font-size:.875rem;color:var(--deep);margin:0 0 .25rem}
 .learning-cycle p{font-size:.9375rem;margin:0}
-.learning-context{padding:var(--learning-space)}
-.learning-context h3{font-size:1rem;line-height:1.5;margin:0 0 .5rem;color:var(--deep)}
-.learning-context p{font-size:.875rem;color:var(--muted);margin:0}
 .learning-disclosure{margin:0 var(--learning-space) var(--learning-space);padding:1rem;border:1px solid var(--line);border-radius:14px;background:#fff}
 .learning-disclosure>p{margin:1rem 0; font-size:.9375rem;color:var(--muted)}
 .learning-panels{padding:0}

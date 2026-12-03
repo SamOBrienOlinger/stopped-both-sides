@@ -50,6 +50,8 @@ The section navigation preserves open disclosures and keyboard focus during a ju
 3. **Compare the other side.** Switch roles at the same moment. Both answers are kept; the active role's answer determines the next branch.
 4. **Reflect and return.** Review the paired recap, try another answer or resume a saved situation later.
 
+During a situation, **Scores, sources and help** brings together the three principles on perspective-taking, responsibility and rights. Detailed point calculations remain under **Scores & progress → How your score works**.
+
 **[Start as a member of the public](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public)** · **[Start as a Garda](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda)** · **[Printable guide (PDF)](../docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true&v=mobile-roles-20261127)**
 
 ### What you can explore

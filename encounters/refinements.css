@@ -1,4 +1,6 @@
 /* Reading sequence on both entry pages: guide, illustrated scene, facts, decision. */
+.learning-safeguards{margin-block:1rem;padding-inline-start:1.35rem}
+.learning-safeguards li+li{margin-block-start:.75rem}
 main{padding-top:1.75rem}
 .brand-intro.home-intro{justify-content:flex-start;max-width:62rem;margin:0 auto 1.25rem}
 .brand-intro .brand-profiles{width:clamp(4rem,9vw,6.5rem)}

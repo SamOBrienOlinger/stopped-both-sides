@@ -19,6 +19,8 @@ for(const path of ['./','garda/'])for(const {language,width,large} of variants){
   await page.goto(path+'?lang='+language+'#about');
   const section=page.locator('.learning-section');
   await expect(section.locator('#learning-heading')).toHaveText(translateText('Learning through choices',language));
+  await expect(section.locator('.learning-intro > p')).toHaveText(translateText('Make a choice, read the explanation and reconsider your response. Compare perspectives while recognising their different powers and responsibilities.',language));
+  await expect(page.locator('.about-redesign .learning-context,.about-redesign .learning-safeguards')).toHaveCount(0);
   await expect(section.locator('.learning-goal')).toHaveCount(4);
   await expect(page.locator('.guide-thumbnail')).toHaveAccessibleName(
    translateText('Open the full PDF',language)+' '+translateText('First-time user guide',language));

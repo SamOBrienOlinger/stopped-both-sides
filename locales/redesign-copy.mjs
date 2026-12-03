@@ -1,11 +1,13 @@
 import {aboutRows} from './about-copy.mjs?v=about-consolidation-20261201';
 import {supportRows} from './support-copy.mjs?v=source-cards-20261202';
+import {learningSafeguardRows} from './learning-safeguards-copy.mjs?v=learning-safeguards-20261203';
 // Working UI translations. Authored legal explanations and their established
 // translation packs are unchanged. Independent language review remains open.
 export const redesignLanguages=['ga','pt','ar','pl','ro','fr','es','zh-Hans'];
 export const redesignRows=[
  ...aboutRows,
  ...supportRows,
+ ...learningSafeguardRows,
  ['Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.',[
   'Fiosraigh teagmhálacha laethúla le Gardaí. Roghnaigh freagra, tuig cad a tharlaíonn, agus smaoinigh ar an dearcadh eile.',
   'Explore encontros quotidianos com a Garda. Escolha uma resposta, compreenda o que acontece e considere a outra perspetiva.',

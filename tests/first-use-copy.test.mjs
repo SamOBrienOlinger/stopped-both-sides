@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadLanguage,translateText} from '../locales/active-language.mjs';
 import {learningCopy} from '../locales/play-copy.mjs';
+import {redesignCopy} from '../locales/redesign-copy.mjs';
 import {startEncounter,currentStage,answer,continueEncounter} from '../encounters/engine.mjs?v=redesign-20261128';
 const keys=[
  "Choose a response to compare with your other answer.",
  "Explain whether the person is free to leave.",
  "Ask the purpose of the enquiry and whether you are free to leave.",
  "Establish the basis for the search before proceeding.",
+ // Individual practice has no shared-game help disclosure, so it retains this cue.
  "For reflection, not a test of professional competence or personal bias. Your rights do not depend on your answers or score.",
  "Your answers stay separate. The current perspective’s answer determines the next stage.",
  "Switching changes the recap, not your completed route.",
@@ -23,6 +25,9 @@ for(const lang of ['ga','pt','ar','pl','ro','fr','es','zh-Hans'])test(lang+' fir
   assert.ok(learningCopy(source,lang),source);
   assert.notEqual(translateText(source,lang),source,source);
  }
+ const pairedReflection='For reflection, not a test of professional competence or personal bias.';
+ assert.ok(redesignCopy(pairedReflection,lang),pairedReflection);
+ assert.equal(translateText(pairedReflection,lang),redesignCopy(pairedReflection,lang));
 });
 const revised=[
  ['public-street','public',2,'street-status'],
