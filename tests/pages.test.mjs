@@ -26,7 +26,7 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
   assert.ok(shared.includes('Browse all situations'));
  const aboutTemplate=readFileSync(new URL('../learning/about-redesign.mjs',import.meta.url),'utf8');
  assert.match(aboutTemplate,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
- assert.ok(aboutTemplate.includes('Engage in the roleplay, explore your options, examine decisions, experience the difference.'));
+ assert.ok(aboutTemplate.includes('Enter a situation<br>\nExplore your decisions<br>\nExamine the difference'));
  assert.ok(aboutTemplate.includes('An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.'));
  assert.ok(aboutTemplate.includes('For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.'));
  assert.match(shared,/<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides<\/h1>/);

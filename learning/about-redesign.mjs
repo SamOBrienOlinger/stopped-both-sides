@@ -75,7 +75,9 @@ function aboutOpening(){
  const logo=new URL('../assets/brand/profiles-hexagon.webp?v=all-logos-transparent-20261127',import.meta.url).href;
  return `<header class="about-opening" aria-label="About Stopped: Both Sides">
   <div class="home-intro clear-intro brand-intro"><img class="brand-profiles" src="${esc(logo)}" width="512" height="512" alt=""></div>
-  <div class="about-heading-block"><h1 id="game-title" class="eyebrow">ABOUT THE PROJECT</h1><p class="about-tagline">Engage in the roleplay, explore your options, examine decisions, experience the difference.</p></div>
+  <div class="about-heading-block"><h1 id="game-title" class="eyebrow">ABOUT THE PROJECT</h1><p class="about-tagline">Enter a situation<br>
+Explore your decisions<br>
+Examine the difference</p></div>
   <div class="info-block landing-overview about-overview"><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></div>
  </header>`;
 }

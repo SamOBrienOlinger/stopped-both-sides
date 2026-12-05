@@ -76,7 +76,7 @@ test('Irish reference navigation translates learning text, preserves citations a
  // Both entrypoints use the same new opening. Check the actual rendered
  // Irish copy, not either retired perspective-specific slogan.
  assert.match(main.innerHTML,/<h1 id="game-title" class="eyebrow">FAOIN TIONSCADAL<\/h1>/);
- assert.match(main.innerHTML,/<p class="about-tagline">Glac páirt sa rólghlacadh, fiosraigh do roghanna, scrúdaigh cinntí, faigh blaiseadh den difríocht\.<\/p>/);
+ assert.match(main.innerHTML,/<p class="about-tagline">Téigh isteach i gcás<br>\s*Fiosraigh do chinntí<br>\s*Scrúdaigh an difríocht<\/p>/);
  assert.match(main.innerHTML,/<summary>Áis foghlama<\/summary>/);
  assert.doesNotMatch(main.innerHTML,/Foghlaim trí chásanna\.|Scrúdaigh an cinneadh\./);
  route('#accessibility');
