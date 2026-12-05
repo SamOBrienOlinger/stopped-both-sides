@@ -62,7 +62,7 @@ Stopped: Both Sides is an interactive learning resource about human and civil ri
 
 [Full walkthrough →](docs/PROJECT-HANDBOOK.md#how-it-works) · [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true)
 
-The About pages use short section links and six sections: purpose, learning, collaboration, research, creator and review/privacy. The [collaboration invitation](https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration) puts contact before four development cards covering community participation, specialist review, research/evaluation and funding/development. Eligible organisations can lead or jointly develop funding applications; potential funders and partners are examples to explore, not confirmed supporters.
+The About pages use short section links and five sections: purpose, learning, collaboration, research and review/privacy. The [collaboration invitation](https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration) puts contact before four development cards covering community participation, specialist review, research/evaluation and funding/development. Eligible organisations can lead or jointly develop funding applications; potential funders and partners are examples to explore, not confirmed supporters.
 
 <p align="center">
   <a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration"><img src="docs/readme/live-public-about-mobile-20261201.jpg" width="240" alt="Live public About page showing its collaboration invitation and early contact button on mobile"></a>

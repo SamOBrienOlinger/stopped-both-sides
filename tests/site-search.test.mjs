@@ -98,7 +98,12 @@ test('Search finds printed page and citation titles, support services, authors a
 });
 
 test('Search indexes the new unified About opening and learning companion in both perspectives',()=>{
- for(const siteRole of ['public','garda'])for(const query of ['A learning companion','Engage in the roleplay','experience the difference']){
-  assert.ok(searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': '+query);
+ for(const siteRole of ['public','garda']){
+  for(const query of ['A learning companion','Engage in the roleplay','experience the difference']){
+   assert.ok(searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': '+query);
+  }
+  for(const query of ['About the creator','Visit Social Fabric Software']){
+   assert.ok(!searchSite(query,{siteRole}).some(entry=>entry.kind==='page'&&entry.href==='#about'),siteRole+': retired '+query);
+  }
  }
 });

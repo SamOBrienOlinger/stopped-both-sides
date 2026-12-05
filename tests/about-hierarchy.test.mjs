@@ -4,7 +4,7 @@ import {aboutSectionId,renderAboutRedesign,revealAboutTarget} from '../learning/
 import {redesignCopy,redesignLanguages} from '../locales/redesign-copy.mjs';
 import {loadLanguage,translateText} from '../locales/active-language.mjs';
 
-const sections=['about-opening','learning-section','about-partnership','about-resource-section','about-creator','privacy-disclosure'];
+const sections=['about-opening','learning-section','about-partnership','about-resource-section','privacy-disclosure'];
 const fundingURLs=[
  'https://www.researchireland.ie/funding/new-foundations/',
  'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/campaigns/ireland-against-racism-fund/',
@@ -44,7 +44,7 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.ok(html.slice(html.indexOf(guide)+guide.length).trimStart().startsWith('<nav class="about-section-nav"'),'the guide immediately precedes the section navigation');
  assert.match(navigation,/<p id="about-navigation-label"[^>]*>On this page<\/p>/);
  assert.ok(html.indexOf(navigation)<html.indexOf('class="about-catalogue"'),'section shortcuts precede the catalogue');
- for(const [slug,label] of [['purpose','Purpose'],['learning','Learning'],['collaboration','Collaboration'],['research','Research'],['creator','Creator'],['privacy','Review &amp; privacy']]){
+ for(const [slug,label] of [['purpose','Purpose'],['learning','Learning'],['collaboration','Collaboration'],['research','Research'],['privacy','Review &amp; privacy']]){
   assert.match(navigation,new RegExp('href="#about/'+slug+'"[^>]*>'+label+'<'));
  }
  const invitation=html.slice(html.indexOf('class="about-partnership"'),html.indexOf('class="about-partnership-disclosures"'));
@@ -77,11 +77,9 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.match(html,/Hosting providers may keep standard access logs/);
  assert.match(html,/has not been signed off by a practising solicitor/);
  assert.doesNotMatch(invitation,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact"/);
- const creator=html.match(/<section class="about-creator"[\s\S]*?<\/section>/)?.[0];
- assert.ok(creator,'the creator biography remains available');
- for(const paragraph of creatorBio)assert.ok(creator.includes('<p>'+paragraph+'</p>'),paragraph);
- assert.equal((creator.match(/<p\b/g)||[]).length,3,'two biography paragraphs and one website link');
- assert.match(html,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software<\/a>/);
+ assert.doesNotMatch(html,/about-creator|About the creator|Visit Social Fabric Software/);
+ assert.doesNotMatch(navigation,/href="#about\/creator"/);
+ for(const paragraph of creatorBio)assert.ok(!html.includes(paragraph),paragraph);
  {
   assert.match(html,/cannot assess live incidents/);
   const companion=html.match(/<details class="about-learning-companion">([\s\S]*?)<\/div><\/details>/)?.[1];
@@ -102,10 +100,11 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
 });
 
 test('About deep routes preserve the established targets and add research and review routes',()=>{
- for(const [slug,id] of [['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']])assert.equal(aboutSectionId('about/'+slug),id);
+ for(const [slug,id] of [['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['privacy','about-review-heading']])assert.equal(aboutSectionId('about/'+slug),id);
+ assert.equal(aboutSectionId('about/creator'),'game-title','retired creator bookmarks open About');
  assert.equal(aboutSectionId('about/workshop'),'about-workshop-summary');
  const html=renderAboutRedesign({activeSection:'about/workshop'}),navigation=html.match(/<nav class="about-section-nav"[\s\S]*?<\/nav>/)[0];
- assert.equal((navigation.match(/<a /g)||[]).length,6,'the nested workshop route is not an extra top-level section');
+ assert.equal((navigation.match(/<a /g)||[]).length,5,'the nested workshop route is not an extra top-level section');
  assert.match(navigation,/href="#about\/research" aria-current="location"/);
  assert.equal(aboutSectionId('about'),null);
  assert.equal(aboutSectionId('about/__proto__'),null);
@@ -122,8 +121,8 @@ test('nested About targets reveal every ancestor without closing unrelated discl
  assert.doesNotThrow(()=>revealAboutTarget(null));
 });
 
-const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Engage in the roleplay, explore your options, examine decisions, experience the difference.','Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
+const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
+const refinedKeys=['Engage in the roleplay, explore your options, examine decisions, experience the difference.','Purpose','Learning','Collaboration','Research','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence'];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);
