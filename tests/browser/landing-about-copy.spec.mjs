@@ -19,7 +19,7 @@ for(const path of ['./','garda/']){
   const opening=page.locator('.content-page>.about-purpose>.about-opening');
   await expect(opening).toBeVisible();
   await expect(page.locator('.content-page>:first-child')).toHaveClass(/about-purpose/);
-  await expect(opening.locator('h1#game-title')).toHaveText('Stopped: Both Sides');
+  await expect(opening.locator('h1#game-title')).toHaveText(path==='garda/'?'ABOUT THE GARDA PERSPECTIVE':'Stopped: Both Sides');
   await expect(opening.locator('.brand-intro p')).toHaveCount(0);
   await expect(opening.locator('.about-overview p')).toHaveText(overview);
   await expect(opening.locator(':scope>.about-heading-block>.about-tagline')).toBeVisible();

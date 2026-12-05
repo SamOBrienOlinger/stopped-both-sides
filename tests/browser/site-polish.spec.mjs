@@ -206,7 +206,7 @@ for(const {path,role} of cases){
   }
  });
 
- test(path+' About heading sits directly between the project title and overview',async({page})=>{
+ test(path+' About heading sits directly between the project identity and overview',async({page})=>{
   await page.goto(path+'#about');
   const opening=page.locator('.content-page>.about-purpose>.about-opening');
   await expect(opening.locator(':scope>.brand-intro')).toBeVisible();

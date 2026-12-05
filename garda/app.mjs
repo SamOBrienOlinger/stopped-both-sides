@@ -7,7 +7,7 @@ import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=about-disclosure-polish-20261203';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=about-disclosure-polish-20261203';
+import {createEncounterMode} from '../encounters/ui.mjs?v=garda-about-heading-20261205';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
