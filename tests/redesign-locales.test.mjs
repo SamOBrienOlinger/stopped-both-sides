@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {languages} from '../locales/languages.mjs';
 import {redesignLanguages,redesignRows,redesignCopy} from '../locales/redesign-copy.mjs?v=civic-redesign-20261129-1';
 import {learningCopy} from '../locales/play-copy.mjs';
-import {loadLanguage,translateText,translateHTML,escapeHTML} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
+import {loadLanguage,translateText,translateHTML,escapeHTML} from '../locales/active-language.mjs?v=unified-about-20261205';
 import {renderPosterLanding} from '../landing/poster-landing.mjs?v=civic-redesign-20261129-1';
 import {decisionComparison,recapPractice} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {renderPathways,renderTerms,homeLearningResources,pathways} from '../learning/pathways.mjs?v=civic-redesign-20261129-1';
