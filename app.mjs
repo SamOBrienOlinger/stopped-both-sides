@@ -6,7 +6,7 @@ import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecisio
 import {createLayout} from './accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportSection,supportRecap} from './learning/support.mjs?v=rights-topics-20261126';
 import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=partnership-contact-20261205';
-import {createPartnershipContact} from './learning/contact.mjs?v=partnership-contact-20261205';
+import {createPartnershipContact} from './learning/contact.mjs?v=partnership-pointer-20261205';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=about-disclosure-polish-20261203';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
 import {createEncounterMode} from './encounters/ui.mjs?v=about-disclosure-polish-20261203';

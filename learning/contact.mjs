@@ -32,8 +32,33 @@ export function createPartnershipContact({main}={}){
   if(menu&&!menu.contains(event.target))menu.open=false;
  };
  const document=main.ownerDocument||globalThis.document;
- document?.addEventListener?.('pointerdown',dismissOutside);
- document?.addEventListener?.('focusin',dismissOutside);
- // Close again after animated disclosures release their pointer interaction.
- document?.addEventListener?.('click',dismissOutside);
+ const view=document?.defaultView||globalThis;
+ let press=null;
+ const releasePress=()=>{
+  if(press)view.clearTimeout(press.timer);
+  press=null;
+ };
+ // This menu occupies document space. Collapsing it on pointerdown or the
+ // resulting focusin moves later controls before pointerup can activate them.
+ // Keep that layout until click has fixed its target, including on touch.
+ document?.addEventListener?.('pointerdown',event=>{
+  if(event.button>0||event.isPrimary===false)return;
+  releasePress();press={id:event.pointerId,timer:0};
+ },true);
+ view.addEventListener?.('pointerup',event=>{
+  if(!press||event.pointerId!==press.id)return;
+  const previous=press;
+  // A drag may produce no click. Clear its guard after compatibility focus
+  // and click have had their turn, so later keyboard focus dismisses normally.
+  previous.timer=view.setTimeout(()=>{if(press===previous)releasePress();},0);
+ },true);
+ view.addEventListener?.('pointercancel',event=>{
+  if(press&&event.pointerId===press.id)releasePress();
+ },true);
+ view.addEventListener?.('blur',releasePress);
+ document?.addEventListener?.('visibilitychange',()=>{if(document.hidden)releasePress();});
+ document?.addEventListener?.('focusin',event=>{if(!press)dismissOutside(event);});
+ document?.addEventListener?.('click',event=>{
+  releasePress();dismissOutside(event);
+ });
 }
