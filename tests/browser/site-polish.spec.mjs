@@ -216,7 +216,7 @@ for(const {path,role} of cases){
   expect(ordered).toEqual(['brand','heading','overview']);
   const heading=opening.locator('.about-heading-block');
   await expect(heading.locator('.eyebrow')).toHaveText('ABOUT THE PROJECT');
-  await expect(heading.locator('.about-tagline')).toHaveText('Engage in the roleplay, explore your options, examine decisions, experience the difference.');
+  await expect(heading.locator('.about-tagline')).toHaveText('Enter a situation Explore your decisions Examine the difference');
  });
 }
 

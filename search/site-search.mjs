@@ -1,9 +1,9 @@
 import {encounters,references} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-20261125';
-import {accessibilityPage} from '../accessibility/ui.mjs?v=unified-about-20261205';
+import {accessibilityPage} from '../accessibility/ui.mjs?v=about-three-line-tagline-20261205';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
-import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=unified-about-20261205';
-import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=about-creator-removed-20261205';
+import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=about-three-line-tagline-20261205';
+import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=about-three-line-tagline-20261205';
 import {communitySources} from '../learning/community-resources.mjs?v=site-repairs-20261125';
 
 import {privacyNotices} from '../locales/privacy-notice.mjs?v=site-repairs-20261125';

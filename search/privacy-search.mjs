@@ -1,10 +1,10 @@
 import {createSiteSearch,indexPrivacyNotice}
-  from './site-search.mjs?v=about-creator-removed-20261205';
+  from './site-search.mjs?v=about-three-line-tagline-20261205';
 import {sites} from '../site.mjs';
 import {createPreferences} from '../accessibility/preferences.mjs';
 import {createCharacterPreferences} from '../encounters/characters.mjs?v=redesign-20261128';
 import {startEncounter,stateHash} from '../encounters/engine.mjs?v=redesign-20261128';
-import {loadLanguage,translateText} from '../locales/active-language.mjs?v=unified-about-20261205';
+import {loadLanguage,translateText} from '../locales/active-language.mjs?v=about-three-line-tagline-20261205';
 import {languageInfo} from '../locales/languages.mjs';
 import {privacyNotices} from '../locales/privacy-notice.mjs?v=site-repairs-20261125';
 

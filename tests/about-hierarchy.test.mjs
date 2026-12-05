@@ -24,7 +24,7 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
   assert.ok(at>previous,name+' in the correct order');previous=at;
  }
  assert.match(html,/<h1 id="game-title" class="eyebrow">ABOUT THE PROJECT<\/h1>/);
- assert.ok(html.includes('<p class="about-tagline">Engage in the roleplay, explore your options, examine decisions, experience the difference.</p>'));
+ assert.ok(html.includes('<p class="about-tagline">Enter a situation<br>\nExplore your decisions<br>\nExamine the difference</p>'));
  assert.doesNotMatch(html,/Reasoning matters: no points for searches/);
  assert.equal((html.match(/class="about-learning-companion"/g)||[]).length,1);
  assert.match(html,/href="#play">Explore the resource/);
@@ -122,7 +122,7 @@ test('nested About targets reveal every ancestor without closing unrelated discl
 });
 
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Engage in the roleplay, explore your options, examine decisions, experience the difference.','Purpose','Learning','Collaboration','Research','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence'];
+const refinedKeys=['Enter a situation','Explore your decisions','Examine the difference','Purpose','Learning','Collaboration','Research','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence'];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);

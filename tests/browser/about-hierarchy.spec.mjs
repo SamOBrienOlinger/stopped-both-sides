@@ -234,7 +234,7 @@ test('public and Garda About pages present the same shared content',async({page}
  const copies=[];
  for(const path of ['./','garda/']){
   await page.goto(path+'?lang=en#about');
-  await expect(page.locator('.about-tagline')).toHaveText('Engage in the roleplay, explore your options, examine decisions, experience the difference.');
+  await expect(page.locator('.about-tagline')).toHaveText('Enter a situation Explore your decisions Examine the difference');
   await expect(page.locator('#game-title')).toHaveText('ABOUT THE PROJECT');
   await expect(page.locator('.about-learning-companion')).toHaveCount(1);
   copies.push(await page.locator('.about-redesign').textContent());
