@@ -2,11 +2,7 @@ import {encounters,references,stageCount} from '../encounters/catalog.mjs?v=site
 import {characters} from '../encounters/characters.mjs?v=redesign-20261128';
 import {languages} from '../locales/languages.mjs';
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=about-disclosure-polish-20261203';
-
-// This destination and its email link were verified in the creator's public
-// portfolio. Opening it is an invitation; the website sends no enquiry itself.
-export const collaborationContact='https://samobrienolinger.github.io/SamOBrienOlinger/#contact';
+import {firstTimeGuide,learningAbout,prototypeInput,researchAbout,partnershipEvidence} from './about.mjs?v=partnership-contact-20261205';
 
 const routes=[
  ['#pathways','Choose a learning pathway','Follow a short sequence of situations.'],
@@ -90,7 +86,7 @@ export function renderAboutRedesign({siteRole='public',opening='',resume='',retu
   ${catalogue()}<p class="about-catalogue-note">Each playthrough follows one route. Language settings await independent review.</p>
   </section>
   ${learningAbout(using)}
-  ${prototypeInput(siteRole,collaborationContact)}
+  ${prototypeInput()}
   ${resourceShelf()}
   <section class="about-creator" aria-labelledby="about-creator-heading"><div><h2 id="about-creator-heading">About the creator</h2><p>Stopped: Both Sides was created by Sam O’Brien-Olinger of Social Fabric Software.</p><p>His work combines software development and social research, drawing on experience in policing research, public policy and community development.</p>
   <p class="contribution-link"><a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software</a></p>

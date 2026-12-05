@@ -1,4 +1,4 @@
-import {redesignCopy} from './redesign-copy.mjs?v=civic-redesign-20261129-1';
+import {redesignCopy} from './redesign-copy.mjs?v=partnership-contact-20261205';
 import {privacyNotices} from './privacy-notice.mjs?v=site-repairs-20261125';
 import {learningCopy} from './play-copy.mjs?v=about-link-20261128';
 import {discriminationLabels} from './discrimination-labels.mjs?v=casting-logos-20261127';

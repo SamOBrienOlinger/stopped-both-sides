@@ -47,15 +47,24 @@ export const aboutRows=[
  ['Pilot and governance details',[
   'Sonraí an phíolóta agus an rialachais','Detalhes do piloto e da governação','تفاصيل البرنامج التجريبي والحوكمة','Szczegóły pilotażu i zarządzania','Detalii despre pilot și guvernanță','Détails du pilote et de la gouvernance','Detalles del piloto y la gobernanza','试点与治理详情'
  ]],
- ["We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.",[
-  "Cuirimid fáilte roimh eagraíochtaí pobail, taighdeoirí, speisialtóirí agus institiúidí incháilithe ar mian leo cabhrú leis an acmhainn a fhorbairt agus athbhreithniú neamhspleách a dhéanamh uirthi.",
-  "Acolhemos organizações comunitárias, investigadores, especialistas e instituições elegíveis para ajudar a desenvolver e rever o recurso de forma independente.",
-  "نرحب بالمنظمات المجتمعية والباحثين والمتخصصين والمؤسسات المؤهلة للمساعدة في تطوير المورد ومراجعته بشكل مستقل.",
-  "Zapraszamy organizacje społeczne, badaczy, specjalistów i uprawnione instytucje do pomocy w rozwijaniu zasobu i jego niezależnej weryfikacji.",
-  "Invităm organizațiile comunitare, cercetătorii, specialiștii și instituțiile eligibile să contribuie la dezvoltarea și revizuirea independentă a resursei.",
-  "Nous invitons les organisations communautaires, les chercheurs, les spécialistes et les institutions éligibles à contribuer au développement et à l’examen indépendant de cette ressource.",
-  "Invitamos a organizaciones comunitarias, investigadores, especialistas e instituciones elegibles a contribuir al desarrollo y la revisión independiente del recurso.",
-  "欢迎社区组织、研究人员、专家及符合资格的机构协助开发并独立审查本资源。"
+ ["Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.",[
+  "Tá fáilte roimh eagraíochtaí pobail, taighdeoirí, speisialtóirí agus institiúidí incháilithe athbhreithniú neamhspleách a dhéanamh ar an acmhainn seo agus tacú lena forbairt bhreise.",
+  "Convidam-se as organizações comunitárias, os investigadores, os especialistas e as instituições elegíveis a rever este recurso de forma independente e a apoiar a continuação do seu desenvolvimento.",
+  "يُرحَّب بالمنظمات المجتمعية والباحثين والمتخصصين والمؤسسات المؤهلة لإجراء مراجعة مستقلة لهذا المورد ودعم مواصلة تطويره.",
+  "Organizacje społeczne, badacze, specjaliści i uprawnione instytucje są zaproszeni do niezależnej weryfikacji tego zasobu i wspierania jego dalszego rozwoju.",
+  "Organizațiile comunitare, cercetătorii, specialiștii și instituțiile eligibile sunt invitați să realizeze o revizuire independentă a acestei resurse și să sprijine dezvoltarea sa în continuare.",
+  "Les organisations communautaires, les chercheurs, les spécialistes et les institutions éligibles sont invités à examiner cette ressource de manière indépendante et à soutenir la poursuite de son développement.",
+  "Las organizaciones comunitarias, los investigadores, los especialistas y las instituciones elegibles están invitados a revisar este recurso de forma independiente y a apoyar la continuación de su desarrollo.",
+  "欢迎社区组织、研究人员、专家及符合资格的机构独立审查本资源，并支持其进一步开发。"
+ ]],
+ ['Send me an email',[
+  'Seol ríomhphost chugam','Enviar-me um e-mail','أرسل لي بريدًا إلكترونيًا','Wyślij mi e-mail','Trimite-mi un e-mail','M’envoyer un e-mail','Envíame un correo electrónico','给我发电子邮件'
+ ]],
+ ['Find me on',[
+  'Aimsigh mé ar','Encontre-me no','تجدني على','Znajdź mnie na','Găsește-mă pe','Retrouvez-moi sur','Encuéntrame en','找到我：'
+ ]],
+ ['Find me on LinkedIn',[
+  'Aimsigh mé ar LinkedIn','Encontre-me no LinkedIn','تجدني على LinkedIn','Znajdź mnie na LinkedIn','Găsește-mă pe LinkedIn','Retrouvez-moi sur LinkedIn','Encuéntrame en LinkedIn','在 LinkedIn 上找到我'
  ]],
  ['Co-design realistic scenarios with rights holders and support participation expenses. Priorities include Traveller and Roma perspectives, disability and communication needs, and immigration and border contexts.',[
   'Comhdhear cásanna réalaíocha le sealbhóirí cearta agus tacaigh le costais rannpháirtíochta. I measc na dtosaíochtaí tá dearcthaí an Lucht Siúil agus na Romach, riachtanais mhíchumais agus chumarsáide, agus comhthéacsanna inimirce agus teorann.',

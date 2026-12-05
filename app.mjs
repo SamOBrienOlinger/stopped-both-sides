@@ -5,7 +5,8 @@ import {focusControl,focusPageStart} from './accessibility/focus.mjs?v=civic-red
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision} from './learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from './accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportSection,supportRecap} from './learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=about-disclosure-polish-20261203';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=partnership-contact-20261205';
+import {createPartnershipContact} from './learning/contact.mjs?v=partnership-contact-20261205';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=about-disclosure-polish-20261203';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
 import {createEncounterMode} from './encounters/ui.mjs?v=about-disclosure-polish-20261203';
@@ -16,6 +17,7 @@ let session=null;
 const paired=createEncounterMode({siteRole:'public',main,practiceScenarios:scenarios,getLanguage:()=>reading.language,rerender:(focus=true)=>render(focus),getOriginalSession:()=>session,resetOriginalSession:()=>{session=null;},announce:message=>reading.announce(message)});
 const layout=createLayout({main});
 const motion=createMotion({main,getLegacyState:()=>session});
+createPartnershipContact({main});
 const reading=createReadingTools({main,siteRole:'public',rerender:(focus=true)=>render(focus),transformContent:(html,hash)=>paired.personalize(html,hash),onRender:hash=>{layout.update(hash);motion.update(hash);},onDialogOpen:dialog=>motion.openDialog(dialog)});
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sourceBranding=new Map([

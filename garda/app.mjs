@@ -3,7 +3,8 @@ import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=civic-re
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=about-disclosure-polish-20261203';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=partnership-contact-20261205';
+import {createPartnershipContact} from '../learning/contact.mjs?v=partnership-contact-20261205';
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=about-disclosure-polish-20261203';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
@@ -15,6 +16,7 @@ let session=null;
 const paired=createEncounterMode({siteRole:'garda',main,practiceScenarios:scenarios,getLanguage:()=>reading.language,rerender:(focus=true)=>render(focus),getOriginalSession:()=>session,resetOriginalSession:()=>{session=null;},announce:message=>reading.announce(message)});
 const layout=createLayout({main});
 const motion=createMotion({main,getLegacyState:()=>session});
+createPartnershipContact({main});
 const reading=createReadingTools({main,siteRole:'garda',rerender:(focus=true)=>render(focus),transformContent:(html,hash)=>paired.personalize(html,hash),onRender:hash=>{layout.update(hash);motion.update(hash);},onDialogOpen:dialog=>motion.openDialog(dialog)});
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sourceLinks=ids=>`<details class="source-details"><summary>Evidence behind this explanation</summary><ul>${[...new Set(ids)].map(id=>`<li><a href="#evidence/${id}">${esc(sources[id].short)}</a><span class="citation-context">${esc(sources[id].kind)} · ${esc(sources[id].place)}</span></li>`).join('')}</ul></details>`;

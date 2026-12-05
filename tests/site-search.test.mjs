@@ -35,8 +35,8 @@ test('Search indexes the consolidated About headings and retains detailed fundin
 test('Search finds the revised About invitation and participant-evaluation status in English, Arabic and French',async()=>{
  const queries={
   en:['independently review','not yet been evaluated with participants'],
-  ar:['ومراجعته بشكل مستقل','لم يُقيَّم هذا النموذج الأولي مع مشاركين'],
-  fr:['examen indépendant de cette ressource','prototype n’a pas encore été évalué avec des participants']
+  ar:['مراجعة مستقلة لهذا المورد','لم يُقيَّم هذا النموذج الأولي مع مشاركين'],
+  fr:['examiner cette ressource de manière indépendante','prototype n’a pas encore été évalué avec des participants']
  };
  for(const [language,terms] of Object.entries(queries)){
   await loadLanguage(language);

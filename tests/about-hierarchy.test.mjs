@@ -44,9 +44,11 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
   assert.match(navigation,new RegExp('href="#about/'+slug+'"[^>]*>'+label+'<'));
  }
  const invitation=html.slice(html.indexOf('class="about-partnership"'),html.indexOf('class="about-partnership-disclosures"'));
- assert.match(invitation,/We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource\./);
+ assert.match(invitation,/Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource\./);
  assert.ok(invitation.indexOf('class="about-collaboration-action"')<invitation.indexOf('class="about-contribution-options"'),'contact invitation precedes the development cards');
- assert.equal((html.match(/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact"/g)||[]).length,1,'contact CTA appears once');
+ assert.equal((html.match(/id="partnership-contact-toggle"/g)||[]).length,1,'contact disclosure appears once');
+ assert.match(invitation,/href="mailto:samobrienolinger@gmail\.com"/);
+ assert.match(invitation,/href="https:\/\/www\.linkedin\.com\/in\/sam-o-brien-olinger-b658283a\/"/);
  assert.match(invitation,/leading or jointly developing funding applications/);
  assert.equal((invitation.match(/<article>/g)||[]).length,4);
  assert.match(invitation,/no secured funding, confirmed partners or completed outcomes/);
@@ -70,7 +72,7 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  assert.match(html,/saved in this browser/);
  assert.match(html,/Hosting providers may keep standard access logs/);
  assert.match(html,/has not been signed off by a practising solicitor/);
- assert.match(html,/https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact/);
+ assert.doesNotMatch(invitation,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/#contact"/);
  const creator=html.match(/<section class="about-creator"[\s\S]*?<\/section>/)?.[0];
  assert.ok(creator,'the creator biography remains available');
  for(const paragraph of creatorBio)assert.ok(creator.includes('<p>'+paragraph+'</p>'),paragraph);
@@ -117,7 +119,7 @@ test('nested About targets reveal every ancestor without closing unrelated discl
 });
 
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
+const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);

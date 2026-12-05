@@ -49,7 +49,7 @@ for(const path of ['./','garda/']){
    await page.getByRole('link',{name:'Collaboration & funding',exact:true}).press('Enter');
    await expect(page.locator('#partnership-heading')).toBeFocused();
    await expect(page.locator('.partnership-overview > p')).toHaveCount(1);
-   const contact=page.locator('.about-collaboration-action > a');
+   const contact=page.locator('.about-collaboration-action .about-contact-menu > summary');
    await expect(contact).toHaveCount(1);
    expect(await contact.evaluate(link=>{
     const heading=document.getElementById('partnership-heading'),cards=document.querySelector('.about-contribution-options');
@@ -193,7 +193,7 @@ for(const path of ['./','garda/']){
    await expect(page.locator('.about-purpose-actions a[href="#about/collaboration"]')).toHaveText(translateText('Collaboration & funding',language));
    await expect(page.locator('.contribution-link a')).toHaveAccessibleName(translateText('Visit Social Fabric Software',language)+' ('+translateText('opens in a new tab',language)+')');
    await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy'].map(label=>translateText(label,language)));
-   await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.',language));
+   await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.',language));
    await expect(page.locator('.about-research-link')).toHaveText(translateText('Explore the evidence',language));
    const companionURL=await page.locator('[data-site-switch]').getAttribute('href');
    expect(new URL(companionURL,page.url()).searchParams.get('lang')).toBe(language);

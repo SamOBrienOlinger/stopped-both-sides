@@ -1,4 +1,5 @@
 import {pabiReport} from './pabi.mjs?v=pabi-privacy-20261122';
+import {partnershipContact} from './contact.mjs?v=partnership-contact-20261205';
 
 // Shared About-page content. The existing reading tools translate complete text
 // nodes; publication metadata deliberately retains its original language.
@@ -69,13 +70,13 @@ const contributorGroups = [
  ]]
 ];
 
-export function prototypeInput(siteRole='public',contact='https://samobrienolinger.github.io/SamOBrienOlinger/#contact') {
+export function prototypeInput() {
  return `<section class="about-partnership" aria-labelledby="partnership-heading">
  <div class="info-block important partnership-overview">
   <h2 id="partnership-heading">Collaboration &amp; funding</h2>
-  <p>We welcome community organisations, researchers, specialists and eligible institutions to help develop and independently review the resource.</p>
+  <p>Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.</p>
  </div>
- <div class="about-collaboration-action"><a class="primary" href="${contact}" target="_blank" rel="noopener noreferrer">Discuss partnership or funding</a></div>
+ <div class="about-collaboration-action">${partnershipContact()}</div>
  <div class="about-contribution-options">
   <article><span class="about-option-number" aria-hidden="true">01</span><h3>Community participation</h3><p>Co-design realistic scenarios with rights holders and support participation expenses. Priorities include Traveller and Roma perspectives, disability and communication needs, and immigration and border contexts.</p></article>
   <article><span class="about-option-number" aria-hidden="true">02</span><h3>Specialist review</h3><p>Independently review legal wording, powers and sources, educational design, accessibility and translations.</p></article>

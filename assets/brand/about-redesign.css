@@ -55,7 +55,26 @@
 #main .about-contribution-options h3 {margin:0 0 .5rem;font-size:1.125rem;line-height:1.4;color:var(--sbs-ink,#163044)}
 #main .about-contribution-options p {margin:0;font-size:1rem;color:var(--sbs-muted,#4c6270)}
 .about-collaboration-action {display:grid;gap:1rem;margin-block:1.25rem}
-#main .about-collaboration-action>a {justify-self:start;white-space:normal;max-inline-size:100%;text-align:center}
+#main .about-contact-menu {inline-size:100%;max-inline-size:32rem;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#main .about-contact-menu>summary {display:flex;align-items:center;justify-content:center;gap:.75rem;inline-size:fit-content;max-inline-size:100%;min-block-size:44px;margin:0;white-space:normal;text-align:center;list-style:none;cursor:pointer}
+.about-contact-menu>summary::-webkit-details-marker {display:none}
+.about-contact-menu>summary::marker {content:''}
+.about-contact-caret {flex:0 0 .5rem;inline-size:.5rem;block-size:.5rem;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);transition:transform .2s ease}
+.about-contact-menu[open] .about-contact-caret {transform:rotate(225deg)}
+.about-contact-options {padding-block-start:.75rem}
+.about-contact-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem;padding:.5rem;border:1px solid #49617a;border-radius:1rem;background:#1b334e;color:#edf4ff}
+#main .about-contact-links>a {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;min-inline-size:0;min-block-size:44px;max-inline-size:100%;padding:.65rem .75rem;border:1px solid #647b93;border-radius:.6rem;background:#21364a;color:#edf4ff;font-size:1rem;font-weight:600;line-height:1.4;text-align:center;text-decoration:none}
+#main .about-contact-links>.about-contact-email {border-color:#b8d5d0;background:#e6f5f2;color:#152b46}
+.about-contact-links>a>span {min-inline-size:0;overflow-wrap:anywhere}
+.about-contact-email-icon {display:block;flex:0 0 1.25rem;inline-size:1.25rem;block-size:1.25rem}
+.about-contact-linkedin>img {display:block;flex:0 1 auto;inline-size:5.75rem;block-size:auto;max-inline-size:100%;padding:.2rem .35rem;border-radius:.45rem;background:#fff;object-fit:contain}
+#main .about-contact-links>a:focus-visible {outline:3px solid #a7d9d4;outline-offset:3px}
+@media (hover:hover) and (pointer:fine) {
+ #main .about-contact-links>.about-contact-email:hover {background:#fff}
+ #main .about-contact-links>.about-contact-linkedin:hover {background:#294e71;border-color:#a7d9d4}
+}
+@media (prefers-reduced-motion:reduce) {.about-contact-caret {transition:none}}
+@media (forced-colors:active) {.about-contact-links,#main .about-contact-links>a {border-color:ButtonText}}
 #main .about-partnership>.funding-caveat {max-inline-size:75ch;margin:1.25rem 0;font-size:.875rem;color:var(--sbs-muted,#4c6270)}
 #main .about-partnership-disclosures>.info-block {margin:0;padding:0;border:0;border-block-start:1px solid var(--sbs-line,#bdcbd2);border-radius:0;background:transparent;box-shadow:none}
 #main .about-redesign .about-partnership-disclosures>details>summary,
@@ -121,10 +140,16 @@
 .contrast-high #main .about-redesign :is(.about-catalogue,.about-partnership,.about-resource-section,.about-contribution-options>article,.about-resource-card,.about-research-link,.about-learning-companion) {background:transparent;color:inherit;border:1px solid currentColor}
 .contrast-high #main .about-redesign :is(h2,h3,p,a,summary,dt,dd,.about-research-link span,.about-resource-format,.about-resource-action) {color:inherit}
 .contrast-high #main .about-redesign .about-purpose-actions a.primary:not(.secondary) {color:#fff}
+.contrast-high #main .about-redesign .about-contact-menu>summary,
+.contrast-high #main .about-redesign .about-contact-links,
+.contrast-high #main .about-redesign .about-contact-links>a {background:#fff;color:#000;border-color:#000}
+.contrast-high #main .about-redesign .about-contact-menu :is(summary,a):focus-visible {outline-color:#000}
 @media(forced-colors:active) {
  #main .about-redesign :is(.about-catalogue,.about-partnership,.about-resource-section,.about-contribution-options>article,.about-resource-card,.about-research-link,.about-learning-companion) {background:Canvas;color:CanvasText;border:1px solid CanvasText}
  #main .about-redesign :is(h2,h3,p,summary,dt,dd,.about-research-link span,.about-resource-format) {color:CanvasText}
  #main .about-redesign a {color:LinkText}
+ #main .about-redesign .about-contact-menu :is(summary,a),
+ #main .about-redesign .about-contact-links {background:Canvas;color:CanvasText;border-color:CanvasText}
  .about-catalogue>div {border-color:CanvasText}
 }
 @media print {
