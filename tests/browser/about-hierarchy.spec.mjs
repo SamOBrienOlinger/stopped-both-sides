@@ -3,8 +3,8 @@ import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-re
 import {startEncounter,answer,continueEncounter} from '../../encounters/engine.mjs?v=redesign-20261128';
 import {emptyProgress,recordProgress,packProgress,unpackProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
 
-const sections=['about-purpose','learning-section','about-partnership','about-resource-section','about-creator','privacy-disclosure'];
-const routes=[['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']];
+const sections=['about-purpose','learning-section','about-partnership','about-resource-section','privacy-disclosure'];
+const routes=[['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['privacy','about-review-heading']];
 function contrast([foreground,background]){
  const linear=channel=>channel<=.04045?channel/12.92:((channel+.055)/1.055)**2.4;
  const luminance=colour=>colour.match(/\d+/g).slice(0,3).map(value=>linear(Number(value)/255))
@@ -29,12 +29,12 @@ for(const path of ['./','garda/']){
    await page.goto(path+'?lang=en#about');
    const navigation=page.locator('.about-section-nav');
    await expect(navigation.getByText('On this page',{exact:true})).toBeVisible();
-   await expect(navigation.locator('a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy']);
+   await expect(navigation.locator('a')).toHaveText(['Purpose','Learning','Collaboration','Research','Review & privacy']);
    expect(await navigation.evaluate(nav=>{
     const catalogue=document.querySelector('.about-catalogue');
     return !!(nav.compareDocumentPosition(catalogue)&Node.DOCUMENT_POSITION_FOLLOWING);
    })).toBe(true);
-   // Six shortcuts should remain easier to scan than the previous 300px list,
+   // Five shortcuts should remain easier to scan than the previous 300px list,
    // without shrinking their touch targets or clipping their labels.
    expect(await navigation.evaluate(nav=>nav.getBoundingClientRect().height)).toBeLessThan(260);
    expect(await navigation.locator('a').evaluateAll(links=>links.every(link=>{
@@ -70,7 +70,7 @@ for(const path of ['./','garda/']){
   }
  });
 
- test(path+' About has six sections, independent disclosures and persistent keyboard navigation',async({page})=>{
+ test(path+' About has five sections, independent disclosures and persistent keyboard navigation',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   const role=path==='garda/'?'garda':'public';
@@ -88,7 +88,7 @@ for(const path of ['./','garda/']){
   await expect(guide).toBeVisible();
   await expect(guide.getByRole('heading',{name:'First-time user guide',level:2})).toBeVisible();
   expect(await guide.evaluate(element=>element.nextElementSibling?.matches('nav.about-section-nav'))).toBe(true);
-  await expect(page.locator('.about-section-nav a')).toHaveCount(6);
+  await expect(page.locator('.about-section-nav a')).toHaveCount(5);
   // Firefox reports no client box for an inline heading inside summary.
   // Keep the native disclosure's heading bounded at every reading size.
   expect(await page.locator('#about-review-heading').evaluate(heading=>heading.clientWidth>0&&heading.scrollWidth<=heading.clientWidth+2)).toBe(true);
@@ -142,7 +142,7 @@ for(const path of ['./','garda/']){
     const bottom=header&&['sticky','-webkit-sticky','fixed'].includes(position)?Math.max(0,header.getBoundingClientRect().bottom):0;
     return summary.getBoundingClientRect().top>=bottom+8;
    })).toBe(true);
-   await expect(page.locator('.about-section-nav a')).toHaveCount(6);
+   await expect(page.locator('.about-section-nav a')).toHaveCount(5);
    await expect(page.locator('.about-section-nav a[href="#about/research"]')).toHaveAttribute('aria-current','location');
   };
   {
@@ -194,8 +194,8 @@ for(const path of ['./','garda/']){
    await expect(page.locator('#partnership-heading')).toHaveText(translateText('Collaboration & funding',language));
    await expect(page.locator('#about-navigation-label')).toHaveText(translateText('On this page',language));
    await expect(page.locator('.about-purpose-actions a[href="#about/collaboration"]')).toHaveText(translateText('Collaboration & funding',language));
-   await expect(page.locator('.contribution-link a')).toHaveAccessibleName(translateText('Visit Social Fabric Software',language)+' ('+translateText('opens in a new tab',language)+')');
-   await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Creator','Review & privacy'].map(label=>translateText(label,language)));
+   await expect(page.locator('.about-creator,.contribution-link')).toHaveCount(0);
+   await expect(page.locator('.about-section-nav a')).toHaveText(['Purpose','Learning','Collaboration','Research','Review & privacy'].map(label=>translateText(label,language)));
    await expect(page.locator('.partnership-overview > p')).toHaveText(translateText('Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.',language));
    await expect(page.locator('.about-research-link')).toHaveText(translateText('Explore the evidence',language));
    const companionURL=await page.locator('[data-site-switch]').getAttribute('href');

@@ -1,6 +1,6 @@
 # About editorial consolidation
 
-The public and Garda About pages share six sections: About the project; Learning through choices; Collaboration & funding; Research and supporting resources; About the creator; Review status and privacy. The catalogue belongs with purpose, and the guide/pathways/terms belong with learning. Established purpose, learning, collaboration and creator routes remain valid; research and privacy routes are also available. Section navigation preserves open disclosures and keyboard focus.
+The public and Garda About pages share five sections: About the project; Learning through choices; Collaboration & funding; Research and supporting resources; Review status and privacy. The catalogue belongs with purpose, and the guide/pathways/terms belong with learning. Established purpose, learning and collaboration routes remain valid; research and privacy routes are also available. Existing `#about/creator` links open the About page heading after removal of the creator section. Section navigation preserves open disclosures and keyboard focus.
 
 Four development cards replace repeated invitations and the separate eight-item funding list. Funding pathways, potential partner organisations and pilot/governance details are separate native disclosures. The research section retains the teaching examples, all eight outcomes, evaluation design, original bibliography and policing citations, with practical documents available separately. Priority populations, safeguards, privacy details and limitations remain in the page.
 
@@ -30,7 +30,7 @@ Translations are working interface translations awaiting independent language re
 
 ## Mobile refinement after PR #60
 
-The follow-up keeps the six sections and their existing `#about/purpose`, `/learning`, `/collaboration`, `/research`, `/creator` and `/privacy` routes. A visible “On this page” label introduces shorter section links before the catalogue. The full section headings remain available for reading and navigation.
+The current page has five sections and their existing `#about/purpose`, `/learning`, `/collaboration`, `/research` and `/privacy` routes. A visible “On this page” label introduces shorter section links before the catalogue. The full section headings remain available for reading and navigation.
 
 The collaboration opening is one invitation paragraph, followed immediately by the existing contact action. Four cards retain the distinct community, specialist, research/evaluation and funding/development opportunities, including organisation-led or joint funding applications. The pilot disclosure removes its repeated setup while retaining the unique commissioning, participation, review-record, ethics and governance details. The separate funding and partner disclosures retain their limitations.
 

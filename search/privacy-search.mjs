@@ -1,5 +1,5 @@
 import {createSiteSearch,indexPrivacyNotice}
-  from './site-search.mjs?v=unified-about-20261205';
+  from './site-search.mjs?v=about-creator-removed-20261205';
 import {sites} from '../site.mjs';
 import {createPreferences} from '../accessibility/preferences.mjs';
 import {createCharacterPreferences} from '../encounters/characters.mjs?v=redesign-20261128';

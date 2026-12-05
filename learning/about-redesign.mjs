@@ -13,10 +13,11 @@ const aboutSections=[
  ['learning','learning-heading','Learning'],
  ['collaboration','partnership-heading','Collaboration'],
  ['research','about-resource-heading','Research'],
- ['creator','about-creator-heading','Creator'],
  ['privacy','about-review-heading','Review & privacy']
 ];
 export function aboutSectionId(hash){
+ // Keep existing creator bookmarks on About after retiring that section.
+ if(hash==='about/creator')return 'game-title';
  if(hash==='about/workshop')return 'about-workshop-summary';
  return aboutSections.find(([slug])=>hash==='about/'+slug)?.[1]||null;
 }
@@ -96,9 +97,6 @@ export function renderAboutRedesign({siteRole='public',resume='',returnToSession
   ${learningAbout(using)}
   ${prototypeInput()}
   ${resourceShelf()}
-  <section class="about-creator" aria-labelledby="about-creator-heading"><div><h2 id="about-creator-heading">About the creator</h2><p>Stopped: Both Sides was created by Sam O’Brien-Olinger of Social Fabric Software.</p><p>His work combines software development and social research, drawing on experience in policing research, public policy and community development.</p>
-  <p class="contribution-link"><a href="https://samobrienolinger.github.io/SamOBrienOlinger/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software</a></p>
-  </div></section>
   <details class="info-block privacy-disclosure"><summary><h2 id="about-review-heading">Review status and privacy</h2></summary><p>This is general educational information, not legal advice. The prototype has not been signed off by a practising solicitor. Laws, guidance and procedures can change.</p><p>It is not official Garda training. Legal, operational and community review remain outstanding.</p><p>The resource has no account form, analytics or complaint collection. Fictional choices, scores and a resume point are saved in this browser. The resource-site link carries this learning record to the companion site in the link. You can review or clear local records under Scores &amp; progress. Separate browsers do not automatically sync. Hosting providers may keep standard access logs; external sources have their own privacy arrangements.</p><a class="text-button" data-privacy-link href="${esc(new URL('../privacy.html?perspective='+siteRole,import.meta.url).href)}">Privacy &amp; local storage</a></details>
 
  </div>`;

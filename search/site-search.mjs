@@ -3,7 +3,7 @@ import {topicGroups} from '../encounters/presentation.mjs?v=site-repairs-2026112
 import {accessibilityPage} from '../accessibility/ui.mjs?v=unified-about-20261205';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
 import {translateText,languageLoaded,escapeHTML as esc} from '../locales/active-language.mjs?v=unified-about-20261205';
-import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=unified-about-20261205';
+import {renderAboutRedesign} from '../learning/about-redesign.mjs?v=about-creator-removed-20261205';
 import {communitySources} from '../learning/community-resources.mjs?v=site-repairs-20261125';
 
 import {privacyNotices} from '../locales/privacy-notice.mjs?v=site-repairs-20261125';
@@ -78,7 +78,7 @@ function searchIndex(language,siteRole){
  page('About','#about','About Stopped: Both Sides',[
   'Learning through choices','Collaboration & funding','Research and supporting resources',
   'Potential funding pathways','Potential partner organisations','Pilot and governance details',
-  'About the creator','Review status and privacy'
+  'Review status and privacy'
  ],visibleText(renderAboutRedesign({siteRole})));
  page('Accessibility','#accessibility','Language & reading',['Language & reading'],visibleText(accessibilityPage()));
  page('Scores & progress','#progress','Your learning record',['Progress']);
