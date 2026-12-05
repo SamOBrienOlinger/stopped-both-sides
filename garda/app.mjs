@@ -1,14 +1,14 @@
-import {createSiteSearch} from "../search/site-search.mjs?v=about-disclosure-polish-20261203";
+import {createSiteSearch} from "../search/site-search.mjs?v=unified-about-20261205";
 import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=partnership-contact-20261205';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=unified-about-20261205';
 import {createPartnershipContact} from '../learning/contact.mjs?v=partnership-pointer-20261205';
 import {hasOwn} from '../compatibility.mjs';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=about-disclosure-polish-20261203';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=unified-about-20261205';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=garda-about-heading-20261205';
+import {createEncounterMode} from '../encounters/ui.mjs?v=unified-about-20261205';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -56,7 +56,7 @@ function evidence(open=''){
  <section class="info-block"><h2>Three distinctions worth keeping</h2><dl class="evidence-distinctions"><dt>A pattern and its cause</dt><dd>A disparity calls for careful inquiry. Counts alone cannot identify every mechanism or determine an individual case.</dd><dt>A fair explanation and a lawful power</dt><dd>Respectful communication matters alongside a valid basis for the action. One does not replace the other.</dd><dt>Learning and changed practice</dt><dd>Knowing more or completing a learning activity does not establish lasting changes in real encounters.</dd></dl>${sourceLinks(['carvalho','petersen','fraRacism'])}</section>
  </div>`;
 }
-function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'garda',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE',taglineLines:['Examine the decision.','Keep the person in view.']}),resume:paired.resumeLink(),returnToSession:returnToSession()});}
+function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'garda',resume:paired.resumeLink(),returnToSession:returnToSession(),evidenceHref:paired.gardaEvidenceHref});}
 function jumpAbout(hash){
  if(!main.querySelector?.('.about-redesign'))return false;
  const id=aboutSectionId(hash)||(hash==='about'?'game-title':null),target=id&&document.getElementById(id);
@@ -92,7 +92,7 @@ function render(focus=true,{position=focus}={}){
   else if(hash==='play'||hash==='main'){html=paired.landing();}
   else{view='missing';html=notFound();}
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.title=`${view==='evidence'?'Evidence & sources':view==='about'?'About the Garda perspective':view==='missing'?'Page not found':hash.startsWith('scenario/')&&session?scenarioById[session.scenarioId].title:'Stopped: Both Sides'} | Stopped: Both Sides — Garda perspective`;
+  document.title=`${view==='evidence'?'Evidence & sources':view==='about'?'About the project':view==='missing'?'Page not found':hash.startsWith('scenario/')&&session?scenarioById[session.scenarioId].title:'Stopped: Both Sides'} | Stopped: Both Sides — Garda perspective`;
   paired.updateSiteLink(hash);reading.decorate(hash,html);
   if(position){if(target){const element=document.getElementById(target);revealAboutTarget(element);element?.scrollIntoView({block:'start',behavior:'instant'});if(focus)focusControl(element);}else focusMain(focus);}
  }catch(error){html='<div class="error"><h1>The resource could not load.</h1><p>Refresh the page to try again. You can still read the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/garda-decision-making-model.pdf">Garda Decision Making Model</a>.</p></div>';reading.decorate('error',html);if(position)focusMain(focus);console.error(error);}

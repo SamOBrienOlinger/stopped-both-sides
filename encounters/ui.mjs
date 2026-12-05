@@ -19,7 +19,7 @@ import {variationFor,learningStatus,remainingDecisions,topicGroups} from './pres
 import {playHash,playLocation,topicsForPlay,topicForSituation,availableInPractice} from './play-navigation.mjs?v=site-repairs-20261125';
 import {ihrecGroundsUrl} from './discrimination.mjs?v=site-repairs-20261125';
 import {renderPathways,renderTerms,homeLearningResources,learningLinks,pathwayFor} from '../learning/pathways.mjs?v=about-disclosure-polish-20261203';
-import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=civic-redesign-20261129-1';
+import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=unified-about-20261205';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const resultText=r=>r?`${r[0]} / ${r[1]} · ${Math.round(r[0]/r[1]*100)}%`:'No completed route yet';
 const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>${ids.map(id=>{const s=references[id];return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`;}).join('')}</ul><p class="source-review-note">Independent educational prototype. Legal, operational and community review remain outstanding.</p><p>Not legal advice or official Garda training. Translations are working versions awaiting independent review.</p><a href="#about">About</a></details>`;
@@ -318,14 +318,6 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const title=!showTitle?'':secondary?'<h2 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h2>':'<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h1>';
   return `<section class="home-intro clear-intro brand-intro" aria-labelledby="game-title"><img class="brand-profiles" src="${logo}" width="512" height="512" alt="">${showTitle||showDescription?`<div>${title}${showDescription?'<p>An interactive learning resource for the public and Gardaí.</p>':''}</div>`:''}</section>`;
  }
- function aboutIntroduction({eyebrow='',taglineLines=[]}={}){
-  const showTitle=siteRole!=='garda';
-  const label=showTitle?'<p class="eyebrow">'+esc(eyebrow)+'</p>':'<h1 id="game-title" class="eyebrow">'+esc(eyebrow)+'</h1>';
-  const heading=eyebrow&&taglineLines.length
-   ?'<div class="about-heading-block">'+label+'<p class="about-tagline">'+taglineLines.map(esc).join('<br>')+'</p></div>'
-   :'';
-  return `<header class="about-opening" aria-label="About Stopped: Both Sides">${introduction({showDescription:false,showTitle})}${heading}<div class="info-block landing-overview about-overview"><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></div></header>`;
- }
  function perspectiveChoice(){
   return renderPosterLanding({siteRole,perspectiveIcon});
  }
@@ -546,7 +538,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  }
  function referenceRoute(hash){
   const [route,carried,...extra]=hash.split('~');
-  if(!(['rights','evidence'].includes(route)||route.startsWith('scenario/'))||!carried||extra.length)return hash;
+  if(!(['rights','evidence'].includes(route)||route.startsWith('evidence/')||route.startsWith('scenario/'))||!carried||extra.length)return hash;
   const imported=unpackProgress(carried);
   if(!imported)return 'encounter/invalid';
   store.save(mergeProgress(store.value,imported));history.replaceState(null,'','#'+route);
@@ -648,6 +640,6 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   else if(action==='paired-replay-role'){characterPickerTarget=null;navigate(startEncounter(state.id,role,{cast:state.cast,authored:state.authored}));}
   return true;
  }
- return {handles,view,startSituation,personalize,introduction,aboutIntroduction,perspectiveChoice,landing,resumeLink,referenceRoute,legacyBar,beginPractice,practiceSession,returnLink,focusReturnedList,legacyPanel:original=>scenePanel(legacyState(original),true),legacyScene:(original,index)=>{const s=legacyState(original);return renderScene(s,{step:s.history[index],compact:true});},updateSiteLink,handleClick,transferOriginal};
+ return {handles,view,startSituation,personalize,introduction,gardaEvidenceHref:id=>siteHref('garda','#evidence/'+id),perspectiveChoice,landing,resumeLink,referenceRoute,legacyBar,beginPractice,practiceSession,returnLink,focusReturnedList,legacyPanel:original=>scenePanel(legacyState(original),true),legacyScene:(original,index)=>{const s=legacyState(original);return renderScene(s,{step:s.history[index],compact:true});},updateSiteLink,handleClick,transferOriginal};
 }
 

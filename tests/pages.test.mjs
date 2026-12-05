@@ -24,17 +24,19 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  assert.doesNotMatch(landing,/hero-review-status|Independent prototype — review pending/);
  assert.match(landing,/<h1\b[^>]*data-no-translate[^>]*>Stopped: Both Sides<\/h1>/);
   assert.ok(shared.includes('Browse all situations'));
- assert.match(shared,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
- assert.ok(shared.includes('An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.'));
- assert.ok(shared.includes('For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.'));
+ const aboutTemplate=readFileSync(new URL('../learning/about-redesign.mjs',import.meta.url),'utf8');
+ assert.match(aboutTemplate,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
+ assert.ok(aboutTemplate.includes('Engage in the roleplay, explore your options, examine decisions, experience the difference.'));
+ assert.ok(aboutTemplate.includes('An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.'));
+ assert.ok(aboutTemplate.includes('For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.'));
  assert.match(shared,/<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides<\/h1>/);
  for(const path of ['','garda/']){
   const html=readFileSync(new URL('../'+path+'index.html',import.meta.url),'utf8');
   const app=readFileSync(new URL('../'+path+'app.mjs',import.meta.url),'utf8');
   assert.match(html,/<title>Stopped: Both Sides \| (Public|Garda) perspective<\/title>/);
   assert.ok(html.includes(subtitle));
-  const aboutHeading=path==='garda/'?"paired.aboutIntroduction({eyebrow:'ABOUT THE GARDA PERSPECTIVE'":"paired.aboutIntroduction({eyebrow:'ABOUT THE PROJECT'";
-  assert.ok(app.includes(aboutHeading));
+  assert.ok(app.includes("function about(hash='about'){return renderAboutRedesign("));
+  assert.ok(app.includes('evidenceHref:paired.gardaEvidenceHref'));
   const creator=html.match(/<a class="footer-creator"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.ok(creator,'footer creator link');
   assert.ok(creator.includes('Social Fabric Software'));

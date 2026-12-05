@@ -18,7 +18,7 @@ export async function loadLanguage(value){
   if(!loading){
    const attempt=attempts++;
    const retry=attempt?'&retry='+attempt:'';
-   loading=import('./translate.mjs?v=partnership-contact-20261205'+retry)
+   loading=import('./translate.mjs?v=unified-about-20261205'+retry)
     .then(module=>{translator=module;})
     .finally(()=>{loading=undefined;});
   }

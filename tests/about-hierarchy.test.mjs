@@ -23,6 +23,10 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
   const at=html.search(new RegExp('class="[^"]*\\b'+name+'\\b'));
   assert.ok(at>previous,name+' in the correct order');previous=at;
  }
+ assert.match(html,/<h1 id="game-title" class="eyebrow">ABOUT THE PROJECT<\/h1>/);
+ assert.ok(html.includes('<p class="about-tagline">Engage in the roleplay, explore your options, examine decisions, experience the difference.</p>'));
+ assert.doesNotMatch(html,/Reasoning matters: no points for searches/);
+ assert.equal((html.match(/class="about-learning-companion"/g)||[]).length,1);
  assert.match(html,/href="#play">Explore the resource/);
  assert.match(html,/<div class="learning-intro"><h2 id="learning-heading">Learning through choices<\/h2><p>Make a choice, read the explanation and reconsider your response\. Compare perspectives while recognising their different powers and responsibilities\.<\/p><\/div>/);
  assert.equal((html.match(/class="learning-goal learning-goal--/g)||[]).length,4);
@@ -78,7 +82,7 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
  for(const paragraph of creatorBio)assert.ok(creator.includes('<p>'+paragraph+'</p>'),paragraph);
  assert.equal((creator.match(/<p\b/g)||[]).length,3,'two biography paragraphs and one website link');
  assert.match(html,/href="https:\/\/samobrienolinger.github.io\/SamOBrienOlinger\/" target="_blank" rel="noopener noreferrer">Visit Social Fabric Software<\/a>/);
- if(role==='garda'){
+ {
   assert.match(html,/cannot assess live incidents/);
   const companion=html.match(/<details class="about-learning-companion">([\s\S]*?)<\/div><\/details>/)?.[1];
   assert.ok(companion);
@@ -87,7 +91,7 @@ for(const role of ['public','garda'])test(role+' About consolidates development 
   assert.doesNotMatch(companion,/fictional or appropriately anonymised examples|staff appraisal|The learning prompts support gathering/);
   assert.equal((companion.match(/class="source-details"/g)||[]).length,1,'group all companion citations behind one disclosure');
   assert.match(companion,/<\/ol><\/section>\s*<p>Facilitation guidance/,'no stray content between discussion steps and workshop pointer');
-  for(const id of ['miller','wouters','merla','model','ethics'])assert.match(companion,new RegExp('href="#evidence/'+id+'"'));
+  for(const id of ['miller','wouters','merla','model','ethics'])assert.ok(companion.includes('href="'+(role==='garda'?'':'./garda/')+'#evidence/'+id+'"'),id);
  }
  assert.equal((html.match(/Use fictional or appropriately anonymised examples/g)||[]).length,1,'keep the full facilitation guidance once');
  assert.equal((html.match(/should not be used as a staff appraisal/g)||[]).length,1);
@@ -119,7 +123,7 @@ test('nested About targets reveal every ancestor without closing unrelated discl
 });
 
 const keys=['About Stopped: Both Sides','Learning through choices','Collaboration & funding','Research and supporting resources','About the creator','Review status and privacy','Community participation','Specialist review','Research and evaluation','Funding and development','Potential funding pathways','Potential partner organisations','Pilot and governance details','Methodology, outcomes and evaluation'];
-const refinedKeys=['Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
+const refinedKeys=['Engage in the roleplay, explore your options, examine decisions, experience the difference.','Purpose','Learning','Collaboration','Research','Creator','Review & privacy','On this page','Community organisations, researchers, specialists and eligible institutions are welcome to independently review and support further development of this resource.','Send me an email','Find me on','Find me on LinkedIn','Working documents for a proposed pilot and independent review. This prototype has not yet been evaluated with participants.','Explore the evidence','Visit Social Fabric Software',...creatorBio];
 for(const language of redesignLanguages)test(language+' translates the consolidated About headings and disclosures',async()=>{
  await loadLanguage(language);
  for(const key of keys)assert.notEqual(translateText(key,language),key,key);

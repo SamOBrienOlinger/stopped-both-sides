@@ -73,7 +73,12 @@ test('Irish reference navigation translates learning text, preserves citations a
  assert.match(main.innerHTML,role==='public'?/Comhairle, gearáin agus maoirsiú póilíneachta/:/Ábhar an athbhreithnithe/);
  assert.match(main.innerHTML,/lang="en-IE" data-no-translate/);
  route('#about');
- assert.match(main.innerHTML,role==='public'?/Foghlaim trí chásanna\./:/Scrúdaigh an cinneadh\./);
+ // Both entrypoints use the same new opening. Check the actual rendered
+ // Irish copy, not either retired perspective-specific slogan.
+ assert.match(main.innerHTML,/<h1 id="game-title" class="eyebrow">FAOIN TIONSCADAL<\/h1>/);
+ assert.match(main.innerHTML,/<p class="about-tagline">Glac páirt sa rólghlacadh, fiosraigh do roghanna, scrúdaigh cinntí, faigh blaiseadh den difríocht\.<\/p>/);
+ assert.match(main.innerHTML,/<summary>Áis foghlama<\/summary>/);
+ assert.doesNotMatch(main.innerHTML,/Foghlaim trí chásanna\.|Scrúdaigh an cinneadh\./);
  route('#accessibility');
  assert.match(main.innerHTML,/Leibhéal AA de WCAG 2.2/);
  assert.match(main.innerHTML,/Ní dhearnadh iniúchadh neamhspleách inrochtaineachta/);

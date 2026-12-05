@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+import {loadLanguage,translateText} from '../../locales/translate.mjs?v=unified-about-20261205';
+const tagline='Engage in the roleplay, explore your options, examine decisions, experience the difference.';
 const hero="Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.";
 const overview=["An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.","For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise."];
 for(const path of ['./','garda/']){
@@ -19,10 +21,11 @@ for(const path of ['./','garda/']){
   const opening=page.locator('.content-page>.about-purpose>.about-opening');
   await expect(opening).toBeVisible();
   await expect(page.locator('.content-page>:first-child')).toHaveClass(/about-purpose/);
-  await expect(opening.locator('h1#game-title')).toHaveText(path==='garda/'?'ABOUT THE GARDA PERSPECTIVE':'Stopped: Both Sides');
+  await expect(opening.locator('h1#game-title')).toHaveText('ABOUT THE PROJECT');
   await expect(opening.locator('.brand-intro p')).toHaveCount(0);
   await expect(opening.locator('.about-overview p')).toHaveText(overview);
-  await expect(opening.locator(':scope>.about-heading-block>.about-tagline')).toBeVisible();
+  await expect(opening.locator(':scope>.about-heading-block>.about-tagline')).toHaveText(tagline);
+  await expect(page.locator('.about-learning-companion')).toHaveCount(1);
   await expect(page.locator('.learning-section')).toBeVisible();
  });
  test(path+' home and About copy remain responsive in RTL and enlarged text',async({page})=>{
@@ -46,7 +49,9 @@ for(const path of ['./','garda/']){
      return root.scrollWidth<=root.clientWidth+2&&box.left>=-1&&box.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+2;
     })).toBe(true);
    }
+   await loadLanguage(lang);
    await page.goto(path+'?lang='+lang+'#about');
+   await expect(page.locator('.about-tagline')).toHaveText(translateText(tagline,lang));
    const paragraphs=page.locator('.about-opening .about-overview p');
    await expect(paragraphs).toHaveCount(2);
    if(lang!=='en'){

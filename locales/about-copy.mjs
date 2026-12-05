@@ -2,6 +2,16 @@
 // Order: Irish, Portuguese, Arabic, Polish, Romanian, French, Spanish, Simplified Chinese.
 // Identifiable publication and organisation names retain their source language.
 export const aboutRows=[
+ ['Engage in the roleplay, explore your options, examine decisions, experience the difference.',[
+  'Glac páirt sa rólghlacadh, fiosraigh do roghanna, scrúdaigh cinntí, faigh blaiseadh den difríocht.',
+  'Participe na simulação de papéis, explore as suas opções, examine decisões, sinta a diferença.',
+  'شارك في تمثيل الأدوار، واستكشف خياراتك، وتمعّن في القرارات، واختبر الفرق.',
+  'Weź udział w odgrywaniu ról, poznaj swoje możliwości, przeanalizuj decyzje, doświadcz różnicy.',
+  'Implică-te în jocul de rol, explorează-ți opțiunile, examinează deciziile, experimentează diferența.',
+  'Participez au jeu de rôle, explorez vos options, examinez les décisions, découvrez la différence.',
+  'Participa en el juego de roles, explora tus opciones, examina las decisiones, experimenta la diferencia.',
+  '参与角色扮演，探索你的选择，审视决定，体验其中的差异。'
+ ]],
  ['Purpose',[
   'Cuspóir','Propósito','الهدف','Cel','Scop','Objectif','Propósito','宗旨'
  ]],

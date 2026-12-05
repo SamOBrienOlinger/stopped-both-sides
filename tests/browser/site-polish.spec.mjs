@@ -215,8 +215,8 @@ for(const {path,role} of cases){
   const ordered=await opening.evaluate(element=>[...element.children].slice(0,3).map(el=>el.classList.contains('brand-intro')?'brand':el.classList.contains('about-heading-block')?'heading':el.classList.contains('about-overview')?'overview':'other'));
   expect(ordered).toEqual(['brand','heading','overview']);
   const heading=opening.locator('.about-heading-block');
-  await expect(heading.locator('.eyebrow')).toHaveText(role==='public'?'ABOUT THE PROJECT':'ABOUT THE GARDA PERSPECTIVE');
-  await expect(heading.locator('.about-tagline')).toHaveText(role==='public'?'Learn through situations.Make room for lived experience.':'Examine the decision.Keep the person in view.');
+  await expect(heading.locator('.eyebrow')).toHaveText('ABOUT THE PROJECT');
+  await expect(heading.locator('.about-tagline')).toHaveText('Engage in the roleplay, explore your options, examine decisions, experience the difference.');
  });
 }
 

@@ -3,7 +3,7 @@ import {characterArtwork,characterFor} from './characters.mjs?v=redesign-2026112
 import {roleLabels} from './catalog.mjs?v=site-repairs-20261125';
 import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
 import {normaliseLanguage} from '../locales/languages.mjs';
-import {translateText} from '../locales/active-language.mjs?v=civic-redesign-20261129-1';
+import {translateText} from '../locales/active-language.mjs?v=unified-about-20261205';
 
 const roleDescriptions={
  public:'This is the member of the public in this encounter. Explore what they can ask, the choices available and the rights that apply.',

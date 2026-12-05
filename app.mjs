@@ -1,15 +1,15 @@
 import {rightsTopics} from './learning/rights-topics.mjs?v=site-repairs-20261125';
 import {communitySources} from "./learning/community-resources.mjs?v=site-repairs-20261125";
-import {createSiteSearch} from "./search/site-search.mjs?v=about-disclosure-polish-20261203";
+import {createSiteSearch} from "./search/site-search.mjs?v=unified-about-20261205";
 import {focusControl,focusPageStart} from './accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision} from './learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from './accessibility/layout.mjs?v=civic-redesign-20261129-1';
 import {supportSection,supportRecap} from './learning/support.mjs?v=rights-topics-20261126';
-import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=partnership-contact-20261205';
+import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/about-redesign.mjs?v=unified-about-20261205';
 import {createPartnershipContact} from './learning/contact.mjs?v=partnership-pointer-20261205';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=about-disclosure-polish-20261203';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=unified-about-20261205';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from './encounters/ui.mjs?v=about-disclosure-polish-20261203';
+import {createEncounterMode} from './encounters/ui.mjs?v=unified-about-20261205';
 import {scenarios,scenarioById,sources} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -30,6 +30,7 @@ function sourceLogo(url){
 }
 const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources</summary><ul lang="en-IE" data-no-translate>${[...new Set(ids)].map(id=>`<li><a href="${esc(sources[id].url)}" target="_blank" rel="noopener noreferrer">${esc(sources[id].title)} ↗</a></li>`).join('')}</ul></details>`;
 const focusMain=(focus=true)=>focusPageStart(main,{focus});
+const returnToSession=()=>session?`<p><a class="primary secondary" href="#scenario/${session.scenarioId}">${session.complete?'Return to your recap':'Return to your situation'} →</a></p>`:'';
 function game(){
  if(session.complete)return summary();
  const s=scenarioById[session.scenarioId],node=currentNode(session),selected=session.selected,choice=selected===null?null:node.choices[selected],remaining=remainingSteps(session),total=session.history.length+remaining.max;
@@ -72,7 +73,7 @@ function rights(hash){
   <div class="rights-topics">${topics}</div>
   <section class="info-block important"><h2>Start with the right question</h2><ul><li><strong>During an encounter:</strong> “Why am I being stopped? Am I free to leave?”</li><li><strong>If a requirement is unclear:</strong> “What legal power applies, and what do I have to provide?”</li><li><strong>At a station:</strong> “I want a solicitor. Please explain my rights and the help available.”</li></ul><p>These are learning prompts, not a script guaranteed to produce a particular result.</p></section></div>`;
 }
-function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'public',opening:paired.aboutIntroduction({eyebrow:'ABOUT THE PROJECT',taglineLines:['Learn through situations.','Make room for lived experience.']}),resume:paired.resumeLink()});}
+function about(hash='about'){return renderAboutRedesign({activeSection:hash,siteRole:'public',resume:paired.resumeLink(),returnToSession:returnToSession(),evidenceHref:paired.gardaEvidenceHref});}
 function jumpAbout(hash){
  if(!main.querySelector?.('.about-redesign'))return false;
  const id=aboutSectionId(hash)||(hash==='about'?'game-title':null),target=id&&document.getElementById(id);

@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {startEncounter,answer,continueEncounter} from '../../encounters/engine.mjs?v=redesign-20261128';
-import {emptyProgress,recordProgress,packProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
+import {emptyProgress,recordProgress,packProgress,unpackProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
 
 const sections=['about-purpose','learning-section','about-partnership','about-resource-section','about-creator','privacy-disclosure'];
 const routes=[['purpose','game-title'],['learning','learning-heading'],['collaboration','partnership-heading'],['research','about-resource-heading'],['creator','about-creator-heading'],['privacy','about-review-heading']];
@@ -145,15 +145,18 @@ for(const path of ['./','garda/']){
    await expect(page.locator('.about-section-nav a')).toHaveCount(6);
    await expect(page.locator('.about-section-nav a[href="#about/research"]')).toHaveAttribute('aria-current','location');
   };
-  if(path==='garda/'){
+  {
    const companion=page.locator('.about-learning-companion');
    await companion.locator(':scope > summary').press('Enter');
    await expect(companion.locator('.discussion-steps > li')).toHaveCount(3);
-   await expect(companion.locator('a[href^="#evidence/"]')).toHaveCount(5);
+   const citations=companion.locator('.source-details a');
+   await expect(citations).toHaveCount(5);
+   expect(await citations.evaluateAll(links=>links.map(link=>({path:new URL(link.href).pathname,hash:new URL(link.href).hash.split('~')[0]})))).toEqual(
+    ['miller','wouters','merla','model','ethics'].map(id=>({path:new URL(path==='garda/'?'./':'garda/',page.url()).pathname,hash:'#evidence/'+id})));
    await expect(companion).not.toContainText('fictional or appropriately anonymised examples');
    await expect(companion).not.toContainText('staff appraisal');
    await companion.locator('a[href="#about/workshop"]').press('Enter');
-  }else await page.evaluate(()=>{location.hash='about/workshop';});
+  }
   await expectWorkshop();
   expect(await original.evaluate(element=>element.isConnected)).toBe(true);
   await expect(page.locator('.pilot-disclosure')).toHaveAttribute('open','');
@@ -167,7 +170,7 @@ for(const path of ['./','garda/']){
   expect(await original.evaluate(element=>element.isConnected)).toBe(true);
   await page.goForward();
   await expectWorkshop();
-  if(path==='garda/'){
+  {
    await workshop.press('Space');
    await expect(workshop.locator('..')).not.toHaveAttribute('open','');
    await page.locator('.about-learning-companion a[href="#about/workshop"]').press('Enter');
@@ -223,3 +226,41 @@ for(const path of ['./','garda/']){
   }
  });
 }
+
+// Both entrypoints render identical static About copy; role-local destinations
+// and saved activity deliberately remain tied to the entrypoint.
+test('public and Garda About pages present the same shared content',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const copies=[];
+ for(const path of ['./','garda/']){
+  await page.goto(path+'?lang=en#about');
+  await expect(page.locator('.about-tagline')).toHaveText('Engage in the roleplay, explore your options, examine decisions, experience the difference.');
+  await expect(page.locator('#game-title')).toHaveText('ABOUT THE PROJECT');
+  await expect(page.locator('.about-learning-companion')).toHaveCount(1);
+  copies.push(await page.locator('.about-redesign').textContent());
+ }
+ expect(copies[1].replace(/\s+/g,' ').trim()).toBe(copies[0].replace(/\s+/g,' ').trim());
+});
+
+test('public learning companion opens the Garda evidence record and carries language and saved progress',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const value=resumeAndRecap('public');
+ await page.addInitScript(({key,value})=>{if(!location.pathname.endsWith('/garda/'))localStorage.setItem(key,value);},{key:progressStorageKey('public'),value});
+ await page.goto('./?lang=ar#about');
+ await expect(page.locator('html')).toHaveAttribute('lang','ar');
+ const companion=page.locator('.about-learning-companion');
+ await companion.locator(':scope > summary').click();
+ await companion.locator('.source-details > summary').click();
+ const link=companion.locator('.source-details a').nth(3);
+ const url=new URL(await link.getAttribute('href'),page.url());
+ expect(url.pathname.endsWith('/garda/')).toBe(true);
+ expect(url.searchParams.get('lang')).toBe('ar');
+ expect(url.hash.split('~')[0]).toBe('#evidence/model');
+ expect(unpackProgress(url.hash.split('~')[1])).toEqual(unpackProgress(value));
+ await link.click();
+ await expect(page).toHaveURL(/\/garda\/\?lang=ar#evidence\/model$/);
+ await expect(page.locator('#source-model')).toHaveAttribute('open','');
+ await expect(page.locator('html')).toHaveAttribute('lang','ar');
+ const imported=await page.evaluate(key=>localStorage.getItem(key),progressStorageKey('garda'));
+ expect(Object.keys(unpackProgress(imported).records).sort()).toEqual(Object.keys(unpackProgress(value).records).sort());
+});

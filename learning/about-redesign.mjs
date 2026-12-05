@@ -54,30 +54,38 @@ function resourceShelf(){
  </section>`;
 }
 
-const gardaSourceLinks=ids=>`<details class="source-details"><summary>Evidence behind this explanation</summary><ul>${ids.map(id=>{
+const gardaSourceLinks=(ids,evidenceHref)=>`<details class="source-details"><summary>Evidence behind this explanation</summary><ul>${ids.map(id=>{
  const source=references['garda:'+id];
- return `<li><a href="#evidence/${id}">${esc(source.short)}</a><span class="citation-context">${esc(source.kind)} · ${esc(source.place)}</span></li>`;
+ return `<li><a href="${esc(evidenceHref(id))}">${esc(source.short)}</a><span class="citation-context">${esc(source.kind)} · ${esc(source.place)}</span></li>`;
 }).join('')}</ul></details>`;
 
-function gardaCompanion(){
+function learningCompanion(evidenceHref){
  return `<details class="about-learning-companion"><summary>A learning companion</summary><div class="about-garda-guidance">
   <p>This independent prototype is for reflection between encounters. It cannot assess live incidents, provide operational authorisation or certify that a Garda’s decisions are free from bias.</p>
   <p>The Irish examples include section 23 of the Misuse of Drugs Act and the distinction between voluntary enquiries and specific legal demands. Other powers, case law, urgent threats, custody and search procedures need their own current professional guidance.</p>
   <section><h3>Use it in a short learning discussion</h3><ol class="discussion-steps"><li><strong>Explore one situation.</strong> Say which facts matter before looking at the feedback.</li><li><strong>Compare the reasoning.</strong> Discuss the grounds, alternative explanations, identity cues and the person’s experience.</li><li><strong>Return later.</strong> Revisit the situation and consider one practical question for briefing or supervision.</li></ol></section>
-  <p>Facilitation guidance and the Garda Decision Making Model are covered in the workshop.</p><a class="text-button" href="#about/workshop">Open the optional workshop</a>${gardaSourceLinks(['miller','wouters','merla','model','ethics'])}
+  <p>Facilitation guidance and the Garda Decision Making Model are covered in the workshop.</p><a class="text-button" href="#about/workshop">Open the optional workshop</a>${gardaSourceLinks(['miller','wouters','merla','model','ethics'],evidenceHref)}
  </div></details>`;
 }
 
-export function renderAboutRedesign({siteRole='public',opening='',resume='',returnToSession='',activeSection='about'}={}){
- const isGarda=siteRole==='garda';
- const header=opening||`<header class="about-opening"><h1 id="game-title">About Stopped: Both Sides</h1><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></header>`;
+// One About page for both entrypoints. Only navigation and local learning
+// records depend on the perspective through which it was opened.
+function aboutOpening(){
+ const logo=new URL('../assets/brand/profiles-hexagon.webp?v=all-logos-transparent-20261127',import.meta.url).href;
+ return `<header class="about-opening" aria-label="About Stopped: Both Sides">
+  <div class="home-intro clear-intro brand-intro"><img class="brand-profiles" src="${esc(logo)}" width="512" height="512" alt=""></div>
+  <div class="about-heading-block"><h1 id="game-title" class="eyebrow">ABOUT THE PROJECT</h1><p class="about-tagline">Engage in the roleplay, explore your options, examine decisions, experience the difference.</p></div>
+  <div class="info-block landing-overview about-overview"><p>An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.</p><p>For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise.</p></div>
+ </header>`;
+}
+
+export function renderAboutRedesign({siteRole='public',resume='',returnToSession='',activeSection='about',evidenceHref=id=>siteRole==='garda'?'#evidence/'+id:'./garda/#evidence/'+id}={}){
  const using=`${resume}${returnToSession}
    <nav class="about-entry-routes" aria-label="Explore the resource">${routes.map(([href,title,description])=>`<a href="${href}"><h3>${title}</h3><p>${description}</p></a>`).join('')}</nav>
-   ${isGarda?'<p>Reasoning matters: no points for searches, arrests or avoiding intervention, and no personal bias score. Several next steps may be reasonable.</p>':''}
-   ${isGarda?gardaCompanion():''}`;
+   ${learningCompanion(evidenceHref)}`;
  return `<div class="content-page about-redesign">
   <section class="about-purpose" aria-labelledby="game-title">
-  ${header}
+  ${aboutOpening()}
   <div class="about-purpose-actions">
    <div class="action-group"><a class="primary" href="#play">Explore the resource</a><a class="primary secondary" href="#about/collaboration">Collaboration &amp; funding</a></div>
   </div>
