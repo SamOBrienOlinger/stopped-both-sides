@@ -24,7 +24,7 @@ for(const role of ['public','garda'])for(const {language,width,large} of profile
  await expect(page.locator('#learning-heading')).toBeFocused();
  await expect(page.locator('.learning-intro > p')).toHaveText(t('Make a choice, read the explanation and reconsider your response. Compare perspectives while recognising their different powers and responsibilities.'));
  await expect(page.locator('.learning-goal')).toHaveCount(4);
- await expect(page.locator('.about-section-nav a')).toHaveCount(6);
+ await expect(page.locator('.about-section-nav a')).toHaveCount(5);
  await expect(page.locator('.learning-context,.learning-safeguards')).toHaveCount(0);
  if(large){
   await page.locator('#language-settings-footer').click();
