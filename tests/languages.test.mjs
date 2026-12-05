@@ -236,7 +236,8 @@ test('Poster headings, scene descriptions and example responses translate in eve
    assert.notEqual(translated, phrase, id + ': ' + phrase);
    assert.ok(rendered.includes(escapeHTML(translated)), id + ': ' + phrase);
   }
-  assert.ok(rendered.includes('Stopped: Both Sides'));
+  if(siteRole==='public')assert.ok(rendered.includes('Stopped: Both Sides'));
+  else assert.doesNotMatch(rendered,/id="paired-title"|class="brand-eyebrow"/);
   assert.ok(rendered.includes('#encounters/public"'));
   assert.ok(rendered.includes('#encounters/garda"'));
  }

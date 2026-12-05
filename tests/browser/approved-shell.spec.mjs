@@ -9,12 +9,13 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
     for (const [width, height] of [[390, 844], [1366, 768]]) {
       await page.setViewportSize({width, height});
       await page.goto(path + '?lang=en#play');
-      const poster = page.getByRole('article', {name: 'Stopped: Both Sides'});
+      const poster = page.getByRole('article', {name: role === 'garda' ? 'One situation. Two perspectives.' : 'Stopped: Both Sides'});
       const hero = poster.locator('.poster-hero');
-      const heading = hero.getByRole('heading', {level: 1, name: 'Stopped: Both Sides'});
+      const heading = hero.getByRole('heading', {level: 1, name: role === 'garda' ? 'One situation. Two perspectives.' : 'Stopped: Both Sides'});
       const subtitle = hero.getByText('One situation. Two perspectives.', {exact: true});
       const question = hero.getByText('What will you do?', {exact: true});
       await expect(heading).toBeVisible();
+      await expect(hero.locator('.brand-eyebrow')).toHaveCount(role === 'garda' ? 0 : 1);
       await expect(subtitle).toBeVisible();
       await expect(question).toBeVisible();
       await expect(hero.getByRole('img', {name: /Alex and Garda Aisling.*GPO/})).toBeVisible();
@@ -89,7 +90,8 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       const [titleBox, subtitleBox, left, right, heroBox, crop, cta] = await Promise.all([
         heading, subtitle, hero.locator('.hero-public'), hero.locator('.hero-garda'), hero, hero.locator('.hero-characters'), question
       ].map(element => element.boundingBox()));
-      expect(subtitleBox.y, 'subtitle follows the title').toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 1);
+      if (role === 'public') expect(subtitleBox.y, 'subtitle follows the title').toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 1);
+      else expect(subtitleBox, 'the Garda headline is the page heading').toEqual(titleBox);
       expect(left.x, 'Alex and Aisling appear on opposite sides').toBeLessThan(right.x);
       for (const actor of [left, right]) {
         expect(actor.x).toBeGreaterThanOrEqual(heroBox.x - 1);

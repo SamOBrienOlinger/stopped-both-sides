@@ -7,7 +7,7 @@ import {SCENE_GROUND_SURFACES} from './fixtures/scene-ground-surfaces.mjs';
 
 const paths=['./','garda/'];
 const arrest=stateHash(startEncounter('public-arrest','garda',{cast:{public:'public-5',garda:'garda-6'}}));
-const invitation=[
+const publicInvitation=[
  'Stopped: Both Sides',
  'One situation. Two perspectives.',
  'Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.'
@@ -18,7 +18,7 @@ async function captureLanding(page,path){
  await page.screenshot({path,fullPage:true});
 }
 
-const heroSelectors=['#paired-title','#perspectives-title','.hero-public','.hero-garda','.landing-deck','.landing-role-actions'];
+const publicHeroSelectors=['#paired-title','#perspectives-title','.hero-public','.hero-garda','.landing-deck','.landing-role-actions'];
 const heroItems='[data-poster-reveal]';
 const settledStyles=elements=>elements.map(element=>{
  const style=getComputedStyle(element);
@@ -26,7 +26,6 @@ const settledStyles=elements=>elements.map(element=>{
  const transform=style.transform==='none'||new DOMMatrixReadOnly(style.transform).isIdentity?'none':style.transform;
  return {opacity:style.opacity,transform,animation:style.animationName};
 });
-const visibleStyles=Array(heroSelectors.length).fill({opacity:'1',transform:'none',animation:'none'});
 const frames=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 
 async function recordEntrances(page){
@@ -78,6 +77,11 @@ async function holdFirstHero(page,{fail=false}={}){
 }
 
 for(const path of paths){
+ const isGarda=path==='garda/';
+ const invitation=isGarda?publicInvitation.slice(1):publicInvitation;
+ const heroSelectors=isGarda?publicHeroSelectors.slice(1):publicHeroSelectors;
+ const visibleStyles=Array(heroSelectors.length).fill({opacity:'1',transform:'none',animation:'none'});
+ const entranceKeys=[...(isGarda?[]:['paired-title']),'image-garda','perspectives-title','image-public','deck','actions'];
  test(path+' landing reveals its complete invitation once with smooth text and decoded imagery',async({page},testInfo)=>{
   test.setTimeout(90000);
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -108,7 +112,7 @@ for(const path of paths){
   }
   await expect.poll(()=>items.evaluateAll(settledStyles)).toEqual(visibleStyles);
   const starts=await page.evaluate(()=>window.__landingStarts);
-  expect(starts.map(item=>item.key).sort()).toEqual(['paired-title','image-garda','perspectives-title','image-public','deck','actions'].sort());
+  expect(starts.map(item=>item.key).sort()).toEqual([...entranceKeys].sort());
   for(const item of starts){
    expect(item.duration,item.key+' uses the reference duration').toBe('1s');
    expect(item.easing,item.key+' uses the reference easing').toBe('ease-out');
@@ -167,7 +171,7 @@ for(const path of paths){
   try{
    await page.goto(path+'?lang=en#play',{waitUntil:'domcontentloaded'});await held.requested;
    const group=page.locator('#main'),image=group.locator('.hero-garda');
-   const title=group.locator('#paired-title'),deck=group.locator('.landing-deck');
+   const title=group.locator('.poster-hero h1'),deck=group.locator('.landing-deck');
    await expect(title).toHaveAttribute('data-landing-reveal','complete');
    await expect(image).toHaveAttribute('data-landing-reveal','pending');
    const reserved=await image.evaluate(element=>({width:element.getBoundingClientRect().width,height:element.getBoundingClientRect().height}));
@@ -312,7 +316,7 @@ for(const path of paths){
   await page.locator('#main-navigation [data-nav="play"]').focus();
   await expect(page.locator('#main-navigation [data-nav="play"]')).toBeFocused();
   await page.keyboard.press('Enter');
-  const title=page.locator('#paired-title');
+  const title=page.locator('.poster-hero h1');
   await expect(title).toBeFocused();
   await expect(title).toHaveCSS('outline-style','none');
   await expect(title).toHaveCSS('box-shadow','none');

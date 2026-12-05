@@ -6,7 +6,8 @@ for(const role of ['public','garda'])test(`${role} can start immediately or brow
  await page.setViewportSize({width:390,height:844});
  await page.goto(role==='public'?'./':'garda/');
  await expect(page.locator('.landing-deck')).toHaveText("Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.");
- await expect(page.locator('#paired-title')).toHaveText('Stopped: Both Sides');
+ await expect(page.locator('.poster-hero h1')).toHaveText(role==='garda'?'One situation. Two perspectives.':'Stopped: Both Sides');
+ await expect(page.locator('.poster-hero .brand-eyebrow')).toHaveCount(role==='garda'?0:1);
  await expect(page.locator('#perspectives-title')).toHaveText('One situation. Two perspectives.');
  await expect(page.locator('.about-opening')).toHaveCount(0);
  await expect(page.locator('.landing-character')).toHaveCount(0);

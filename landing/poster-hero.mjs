@@ -18,12 +18,15 @@ export function figure(role, className, hero = false) {
 export function renderPosterHero(siteRole = 'public') {
   const role = siteRole === 'garda' ? 'garda' : 'public';
   const other = role === 'garda' ? 'public' : 'garda';
-  return `<section class="poster-hero" aria-labelledby="paired-title">
-      <header class="poster-brand">
-        <div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
+  const headingId = role === 'garda' ? 'perspectives-title' : 'paired-title';
+  const headlineTag = role === 'garda' ? 'h1' : 'p';
+  const brand = role === 'garda' ? '' : `<div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
           <h1 id="paired-title" lang="en-IE" dir="ltr" data-no-translate data-poster-reveal>Stopped: Both Sides</h1>
-        </div>
-        <p class="brand-subtitle" id="perspectives-title" data-poster-reveal>One situation. Two perspectives.</p>
+        </div>`;
+  return `<section class="poster-hero" aria-labelledby="${headingId}">
+      <header class="poster-brand">
+        ${brand}
+        <${headlineTag} class="brand-subtitle" id="perspectives-title" data-poster-reveal>One situation. Two perspectives.</${headlineTag}>
         <p class="hero-intro landing-deck" data-poster-reveal>Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.</p>
         <div class="hero-start">
           <div class="hero-start-actions">
@@ -68,7 +71,7 @@ export async function showEarlyHero() {
   if (!loading.isConnected || (location.hash && location.hash !== '#play')) return;
   const poster = document.createElement('article');
   poster.className = 'reference-landing sbs-poster';
-  poster.setAttribute('aria-labelledby', 'paired-title');
+  poster.setAttribute('aria-labelledby', document.documentElement.dataset.perspective === 'garda' ? 'perspectives-title' : 'paired-title');
   poster.setAttribute('data-initial-poster', '');
   poster.innerHTML = renderPosterHero(document.documentElement.dataset.perspective);
   const starts = [...poster.querySelectorAll('.poster-first-step,.poster-other-start')];

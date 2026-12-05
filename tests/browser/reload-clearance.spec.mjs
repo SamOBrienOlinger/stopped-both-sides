@@ -188,7 +188,7 @@ async function checkNativeHistory(page,site,browserName){
  await page.evaluate(key=>sessionStorage.removeItem(key),caseKey);
  await openNavigation(page);
  await page.locator('#main-navigation [data-nav="play"]').click();
- await expect(page.locator('#paired-title')).toBeVisible();
+ await expect(page.locator('.poster-hero h1')).toBeVisible();
  await page.evaluate(()=>document.fonts.ready);
  await page.mouse.move(600,400);await page.mouse.wheel(0,500);
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(300);
@@ -207,7 +207,7 @@ async function checkNativeHistory(page,site,browserName){
  await test.step(label,async()=>{
   await page.goBack();
   await expect(page).toHaveURL(before.url);
-  await expect(page.locator('#paired-title')).toBeAttached();
+  await expect(page.locator('.poster-hero h1')).toBeAttached();
   await expect(page.locator('#loading')).toHaveCount(0);
   await page.evaluate(()=>document.fonts.ready);
   await settledReadingPosition(page);
@@ -215,7 +215,7 @@ async function checkNativeHistory(page,site,browserName){
    const box=selector=>{const r=document.querySelector(selector)?.getBoundingClientRect();return r&&{top:r.top,bottom:r.bottom};};
    return {url:location.href,scrollY,restoration:history.scrollRestoration,
     navigationType:performance.getEntriesByType('navigation')[0]?.type,pageshow:window.__reloadClearancePageShow,
-    header:box('.header'),opening:box('.reference-landing'),heading:box('#paired-title'),viewport:innerHeight};
+    header:box('.header'),opening:box('.reference-landing'),heading:box('.poster-hero h1'),viewport:innerHeight};
   });
   record.after.stored=await storage();
   const {navigationType,pageshow,scrollY,restoration,stored,opening,heading,header,viewport}=record.after;
@@ -257,7 +257,7 @@ for(const [site,path] of [['public','./'],['garda','garda/']])for(const profile 
   await page.emulateMedia({reducedMotion:'no-preference'});
   const preferences=await observeReloads(page,site,profile);
   await page.goto(path+'?lang=en#play');
-  await expect(page.locator('#paired-title')).toBeVisible();
+  await expect(page.locator('.poster-hero h1')).toBeVisible();
   await reloadAndInspect(page,testInfo,site,profile,'Home near header','.reference-landing','near');
   await reloadAndInspect(page,testInfo,site,profile,'Home at document top','.reference-landing','top');
 

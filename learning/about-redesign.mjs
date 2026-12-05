@@ -69,12 +69,12 @@ function learningCompanion(evidenceHref){
  </div></details>`;
 }
 
-// One About page for both entrypoints. Only navigation and local learning
-// records depend on the perspective through which it was opened.
-function aboutOpening(){
+// Both entrypoints share the About content. The Garda entrypoint omits the
+// repeated logo beneath the navigation.
+function aboutOpening(siteRole){
  const logo=new URL('../assets/brand/profiles-hexagon.webp?v=all-logos-transparent-20261127',import.meta.url).href;
  return `<header class="about-opening" aria-label="About Stopped: Both Sides">
-  <div class="home-intro clear-intro brand-intro"><img class="brand-profiles" src="${esc(logo)}" width="512" height="512" alt=""></div>
+  ${siteRole==='garda'?'':`<div class="home-intro clear-intro brand-intro"><img class="brand-profiles" src="${esc(logo)}" width="512" height="512" alt=""></div>`}
   <div class="about-heading-block"><h1 id="game-title" class="eyebrow">ABOUT THE PROJECT</h1><p class="about-tagline">Enter a situation<br>
 Explore your decisions<br>
 Examine the difference</p></div>
@@ -88,7 +88,7 @@ export function renderAboutRedesign({siteRole='public',resume='',returnToSession
    ${learningCompanion(evidenceHref)}`;
  return `<div class="content-page about-redesign">
   <section class="about-purpose" aria-labelledby="game-title">
-  ${aboutOpening()}
+  ${aboutOpening(siteRole)}
   <div class="about-purpose-actions">
    <div class="action-group"><a class="primary" href="#play">Explore the resource</a><a class="primary secondary" href="#about/collaboration">Collaboration &amp; funding</a></div>
   </div>

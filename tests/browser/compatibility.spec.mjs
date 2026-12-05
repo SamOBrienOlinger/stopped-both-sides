@@ -48,7 +48,7 @@ async function checkHeroControls(page){
  }
  const figures=hero.locator('img.hero-public, img.hero-garda');
  await expect(figures).toHaveCount(2);
- await expect(hero.locator('#paired-title')).toBeVisible();
+ await expect(hero.locator('.poster-hero h1')).toBeVisible();
  await expect(hero.locator('#perspectives-title')).toBeVisible();
  const highContrast=await page.locator('html').evaluate(root=>root.classList.contains('contrast-high'));
  for(const figure of await figures.all()){

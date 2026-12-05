@@ -176,12 +176,12 @@ for(const {path,role} of cases){
    await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));
    for(const [width,height] of [[320,568],[390,844],[768,1024],[1366,768]]){
     await page.setViewportSize({width,height});
-    await expect.poll(()=>page.evaluate(()=>{
+    await expect.poll(()=>page.evaluate(siteRole=>{
      const section=document.querySelector('.reference-landing');
      const bounds=selector=>document.querySelector(selector)?.getBoundingClientRect();
      const hero=bounds('.poster-hero'),copy=bounds('.poster-brand'),scene=bounds('.hero-scene'),overview=bounds('.poster-overview');
      const guide=bounds('.poster-guide-section'),steps=bounds('.learning-steps'),actions=bounds('.landing-role-actions');
-     const copyChildren=['#paired-title','#perspectives-title','.hero-intro','.hero-start'].map(bounds);
+     const copyChildren=[...(siteRole==='public'?['#paired-title']:[]),'#perspectives-title','.hero-intro','.hero-start'].map(bounds);
      const characters=bounds('.hero-characters'),caption=bounds('.hero-question');
      const children=[...copyChildren,characters,caption,hero,copy,scene,overview,guide,steps,actions];
      const root=document.documentElement;
@@ -201,19 +201,20 @@ for(const {path,role} of cases){
       withinViewport:box.left>=-2&&box.right<=root.clientWidth+2,
       withinPage:section.scrollWidth<=section.clientWidth+2&&root.scrollWidth<=root.clientWidth+2
      };
-    })).toEqual({present:true,heroOrder:true,heroLayout:true,overviewLayout:true,followingOrder:true,withinViewport:true,withinPage:true});
+    },role)).toEqual({present:true,heroOrder:true,heroLayout:true,overviewLayout:true,followingOrder:true,withinViewport:true,withinPage:true});
    }
   }
  });
 
- test(path+' About heading sits directly between the project identity and overview',async({page})=>{
+ test(path+' About heading and overview follow the entrypoint branding',async({page})=>{
   await page.goto(path+'#about');
   const opening=page.locator('.content-page>.about-purpose>.about-opening');
-  await expect(opening.locator(':scope>.brand-intro')).toBeVisible();
+  if(role==='public')await expect(opening.locator(':scope>.brand-intro')).toBeVisible();
+  else await expect(opening.locator(':scope>.brand-intro')).toHaveCount(0);
   await expect(opening.locator(':scope>.about-heading-block')).toBeVisible();
   await expect(opening.locator(':scope>.about-overview')).toBeVisible();
   const ordered=await opening.evaluate(element=>[...element.children].slice(0,3).map(el=>el.classList.contains('brand-intro')?'brand':el.classList.contains('about-heading-block')?'heading':el.classList.contains('about-overview')?'overview':'other'));
-  expect(ordered).toEqual(['brand','heading','overview']);
+  expect(ordered).toEqual(role==='public'?['brand','heading','overview']:['heading','overview']);
   const heading=opening.locator('.about-heading-block');
   await expect(heading.locator('.eyebrow')).toHaveText('ABOUT THE PROJECT');
   await expect(heading.locator('.about-tagline')).toHaveText('Enter a situation Explore your decisions Examine the difference');
