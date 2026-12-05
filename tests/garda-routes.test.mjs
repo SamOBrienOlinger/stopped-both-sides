@@ -59,6 +59,6 @@ test('Skip link focuses the current content without changing the route or select
  const content=main.innerHTML,hash=location.hash;let prevented=false;
  callbacks.skip({preventDefault(){prevented=true;}});
  assert.ok(prevented);assert.equal(focused.at(-1),'main');assert.equal(location.hash,hash);assert.equal(main.innerHTML,content);
- route('#main');assert.match(main.innerHTML,/<h1\b[^>]*id="paired-title"[^>]*>Stopped: Both Sides<\/h1>/);
- assert.match(main.innerHTML,/<p\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/p>/);
+ route('#main');assert.doesNotMatch(main.innerHTML,/id="paired-title"|class="brand-eyebrow"/);
+ assert.match(main.innerHTML,/<h1\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/h1>/);
 });

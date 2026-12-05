@@ -68,8 +68,13 @@ test('PABI can be found in each perspective’s reference page alongside the exi
 
 test('Both roles can start every situation; the shared facts and role controls remain present',()=>{
  route('#play');
- assert.match(main.innerHTML,/<h1\b[^>]*id="paired-title"[^>]*>Stopped: Both Sides<\/h1>/);
- assert.match(main.innerHTML,/<p\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/p>/);
+ if(siteRole==='garda'){
+  assert.doesNotMatch(main.innerHTML,/id="paired-title"|class="brand-eyebrow"/);
+  assert.match(main.innerHTML,/<h1\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/h1>/);
+ }else{
+  assert.match(main.innerHTML,/<h1\b[^>]*id="paired-title"[^>]*>Stopped: Both Sides<\/h1>/);
+  assert.match(main.innerHTML,/<p\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/p>/);
+ }
  assert.match(main.innerHTML,/assets\/dublin-approved\/gpo-city-clear-1600\.webp/);
  const links=[...main.innerHTML.matchAll(/<a\b([^>]+)>([\s\S]*?)<\/a>/g)];
  for(const role of roles){

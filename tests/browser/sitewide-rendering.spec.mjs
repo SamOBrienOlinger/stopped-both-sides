@@ -301,9 +301,9 @@ async function reloadRoute(page,testInfo,role,profile,route){
 
 async function historyAfterReload(page,role,path,browserName,testInfo){
  await page.goto(path+'?lang=en#play');
- await expect(page.locator('#paired-title')).toBeAttached();
+ await expect(page.locator('.poster-hero h1')).toBeAttached();
  await page.reload();
- await expect(page.locator('#paired-title')).toBeAttached();
+ await expect(page.locator('.poster-hero h1')).toBeAttached();
  await page.evaluate(()=>document.fonts.ready);
  // Playwright's mobile WebKit driver does not support mouse.wheel. Only set
  // its pre-navigation reading position after real input releases startup
@@ -335,12 +335,12 @@ async function historyAfterReload(page,role,path,browserName,testInfo){
    return box&&{top:box.top,bottom:box.bottom,left:box.left,right:box.right,height:box.height};};
   return {url:location.href,scrollY,restoration:history.scrollRestoration,
    navigationType:performance.getEntriesByType('navigation')[0]?.type,
-   header:rect('.header'),opening:rect('#main>:first-child'),heading:rect('#paired-title')};
+   header:rect('.header'),opening:rect('#main>:first-child'),heading:rect('.poster-hero h1')};
  });
  const before={...await geometry(),readingPosition,stored:await storage()};
  await page.goto('privacy.html');await expect(page).toHaveURL(/\/privacy\.html$/);
  await page.goBack();await expect(page).toHaveURL(before.url);
- await expect(page.locator('#paired-title')).toBeAttached();
+ await expect(page.locator('.poster-hero h1')).toBeAttached();
  await page.evaluate(()=>document.fonts.ready);
  // Unchanged client revision 31dac5e reproduced mobile WebKit's shifted cold
  // Back position in baseline run 45163665726. Record its geometry without
@@ -498,7 +498,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
  test(role+' keyboard navigation keeps control focus visible without boxing the heading',async({page},testInfo)=>{
   await page.setViewportSize({width:320,height:740});
   await page.goto(path+'?lang=en#play');
-  await expect(page.locator('#paired-title')).toBeVisible();
+  await expect(page.locator('.poster-hero h1')).toBeVisible();
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
   await page.evaluate(()=>document.fonts.ready);
   const skip=page.locator('.skip'),url=page.url();
@@ -551,7 +551,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(path+'?lang=en#play');
-  await expect(page.locator('#paired-title')).toBeVisible();
+  await expect(page.locator('.poster-hero h1')).toBeVisible();
   const toggle=page.locator('[data-nav-toggle]');
   if(await toggle.isVisible())await toggle.click();
   await page.locator('#main-navigation [data-nav="about"]').click();

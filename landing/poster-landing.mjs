@@ -1,5 +1,5 @@
 import {sites} from '../site.mjs';
-import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=civic-redesign-20261129-1';
+import {gpo,figure,renderPosterHero} from './poster-hero.mjs?v=garda-branding-20261205';
 
 const roles = ['public', 'garda'];
 const labels = {public: 'Public perspective', garda: 'Garda perspective'};
@@ -40,7 +40,7 @@ export function renderPosterLanding({siteRole, perspectiveIcon}) {
     `<span class="compare-bubble">${perspectiveIcon(role)}</span>`).join('')}</div>
     <p class="compare-caption">See the same situation from both sides.</p>`;
 
-  return `<article class="reference-landing sbs-poster" aria-labelledby="paired-title">
+  return `<article class="reference-landing sbs-poster" aria-labelledby="${siteRole === 'garda' ? 'perspectives-title' : 'paired-title'}">
     ${renderPosterHero(siteRole)}
     <section class="poster-overview" aria-labelledby="overview-title">
       <div class="poster-overview__text">

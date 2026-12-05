@@ -55,7 +55,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   await page.evaluate(()=>{
    window.__homeFocusFrames=null;
    document.addEventListener('focusin',function observeHomeFocus(event){
-    if(event.target.id!=='paired-title')return;
+    if(!event.target.matches('.poster-hero h1'))return;
     document.removeEventListener('focusin',observeHomeFocus);
     const title=event.target,main=document.querySelector('#main');
     window.__homeFocusFrames=new Promise(resolve=>{
@@ -78,7 +78,7 @@ for(const [role,path] of [['public','./'],['garda','garda/']]){
   await openNavigation(page);
   await page.locator('#main-navigation [data-nav="play"]').focus();
   await page.keyboard.press('Enter');
-  const title=page.locator('#paired-title');
+  const title=page.locator('.poster-hero h1');
   await expect(title).toBeFocused();
   const samples=await page.evaluate(()=>window.__homeFocusFrames);
   expect(samples).toHaveLength(16);

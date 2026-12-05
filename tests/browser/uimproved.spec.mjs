@@ -22,7 +22,7 @@ for(const path of ['./','./garda/']){
   await page.goto(path+'?lang=en#play');
   const values=await page.locator('.reference-landing .perspective-card').first().evaluate(element=>{
    const style=getComputedStyle(element);
-   const invitation=getComputedStyle(document.querySelector('#paired-title'));
+   const invitation=getComputedStyle(document.querySelector('.poster-hero h1'));
    return {transition:style.transitionDuration,animation:invitation.animationName};
   });
   expect(values.transition.split(',').every(value=>parseFloat(value)===0)).toBe(true);
