@@ -20,7 +20,7 @@ import {variationFor,learningStatus,remainingDecisions,topicGroups} from './pres
 import {playHash,playLocation,topicsForPlay,topicForSituation,availableInPractice} from './play-navigation.mjs?v=site-repairs-20261125';
 import {ihrecGroundsUrl} from './discrimination.mjs?v=site-repairs-20261125';
 import {renderPathways,renderTerms,homeLearningResources,learningLinks,pathwayFor} from '../learning/pathways.mjs?v=about-disclosure-polish-20261203';
-import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=about-three-line-tagline-20261205';
+import {renderResearch,updateEvidenceExplorer} from '../learning/evidence-explorer.mjs?v=journey-maps-2';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const resultText=r=>r?`${r[0]} / ${r[1]} · ${Math.round(r[0]/r[1]*100)}%`:'No completed route yet';
 const sourceLinks=ids=>`<details class="source-details"><summary>Read the sources for this decision</summary><ul lang="en-IE" data-no-translate>${ids.map(id=>{const s=references[id];return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`;}).join('')}</ul><p class="source-review-note">Independent educational prototype. Legal, operational and community review remain outstanding.</p><p>Not legal advice or official Garda training. Translations are working versions awaiting independent review.</p><a href="#about">About</a></details>`;
@@ -356,7 +356,6 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const previousComparison=main.querySelector?.('.decision-comparison');
   const comparisonOpen=previousComparison?.dataset.decision===encounter.id+'/'+stage.id&&previousComparison.open;
   return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">My progress</a></div>
-   ${renderJourney(state,{expanded:main.querySelector?.('.journey-compact')?.dataset.journeyId===state.id&&main.querySelector?.('.journey-compact')?.open})}
    <div class="game-grid paired-game flow-game">
     <div class="decision-overview">
     <section class="decision-context" aria-labelledby="scene-title">
@@ -367,6 +366,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      ${situationStory(encounter.id,stage.id,stage.scene)}
      <button class="decision-jump" type="button" data-decision-jump data-action="paired-question">${esc(view.prompt)}</button>
     </section>
+    ${renderJourney(state,{expanded:main.querySelector?.('.journey-compact')?.dataset.journeyId===state.id&&main.querySelector?.('.journey-compact')?.open})}
     ${scenePanel(state)}
     </div>
     <section class="decision-choices" aria-labelledby="choice-title" data-role-tone="${state.role}">

@@ -1,4 +1,4 @@
-import {createSiteSearch} from "../search/site-search.mjs?v=about-three-line-tagline-20261205";
+import {createSiteSearch} from "../search/site-search.mjs?v=journey-maps-2";
 import {focusControl,focusPageStart} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {discussionLink,evidenceCheck,recapPractice,situationStory,termsInDecision,reviewExploration} from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {createLayout} from '../accessibility/layout.mjs?v=civic-redesign-20261129-1';
@@ -6,9 +6,9 @@ import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
 import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from '../learning/about-redesign.mjs?v=garda-branding-20261205';
 import {createPartnershipContact} from '../learning/contact.mjs?v=partnership-pointer-20261205';
 import {hasOwn} from '../compatibility.mjs';
-import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=journey-maps-1';
+import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=journey-maps-2';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=journey-maps-1';
+import {createEncounterMode} from '../encounters/ui.mjs?v=journey-maps-2';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');

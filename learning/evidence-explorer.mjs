@@ -1,5 +1,5 @@
 import {escapeHTML as esc} from '../locales/html.mjs';
-import {translateText} from '../locales/active-language.mjs?v=about-three-line-tagline-20261205';
+import {translateText} from '../locales/active-language.mjs?v=journey-maps-2';
 import {encounters,references} from '../encounters/catalog.mjs?v=site-repairs-20261125';
 import {searchFigures,reviewScene,reviewQuestions,reviewExamples} from './play-content.mjs?v=learning-language-20261120';
 import {learningLinks} from './pathways.mjs?v=civic-redesign-20261129-1';
