@@ -1,3 +1,4 @@
+import {journeyRows} from './journey-copy.mjs?v=journey-maps-1';
 import {aboutRows} from './about-copy.mjs?v=about-three-line-tagline-20261205';
 import {aboutPolishRows} from './about-polish-copy.mjs?v=about-resources-20261203';
 import {supportRows} from './support-copy.mjs?v=source-cards-20261202';
@@ -6,6 +7,7 @@ import {learningSafeguardRows} from './learning-safeguards-copy.mjs?v=learning-s
 // translation packs are unchanged. Independent language review remains open.
 export const redesignLanguages=['ga','pt','ar','pl','ro','fr','es','zh-Hans'];
 export const redesignRows=[
+ ...journeyRows,
  ...aboutRows,
  ...aboutPolishRows,
  ...supportRows,

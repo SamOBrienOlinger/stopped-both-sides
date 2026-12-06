@@ -1,3 +1,4 @@
+import {renderJourney} from './journey.mjs?v=journey-maps-1';
 import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
 import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=garda-branding-20261205';
 import {hasOwn} from '../compatibility.mjs';
@@ -355,6 +356,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const previousComparison=main.querySelector?.('.decision-comparison');
   const comparisonOpen=previousComparison?.dataset.decision===encounter.id+'/'+stage.id&&previousComparison.open;
   return `<div class="topline flow-topline">${returnLink()}<a href="#progress" class="text-button">My progress</a></div>
+   ${renderJourney(state,{expanded:main.querySelector?.('.journey-compact')?.dataset.journeyId===state.id&&main.querySelector?.('.journey-compact')?.open})}
    <div class="game-grid paired-game flow-game">
     <div class="decision-overview">
     <section class="decision-context" aria-labelledby="scene-title">
@@ -415,6 +417,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
     <p class="reflection-note">${reflectionNote}</p>
     <div class="flow-recap-actions">${returnLink('Choose another situation')}</div>
    </div>
+   ${renderJourney(state)}
    <div class="recap-learning-grid">
     <section class="recap-takeaways info-block"><p class="eyebrow">KEY IDEAS</p><h2>What to take with you</h2>
      <ul>${highlights.map((lesson,i)=>`<li><span class="recap-idea-number" aria-hidden="true">${i+1}</span><span>${esc(lesson)}</span></li>`).join('')}</ul>
@@ -635,11 +638,11 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   }
   else if(action==='paired-next'){const next=continueEncounter(state);if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-back')navigate(revisit(state));
-  else if(action==='paired-revisit')navigate(revisit(state,Number(button.dataset.index)));
+  else if(action==='paired-revisit'||action==='paired-journey-revisit'){const next=revisit(state,Number(button.dataset.index));if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusControl(document.querySelector('#choice-title'));}
   else if(action==='paired-replay-role'){characterPickerTarget=null;navigate(startEncounter(state.id,role,{cast:state.cast,authored:state.authored}));}
   return true;
  }
- return {handles,view,startSituation,personalize,introduction,gardaEvidenceHref:id=>siteHref('garda','#evidence/'+id),perspectiveChoice,landing,resumeLink,referenceRoute,legacyBar,beginPractice,practiceSession,returnLink,focusReturnedList,legacyPanel:original=>scenePanel(legacyState(original),true),legacyScene:(original,index)=>{const s=legacyState(original);return renderScene(s,{step:s.history[index],compact:true});},updateSiteLink,handleClick,transferOriginal};
+ return {handles,view,startSituation,personalize,introduction,gardaEvidenceHref:id=>siteHref('garda','#evidence/'+id),perspectiveChoice,landing,resumeLink,referenceRoute,legacyBar,legacyJourney:original=>renderJourney(legacyState(original),{practice:true,expanded:main.querySelector?.('.journey-compact')?.open}),beginPractice,practiceSession,returnLink,focusReturnedList,legacyPanel:original=>scenePanel(legacyState(original),true),legacyScene:(original,index)=>{const s=legacyState(original);return renderScene(s,{step:s.history[index],compact:true});},updateSiteLink,handleClick,transferOriginal};
 }
 

@@ -1,0 +1,28 @@
+/* Chronological layout stays left-to-right, including RTL reading settings. */
+.decision-journey{min-width:0;max-width:100%;margin-block:1rem;border:1px solid currentColor;border-radius:.75rem;padding:.75rem;box-sizing:border-box}
+.decision-journey>summary{cursor:pointer;min-height:44px;align-content:center}
+.journey-count{display:inline-block;margin-inline-start:.6rem;font-size:.85em}
+.journey-help{margin-block:.5rem 1rem}
+.journey-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:.35rem .2rem .8rem}
+.journey-track{display:flex;align-items:flex-start;gap:2rem;list-style:none;padding:0;margin:0;width:max-content;max-width:none}
+.journey-stage{position:relative;flex:0 0 auto;width:clamp(12rem,28vw,23rem);max-width:70vw;min-width:0}
+.journey-stage:not(:last-child)::after{content:"→";position:absolute;left:100%;top:1.5rem;width:2rem;text-align:center;font-weight:bold}
+.journey-stage-card{border:1px solid currentColor;border-radius:.6rem;padding:.65rem;overflow-wrap:anywhere;box-sizing:border-box}
+.journey-current .journey-stage-card{border-style:double;border-width:3px}
+.journey-status{font-size:.85em;margin:0 0 .4rem}
+.journey-stage h3{margin:.4rem 0 .7rem;font-size:1em}
+.journey-perspective{margin-block:.75rem}
+.journey-route-label{font-size:.85em;font-weight:600;margin:.25rem 0}
+.journey-response{border:1px dashed currentColor;border-radius:.35rem;padding:.45rem;margin-block:.4rem}
+.journey-response.journey-taken{border:2px solid currentColor;border-inline-start-width:5px}
+.journey-response.journey-selected{border-style:solid}
+.journey-response summary,.journey-revisit summary{cursor:pointer;min-height:44px;overflow-wrap:anywhere}
+.journey-choice-label{display:block;font-weight:700;font-size:.8em;margin-bottom:.3rem}
+.journey-response-body p{margin-block:.5rem}
+.journey-destination{border-block-start:1px solid currentColor;padding-block-start:.4rem}
+.journey-destination strong{display:block}
+.journey-revisit{margin-block-start:.75rem}
+.journey-revisit button{white-space:normal;max-width:100%}
+.journey-scroll:focus-visible,.decision-journey summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.journey-recap .journey-stage{width:clamp(14rem,34vw,27rem)}
+@media(max-width:480px){.journey-stage,.journey-recap .journey-stage{width:72vw;max-width:72vw}.decision-journey{padding:.5rem}}

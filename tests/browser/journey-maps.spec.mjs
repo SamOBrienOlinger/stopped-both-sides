@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+import {startEncounter,stateHash} from '../../encounters/engine.mjs';
+for(const path of ['./','garda/'])test(path+' decision journey grows, compares and revisits',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const hash=stateHash(startEncounter('discrimination-colleague-race','garda'));
+ await page.goto(path+'?lang=en'+hash);
+ const map=page.locator('.decision-journey');
+ await expect(map.locator('.journey-stage')).toHaveCount(1);
+ await expect(map.locator('.journey-response')).toHaveCount(0);
+ await map.locator(':scope>summary').click();
+ await page.locator('.choices .choice').first().click();
+ await expect(map.locator('.journey-selected')).toHaveCount(1);
+ await page.locator('[data-action="paired-next"]').click();
+ await expect(map.locator('.journey-stage')).toHaveCount(2);
+ await expect(map.locator('.journey-taken')).toHaveCount(1);
+ await page.locator('.choices .choice').last().click();
+ await page.locator('[data-action="paired-next"]').click();
+ await expect(page.locator('.journey-recap .journey-stage')).toHaveCount(3);
+ await expect(map.locator('.journey-taken')).toHaveCount(2);
+ await expect(map.locator('.journey-alternative').first()).toBeVisible();
+ await map.locator('.journey-revisit summary').first().click();
+ await map.locator('[data-action="paired-journey-revisit"]').first().click();
+ await expect(map.locator('.journey-stage')).toHaveCount(1);
+ await expect(map.locator('.journey-response')).toHaveCount(0);
+});
