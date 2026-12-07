@@ -8,7 +8,7 @@ import {createPartnershipContact} from '../learning/contact.mjs?v=partnership-po
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=journey-maps-2';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=journey-maps-2';
+import {createEncounterMode} from '../encounters/ui.mjs?v=journey-accessibility-20261207';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');

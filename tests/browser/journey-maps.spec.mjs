@@ -10,9 +10,12 @@ for(const path of ['./','garda/'])test(path+' decision journey grows, compares a
  await map.locator(':scope>summary').click();
  await page.locator('.choices .choice').first().click();
  await expect(map.locator('.journey-selected')).toHaveCount(1);
+ await expect(map.locator('.tap-icon')).toHaveCount(0);
+ await expect(map.locator('.journey-destination-arrow')).toHaveText('→');
  await page.locator('[data-action="paired-next"]').click();
  await expect(map.locator('.journey-stage')).toHaveCount(2);
  await expect(map.locator('.journey-taken')).toHaveCount(1);
+ await expect(map.locator('.tap-icon')).toHaveCount(0);
  await page.locator('.choices .choice').last().click();
  await page.locator('[data-action="paired-next"]').click();
  await expect(page.locator('.journey-recap .journey-stage')).toHaveCount(3);
@@ -47,4 +50,33 @@ for(const path of ['./','garda/'])test(path+' Arabic journey starts at the first
  await scroll.focus();
  await page.keyboard.press('ArrowRight');
  await expect.poll(()=>scroll.evaluate(element=>element.scrollLeft)).toBeGreaterThan(0);
+});
+
+for(const path of ['./','garda/'])test(path+' variation notice text contrasts with its surface',async({page})=>{
+ let state=startEncounter('public-street','public');
+ // Find a genuine authored route to the variation; never forge history.
+ const queue=[state],seen=new Set();
+ while(queue.length){
+  const candidate=queue.shift();
+  if(candidate.nodeId==='street-details'){state=candidate;break;}
+  if(candidate.complete||seen.has(candidate.nodeId))continue;
+  seen.add(candidate.nodeId);
+  for(let i=0;i<8;i++){const selected=answer(candidate,i);if(selected!==candidate)queue.push(continueEncounter(selected));}
+ }
+ expect(state.nodeId).toBe('street-details');
+ for(const width of [390,1366]){
+  await page.setViewportSize({width,height:844});
+  await page.goto(path+'?lang=en'+stateHash(state));
+  const notice=page.locator('.variation-notice p');
+  await expect(notice).toBeVisible();
+  const contrast=await notice.evaluate(p=>{
+   const luminance=color=>{
+    const rgb=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+    return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+   };
+   const fg=luminance(getComputedStyle(p).color),bg=luminance(getComputedStyle(p.parentElement).backgroundColor);
+   return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+ }
 });

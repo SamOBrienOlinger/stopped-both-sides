@@ -22,7 +22,7 @@ function responses(e,row,role,complete){
  view.choices.map((choice,i)=>{
   if(!complete&&i!==selected)return '';
   const chosen=i===selected, taken=chosen&&row.continuedAs===role;
-  return '<details class="journey-response '+(taken?'journey-taken':chosen?'journey-selected':'journey-alternative')+'"'+(taken||(!complete&&chosen)?' open':'')+'><summary><span class="journey-choice-label">'+label(chosen?'Selected':'Alternative response')+'</span><span>'+esc(choice.text)+'</span></summary><div class="journey-response-body"><p>'+esc(choice.feedback)+'</p><p class="journey-destination"><span aria-hidden="true">→</span> '+label(taken?'Route taken':row.continuedAs===null?'If you continue':'Possible destination')+' <strong>'+esc(destination(e,choice.next))+'</strong></p></div></details>';
+  return '<details class="journey-response '+(taken?'journey-taken':chosen?'journey-selected':'journey-alternative')+'"'+(taken||(!complete&&chosen)?' open':'')+'><summary><span class="journey-choice-label">'+label(chosen?'Selected':'Alternative response')+'</span><span>'+esc(choice.text)+'</span></summary><div class="journey-response-body"><p>'+esc(choice.feedback)+'</p><p class="journey-destination"><span aria-hidden="true" class="journey-destination-arrow">&#8594;</span> '+label(taken?'Route taken':row.continuedAs===null?'If you continue':'Possible destination')+' <strong>'+esc(destination(e,choice.next))+'</strong></p></div></details>';
  }).join('')+'</div>';
 }
 export function renderJourney(state,{practice=false,expanded=false}={}){

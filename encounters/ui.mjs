@@ -1,4 +1,4 @@
-import {renderJourney} from './journey.mjs?v=journey-maps-1';
+import {renderJourney} from './journey.mjs?v=journey-accessibility-20261207';
 import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
 import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=garda-branding-20261205';
 import {hasOwn} from '../compatibility.mjs';
