@@ -206,15 +206,15 @@ for(const {path,role} of cases){
   }
  });
 
- test(path+' About heading and overview follow the entrypoint branding',async({page})=>{
+ test(path+' About heading and overview appear without repeated branding',async({page})=>{
   await page.goto(path+'#about');
   const opening=page.locator('.content-page>.about-purpose>.about-opening');
-  if(role==='public')await expect(opening.locator(':scope>.brand-intro')).toBeVisible();
-  else await expect(opening.locator(':scope>.brand-intro')).toHaveCount(0);
+  await expect(opening.locator(':scope>.brand-intro')).toHaveCount(0);
+  await expect(opening.locator('.brand-profiles')).toHaveCount(0);
   await expect(opening.locator(':scope>.about-heading-block')).toBeVisible();
   await expect(opening.locator(':scope>.about-overview')).toBeVisible();
   const ordered=await opening.evaluate(element=>[...element.children].slice(0,3).map(el=>el.classList.contains('brand-intro')?'brand':el.classList.contains('about-heading-block')?'heading':el.classList.contains('about-overview')?'overview':'other'));
-  expect(ordered).toEqual(role==='public'?['brand','heading','overview']:['heading','overview']);
+  expect(ordered).toEqual(['heading','overview']);
   const heading=opening.locator('.about-heading-block');
   await expect(heading.locator('.eyebrow')).toHaveText('ABOUT THE PROJECT');
   await expect(heading.locator('.about-tagline')).toHaveText('Enter a situation Explore your decisions Examine the difference');
