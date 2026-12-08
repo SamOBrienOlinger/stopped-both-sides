@@ -179,7 +179,9 @@ for(const language of ['ar','zh-Hans'])for(const width of [320,1366])test(`${lan
  await fits(page,'home');
  // The project introduction now lives at the beginning of About, in every language.
  await page.goto('./#about');
- await expect(page.locator('.about-opening .brand-intro')).toBeVisible();
+ await expect(page.locator('.about-opening .brand-intro')).toHaveCount(0);
+ await expect(page.locator('.about-opening .brand-profiles')).toHaveCount(0);
+ await expect(page.locator('.about-opening .about-heading-block')).toBeVisible();
  await expect(page.locator('.about-opening .about-overview p')).toHaveCount(2);
  await fits(page,'about');
  await page.goto('./');
