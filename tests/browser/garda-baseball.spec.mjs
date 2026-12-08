@@ -88,10 +88,11 @@ for(const [path,role] of entrypoints){
 test('All 90 cast pairings use the matching Garda and public artwork in rendered scenes',async({page})=>{
  test.setTimeout(120000);
  await page.goto('./#play');
- const result=await page.evaluate(async()=>{
-  const {characters}=await import('/stopped-both-sides/encounters/characters.mjs?v=nia-public-20261123');
-  const {startEncounter}=await import('/stopped-both-sides/encounters/engine.mjs?v=nia-public-20261123');
-  const {renderScene}=await import('/stopped-both-sides/encounters/scenes.mjs?v=nia-public-20261123');
+ const siteRoot=new URL('./',page.url()).href;
+ const result=await page.evaluate(async root=>{
+  const {characters}=await import(new URL('encounters/characters.mjs?v=nia-public-20261123',root).href);
+  const {startEncounter}=await import(new URL('encounters/engine.mjs?v=nia-public-20261123',root).href);
+  const {renderScene}=await import(new URL('encounters/scenes.mjs?v=nia-public-20261123',root).href);
   let checked=0;
   for(const p of characters.public)for(const g of characters.garda){
    const html=renderScene(startEncounter('garda-search','garda',{cast:{public:p.id,garda:g.id}}));
@@ -102,7 +103,7 @@ test('All 90 cast pairings use the matching Garda and public artwork in rendered
    checked++;
   }
   return {checked};
- });
+ },siteRoot);
  expect(result).toEqual({checked:90});
 });
 

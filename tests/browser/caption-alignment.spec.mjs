@@ -20,7 +20,6 @@ function reachable(id){
 }
 const cases=Object.keys(encounters).flatMap(reachable);
 const pairs=characters.public.flatMap(p=>characters.garda.map(g=>({public:p.id,garda:g.id})));
-const basePath='/stopped-both-sides/';
 
 // Measure rectangles independently of the anchor values being tested.
 function geometry(){
@@ -66,7 +65,8 @@ for(const path of ['./','garda/'])for(const width of [390,1366]){
   await page.goto(path+'?lang=en'+stateHash({...cases[0],role:path==='garda/'?'garda':'public'}));
   await expect(page.locator('.paired-scene-lead>.encounter-scene[data-caption-anchors]')).toBeVisible();
   const sceneWidth=await page.locator('.paired-scene-lead>.encounter-scene').evaluate(e=>e.getBoundingClientRect().width);
-  await page.evaluate(async root=>{window.captionRenderer=await import(root+'encounters/scenes.mjs?v=nia-public-20261123');},basePath);
+  const siteRoot=new URL(path==='garda/'?'../':'./',page.url()).href;
+  await page.evaluate(async root=>{window.captionRenderer=await import(new URL('encounters/scenes.mjs?v=nia-public-20261123',root).href);},siteRoot);
   let rendered=0,maxError=0;
   for(const item of cases){
    const state={...item,role:path==='garda/'?'garda':'public'};
