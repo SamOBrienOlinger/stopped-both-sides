@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 40
     env:
       BROWSER_SUITE: general
-      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://samobrienolinger.github.io/stopped-both-sides/' || '' }}
+      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://stopped-both-sides.socialfabricsoftware.com/' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://samobrienolinger.github.io/stopped-both-sides/' || '' }}
+      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://stopped-both-sides.socialfabricsoftware.com/' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -154,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://samobrienolinger.github.io/stopped-both-sides/' || '' }}
+      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://stopped-both-sides.socialfabricsoftware.com/' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -195,7 +195,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://samobrienolinger.github.io/stopped-both-sides/' || '' }}
+      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://stopped-both-sides.socialfabricsoftware.com/' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -251,7 +251,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://samobrienolinger.github.io/stopped-both-sides/' || '' }}
+      TEST_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://stopped-both-sides.socialfabricsoftware.com/' || '' }}
     steps:
       - uses: actions/checkout@v6
         with:
