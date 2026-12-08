@@ -336,7 +336,7 @@ Stopped: Both Sides' distinguishing proposition is **a public-facing Republic of
 
 #### Contribution within the wider learning portfolio
 
-Alongside [Journeys to Ireland](https://journeys.socialfabricsoftware.com/), which explores migration and settlement, and [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/), which connects local knowledge and community supports, this resource supplies the **encounter-based rights-and-responsibilities learning layer**. Together they offer a potentially useful combination of migration understanding, local belonging and rights literacy. They remain separate resources; this resource addresses public/Garda encounters generally, not migrants as a policing category.
+Alongside [Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/), which explores migration and settlement, and [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/), which connects local knowledge and community supports, this resource supplies the **encounter-based rights-and-responsibilities learning layer**. Together they offer a potentially useful combination of migration understanding, local belonging and rights literacy. They remain separate resources; this resource addresses public/Garda encounters generally, not migrants as a policing category.
 
 Specialist legal review, input from communities and Garda educators, accessibility testing and learner evaluation are opportunities to establish accuracy, relevance and educational benefit. Improved conduct, reduced bias or accredited training effectiveness are not claimed as measured outcomes. The comparator description was checked against its official project page on **14 September 2026**; no affiliation, endorsement or exhaustive claim of uniqueness is implied.
 
@@ -644,7 +644,7 @@ The visual language draws on [INAR’s website](https://inar.ie/): teal accents,
 
 The landing page uses locally hosted, LEGO-style artwork created with OpenAI image generation. Separate Alex and Garda Aisling figures appear against the O’Connell Street background. The GPO, Spire and harp banners are visible in the illustration. The site serves the backdrop at 480, 960 and 1600 pixels wide. The project is independent of LEGO. [Landing page implementation](../landing/poster-landing.mjs)
 
-The choice-and-explanation approach builds on [Beaver v Otter](https://samobrienolinger.github.io/beaver-v-otter/) and [Journeys to Ireland](https://journeys.socialfabricsoftware.com/). The scoring approach draws on [AllyIndex](https://declan444.github.io/24-7-hackathon-team9/); its attribution and the original implementation here are documented in [the scoring guide](../docs/PERSPECTIVES-AND-SCORES.md#scoring-rubric).
+The choice-and-explanation approach builds on [Beaver v Otter](https://samobrienolinger.github.io/beaver-v-otter/) and [Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/). The scoring approach draws on [AllyIndex](https://declan444.github.io/24-7-hackathon-team9/); its attribution and the original implementation here are documented in [the scoring guide](../docs/PERSPECTIVES-AND-SCORES.md#scoring-rubric).
 
 Design acknowledgements are kept in the project documentation and are not displayed in the resource interface. No endorsement by INAR, ICCL or An Garda Síochána is claimed. The creator's own policing research is identified in the bibliography alongside independent sources.
 
