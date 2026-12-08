@@ -94,11 +94,12 @@ test('All twenty discrimination scenes and follow-ups keep every participant and
   return [state,continueEncounter(answer(state,0))];
  });
  const expectations=states.map(state=>({id:state.id+'/'+state.nodeId,people:situationParticipants(state.id,state.cast,{nodeId:state.nodeId}).map(person=>({key:person.key,id:person.characterId,number:person.number}))}));
- await page.evaluate(async states=>{
-  const {renderScene}=await import('/stopped-both-sides/encounters/scenes.mjs?v=nia-public-20261123');
+ const siteRoot=new URL('./',page.url()).href;
+ await page.evaluate(async ({states,root})=>{
+  const {renderScene}=await import(new URL('encounters/scenes.mjs?v=nia-public-20261123',root).href);
   document.querySelector('#main').innerHTML=states.map(state=>'<div style="max-width:40rem;margin:auto">'+renderScene(state)+'</div>').join('');
   document.querySelectorAll('#main img').forEach(image=>image.loading='eager');
- },states);
+ },{states,root:siteRoot});
  await expect.poll(()=>page.locator('#main img').evaluateAll(images=>images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
  for(const width of [280,390,768,1366]){
   await page.setViewportSize({width,height:900});
