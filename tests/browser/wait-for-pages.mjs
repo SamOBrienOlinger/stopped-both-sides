@@ -28,7 +28,7 @@ while(Date.now()<deadline){
     const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
     if(!response.ok)return `${file.path}: HTTP ${response.status}`;
     return digest(Buffer.from(await response.arrayBuffer()))===file.hash?null:`${file.path}: content differs`;
-   }catch{return `${file.path}: not available yet`;}
+   }catch(error){return `${file.path}: ${error.cause?.code||error.name}: ${error.cause?.message||error.message}`;}
   }));
   mismatches.push(...results.filter(Boolean));
   if(mismatches.length)break;
