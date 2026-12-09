@@ -1,0 +1,25 @@
+name: Verify production domain
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-domain.yml'
+      - '.github/workflows/browsers.yml'
+      - 'tests/browser/production-domain.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    name: Audit currently published HTTPS site (not PR code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node tests/browser/production-domain.mjs
