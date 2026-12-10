@@ -25,8 +25,8 @@ for(const path of ['./','garda/']){
   await expect(opening).toBeVisible();
   await expect(page.locator('.content-page>:first-child')).toHaveClass(/about-purpose/);
   await expect(opening.locator('h1#game-title')).toHaveText('ABOUT THE PROJECT');
-  await expect(opening.locator('.brand-intro')).toHaveCount(garda?0:1);
-  await expect(opening.locator('.brand-intro p')).toHaveCount(0);
+  await expect(opening.locator('.brand-intro')).toHaveCount(0);
+  await expect(opening.locator('.brand-profiles')).toHaveCount(0);
   await expect(opening.locator('.about-overview p')).toHaveText(overview);
   await expect(opening.locator(':scope>.about-heading-block>.about-tagline')).toHaveText(tagline);
   await expect(opening.locator('.about-tagline br')).toHaveCount(2);

@@ -39,7 +39,7 @@ async function pendingFrench(page,baseURL,entry,run,{fail=false}={}){
     if(!fail)await language.loadLanguage('fr');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     return language.languageLoaded('fr');
-   },{url:new URL('locales/active-language.mjs?v=about-three-line-tagline-20261205',baseURL).href,fail});
+   },{url:new URL('locales/active-language.mjs?v=journey-maps-2',baseURL).href,fail});
    expect(loaded).toBe(!fail);
   };
   await run({link,target,release,releaseAndLoad,releaseAndFail:releaseAndLoad});

@@ -1,4 +1,4 @@
-import {redesignCopy} from './redesign-copy.mjs?v=about-three-line-tagline-20261205';
+import {redesignCopy} from './redesign-copy.mjs?v=journey-maps-1';
 import {privacyNotices} from './privacy-notice.mjs?v=site-repairs-20261125';
 import {learningCopy} from './play-copy.mjs?v=about-link-20261128';
 import {discriminationLabels} from './discrimination-labels.mjs?v=casting-logos-20261127';
