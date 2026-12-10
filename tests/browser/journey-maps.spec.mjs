@@ -80,3 +80,71 @@ for(const path of ['./','garda/'])test(path+' variation notice text contrasts wi
   expect(contrast).toBeGreaterThanOrEqual(4.5);
  }
 });
+
+for(const path of ['./','garda/'])test(path+' single-role journey restores progress and revisits a different branch by keyboard',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto(path+'?lang=en#scenario/street');
+ const map=page.locator('.decision-journey');
+ const disclosure=map.locator(':scope>summary');
+ const openWithKeyboard=async()=>{
+  await disclosure.focus();
+  await expect(disclosure).toBeFocused();
+  if(!await map.evaluate(el=>el.open))await page.keyboard.press('Enter');
+  await expect(map).toHaveJSProperty('open',true);
+ };
+ await expect(map.locator('.journey-stage')).toHaveCount(1);
+ await openWithKeyboard();
+ const firstTitle=await map.locator('.journey-stage h3').first().innerText();
+ await page.locator('.choices .choice').first().click();
+ await expect(map.locator('.journey-selected')).toHaveCount(1);
+ await page.locator('button[data-action="next"]').click();
+ await expect(map.locator('.journey-stage')).toHaveCount(2);
+ await expect(map.locator('.journey-taken')).toHaveCount(1);
+ const firstDestination=await map.locator('.journey-stage h3').nth(1).innerText();
+ await page.reload();
+ await expect(map.locator('.journey-stage')).toHaveCount(2);
+ await openWithKeyboard();
+ await expect(map.locator('.journey-stage h3').nth(1)).toHaveText(firstDestination);
+ await expect(map.locator('.journey-taken')).toHaveCount(1);
+ let completed=1;
+ for(let i=0;i<12;i++){
+  if(await page.locator('.journey-recap').count())break;
+  await page.locator('.choices .choice').first().click();
+  await page.locator('button[data-action="next"]').click();
+  completed++;
+ }
+ await expect(page.locator('.journey-recap')).toBeVisible();
+ await expect(map.locator('.journey-taken')).toHaveCount(completed);
+ await expect(map.locator('.journey-stage')).toHaveCount(completed+1);
+ await page.reload();
+ await expect(page.locator('.journey-recap')).toBeVisible();
+ await expect(map.locator('.journey-taken')).toHaveCount(completed);
+ const revisit=map.locator('.journey-revisit').first();
+ await revisit.locator('summary').focus();
+ await page.keyboard.press('Enter');
+ await expect(revisit).toHaveJSProperty('open',true);
+ const confirm=revisit.locator('button[data-action="journey-practice-revisit"]');
+ await expect(confirm).toBeVisible();
+ await expect(map.locator('.journey-taken')).toHaveCount(completed);
+ await confirm.focus();
+ await page.keyboard.press('Enter');
+ await expect(map.locator('.journey-stage')).toHaveCount(1);
+ await expect(map.locator('.journey-response')).toHaveCount(0);
+ await openWithKeyboard();
+ await expect(map.locator('.journey-stage h3').first()).toHaveText(firstTitle);
+ await page.reload();
+ await expect(map.locator('.journey-stage')).toHaveCount(1);
+ await expect(map.locator('.journey-response')).toHaveCount(0);
+ await openWithKeyboard();
+ await page.locator('.choices .choice').nth(1).click();
+ await expect(map.locator('.journey-selected')).toHaveCount(1);
+ await page.locator('button[data-action="next"]').click();
+ await expect(map.locator('.journey-stage')).toHaveCount(2);
+ await expect(map.locator('.journey-stage h3').nth(1)).not.toHaveText(firstDestination);
+ await expect(map.locator('.journey-taken')).toHaveCount(1);
+ await page.reload();
+ await expect(map.locator('.journey-stage')).toHaveCount(2);
+ await openWithKeyboard();
+ await expect(map.locator('.journey-stage h3').nth(1)).not.toHaveText(firstDestination);
+});
