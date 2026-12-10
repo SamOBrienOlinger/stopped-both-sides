@@ -1,0 +1,121 @@
+name: PR 73 production verification diagnostics
+on:
+  push:
+    branches: [verify-pr73-production]
+    paths: ['.github/workflows/pr73-production-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  PAGES_COMMIT: b82e1f0cb5ad0d6ade5c674e802eb64076906d97
+  TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+jobs:
+  audit:
+    name: Audit production using unchanged main revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: b82e1f0cb5ad0d6ade5c674e802eb64076906d97
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Confirm exact deployed checkout and assets
+        run: |
+          test "$(git rev-parse HEAD)" = "$PAGES_COMMIT"
+          node tests/browser/wait-for-pages.mjs
+      - name: Execute production-domain audit from deployed revision
+        run: node tests/browser/production-domain.mjs
+
+  evidence:
+    name: Inspect both failed Chromium attempts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          artifact-ids: '16462905087,16463609760'
+          run-id: '48658586186'
+          github-token: ${{ github.token }}
+          path: previous
+          merge-multiple: false
+      - name: Summarise failed traces and rendered page context
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, zipfile, collections
+          base = pathlib.Path('previous')
+          for path in sorted(base.rglob('error-context.md')):
+              if 'topic-dropdown' not in str(path) and 'support-' not in str(path):
+                  continue
+              print('\n===', path, '===')
+              print(path.read_text(errors='replace')[:2400])
+              trace = path.parent / 'trace.zip'
+              if not trace.exists():
+                  print('No trace archive')
+                  continue
+              with zipfile.ZipFile(trace) as z:
+                  bad = collections.Counter()
+                  docs = []
+                  errors = []
+                  for name in z.namelist():
+                      if not (name.endswith('.network') or name.endswith('.trace')):
+                          continue
+                      for line in z.read(name).splitlines():
+                          try:
+                              event = json.loads(line)
+                          except Exception:
+                              continue
+                          s = event.get('snapshot', {})
+                          request = s.get('request', {})
+                          response = s.get('response', {})
+                          url = request.get('url', '')
+                          status = response.get('status', 0)
+                          if url and isinstance(status, int):
+                              if status >= 400 or status < 0:
+                                  bad[(status, url.split('?')[0], response.get('statusText', ''))] += 1
+                              if s.get('_resourceType') == 'document':
+                                  docs.append((status, url))
+                          if event.get('type') in ('page-error', 'console') and (event.get('type') == 'page-error' or event.get('messageType') == 'error'):
+                              errors.append(str(event.get('text') or event.get('error') or '')[:500])
+                  print('Document responses:', docs[:12])
+                  print('Failed resource requests:', bad.most_common(20))
+                  print('Browser errors:', errors[:12])
+          PY
+
+  focused:
+    name: Repeat unchanged failing production specs in isolated Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: b82e1f0cb5ad0d6ade5c674e802eb64076906d97
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify published bytes
+        run: |
+          test "$(git rev-parse HEAD)" = "$PAGES_COMMIT"
+          node tests/browser/wait-for-pages.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Repeat exact topic and pending-language assertions
+        run: >-
+          npm run test:browser -- --project=chromium --repeat-each=2
+          --trace=on topic-dropdown.spec.mjs support.spec.mjs
+          --grep "topic|catalogue filters|pending initial language"
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: pr73-production-focused-evidence
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
