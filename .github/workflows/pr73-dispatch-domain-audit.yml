@@ -1,0 +1,27 @@
+name: Dispatch PR 73 main production-domain audit
+on:
+  push:
+    branches: [verify-pr73-production]
+    paths: ['.github/workflows/pr73-dispatch-domain-audit.yml']
+permissions: {}
+jobs:
+  dispatch:
+    name: Dispatch existing read-only audit on verified main
+    if: github.repository == 'SamOBrienOlinger/stopped-both-sides'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EXPECTED_MAIN: b82e1f0cb5ad0d6ade5c674e802eb64076906d97
+    steps:
+      - name: Confirm main still matches the approved production revision
+        run: |
+          actual="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)"
+          test "$actual" = "$EXPECTED_MAIN"
+          echo "Verified main: $actual"
+      - name: Dispatch original domain-audit workflow
+        run: gh workflow run production-domain.yml --repo "$GH_REPO" --ref main
