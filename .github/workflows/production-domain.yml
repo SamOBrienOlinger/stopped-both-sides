@@ -1,4 +1,5 @@
 name: Verify production domain
+
 on:
   pull_request:
     branches: [main]
@@ -6,20 +7,40 @@ on:
       - '.github/workflows/production-domain.yml'
       - '.github/workflows/browsers.yml'
       - 'tests/browser/production-domain.mjs'
+      - 'tests/browser/wait-for-pages.mjs'
+      - 'tests/browser/publication-policy.mjs'
   workflow_dispatch:
+  workflow_run:
+    workflows: [Check the games]
+    types: [completed]
+
 permissions:
   contents: read
+
 jobs:
   verify-live:
-    name: Audit currently published HTTPS site (not PR code)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'
+    name: Audit currently published HTTPS site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+      TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+      PAGES_COMMIT: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+      PAGES_SCOPE: entrypoints
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.EXPECTED_SHA }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Verify the published main revision before auditing it
+        if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$EXPECTED_SHA"
+          node tests/browser/wait-for-pages.mjs
+      # On PRs the audit still targets the current production website, not
+      # the unpublished candidate. Automatic and manual main runs are pinned.
       - run: node tests/browser/production-domain.mjs
