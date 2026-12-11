@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 await loadLanguage('fr');
@@ -48,6 +48,40 @@ async function pendingFrench(page,baseURL,entry,run,{fail=false}={}){
   if(heldURL)await routeDone;
   await page.unroute('**/fr-content.mjs*',holdFirstPack);
  }
+}
+
+// The synthetic pointercancel/blur has already ended the application's gesture.
+// A held-button move after that render can enter Chromium's native drag path
+// and fail to return (run 48883483486, test trace call@2479). Release directly
+// at an outside point through Chromium's native input protocol instead.
+// The page/context is disposable and no subsequent Playwright mouse commands
+// are issued in this case; its client-side pressed-button bookkeeping is not reused.
+async function releaseCancelledMouse(page,browserName){
+ if(browserName!=='chromium'){
+  await page.mouse.move(1,1);
+  await page.mouse.up();
+  return;
+ }
+ await page.evaluate(()=>{
+  window.__footerCleanupRelease=null;
+  document.addEventListener('pointerup',event=>{
+   window.__footerCleanupRelease={
+    trusted:event.isTrusted,buttons:event.buttons,
+    supportLink:Boolean(event.target instanceof Element&&event.target.closest('.footer a[href*="#rights/support"]'))
+   };
+  },{capture:true,once:true});
+ });
+ const session=await page.context().newCDPSession(page);
+ try{
+  await session.send('Input.dispatchMouseEvent',{
+   type:'mouseReleased',x:1,y:1,button:'left',buttons:0,clickCount:1
+  });
+ }finally{
+  await session.detach();
+ }
+ await expect.poll(()=>page.evaluate(()=>window.__footerCleanupRelease)).toEqual({
+  trusted:true,buttons:0,supportLink:false
+ });
 }
 
 async function expectFrenchSupport(page,target){
@@ -153,11 +187,12 @@ for(const entry of ['public','garda']){
   });
  });
 
- for(const cancellation of ['pointer-up outside','pointercancel','blur'])test(`${entry}: ${cancellation} releases a pending initial French render`,async({page,baseURL})=>{
+ for(const cancellation of ['pointer-up outside','pointercancel','blur'])test(`${entry}: ${cancellation} releases a pending initial French render`,async({page,baseURL,browserName})=>{
   await pendingFrench(page,baseURL,entry,async({link,releaseAndLoad})=>{
    const box=await link.boundingBox();
    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
    await page.evaluate(()=>document.addEventListener('pointerdown',event=>{window.__footerPointerId=event.pointerId;},{once:true}));
+   const originalURL=page.url();
    await page.mouse.down();
    let pressed=true;
    try{
@@ -175,9 +210,20 @@ for(const entry of ['public','garda']){
     await expect(page.locator('#main .initial')).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe('');
    }finally{
-    // Cancelled gestures must not acquire an accidental later link activation.
-    if(pressed){await page.mouse.move(1,1);await page.mouse.up();}
+    // The pointer-up-outside case still exercises a genuine move/up gesture.
+    // Only the already-cancelled gesture uses a direct native release.
+    if(pressed){
+     if(cancellation==='pointer-up outside'){await page.mouse.move(1,1);await page.mouse.up();}
+     else await releaseCancelledMouse(page,browserName);
+    }
    }
+   // The original assertions run before cleanup; also prove that the real
+   // release did not activate a stale footer link or navigate afterwards.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await expect(page).toHaveURL(originalURL);
+   await expect(page.locator('html')).toHaveAttribute('lang','fr');
+   await expect(page.locator('#main')).toHaveAttribute('lang','fr');
+   await expect(page.locator('#main .initial')).toHaveCount(0);
   });
  });
 

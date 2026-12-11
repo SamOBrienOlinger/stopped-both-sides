@@ -1,0 +1,85 @@
+name: Focused production rate-limit regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/focused-rate-limit.yml'
+      - '.github/workflows/browsers.yml'
+      - 'tests/browser/live-request-*.mjs'
+      - 'tests/browser/gameplay.spec.mjs'
+      - 'tests/browser/footer-language-interaction.spec.mjs'
+
+permissions:
+  contents: read
+
+# Do not overlap this diagnostic with another production browser workflow.
+concurrency:
+  group: browsers-production
+  cancel-in-progress: false
+
+jobs:
+  focused:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BASE_SHA: 22ee8cfc5ea92990d21cf5e4b0d62176083a9aa2
+      PAGES_COMMIT: 22ee8cfc5ea92990d21cf5e4b0d62176083a9aa2
+      BROWSER_SUITE: general
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Ensure only verification code differs from deployed revision
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+          test -z "$(git diff --name-only "$BASE_SHA" HEAD | grep -vE '^(tests/|\.github/workflows/)' || true)"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run original shard locally without retries
+        run: npm run test:browser -- --project=chromium --shard=2/6 --output=test-results/local
+      - name: Repeat the cancelled-blur cleanup locally
+        run: >-
+          npm run test:browser -- --project=chromium
+          --grep "blur releases a pending initial French render" --repeat-each=3
+          --reporter=list --output=test-results/local-cleanup-repeat
+      - name: Confirm production entrypoints and cool down
+        env:
+          TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+          PAGES_SCOPE: entrypoints
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+          publication_checkout="$RUNNER_TEMP/stopped-both-sides-publication-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git worktree add --detach "$publication_checkout" "$BASE_SHA"
+          trap 'git worktree remove --force "$publication_checkout"' EXIT
+          test "$(git -C "$publication_checkout" rev-parse HEAD)" = "$PAGES_COMMIT"
+          node "$publication_checkout/tests/browser/wait-for-pages.mjs"
+          sleep 120
+      - name: Run original shard against deployed revision with pacing
+        env:
+          TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+        run: npm run test:browser -- --project=chromium --shard=2/6 --output=test-results/live
+      - name: Repeat the cancelled-blur cleanup against production
+        env:
+          TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+        run: >-
+          npm run test:browser -- --project=chromium
+          --grep "blur releases a pending initial French render" --repeat-each=3
+          --reporter=list --output=test-results/live-cleanup-repeat
+      - name: Confirm deployment not superseded
+        if: always()
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: focused-rate-limit-evidence
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
