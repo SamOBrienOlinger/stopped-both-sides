@@ -50,7 +50,11 @@ jobs:
           PAGES_SCOPE: entrypoints
         run: |
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
-          node tests/browser/wait-for-pages.mjs
+          publication_checkout="$RUNNER_TEMP/stopped-both-sides-publication-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git worktree add --detach "$publication_checkout" "$BASE_SHA"
+          trap 'git worktree remove --force "$publication_checkout"' EXIT
+          test "$(git -C "$publication_checkout" rev-parse HEAD)" = "$PAGES_COMMIT"
+          node "$publication_checkout/tests/browser/wait-for-pages.mjs"
           sleep 120
       - name: Run original shard against deployed revision with pacing
         env:
