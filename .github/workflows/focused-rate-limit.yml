@@ -44,6 +44,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run original shard locally without retries
         run: npm run test:browser -- --project=chromium --shard=2/6 --output=test-results/local
+      - name: Repeat the cancelled-blur cleanup locally
+        run: >-
+          npm run test:browser -- --project=chromium
+          --grep "blur releases a pending initial French render" --repeat-each=3
+          --reporter=list --output=test-results/local-cleanup-repeat
       - name: Confirm production entrypoints and cool down
         env:
           TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
@@ -60,6 +65,13 @@ jobs:
         env:
           TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
         run: npm run test:browser -- --project=chromium --shard=2/6 --output=test-results/live
+      - name: Repeat the cancelled-blur cleanup against production
+        env:
+          TEST_BASE_URL: https://stopped-both-sides.socialfabricsoftware.com/
+        run: >-
+          npm run test:browser -- --project=chromium
+          --grep "blur releases a pending initial French render" --repeat-each=3
+          --reporter=list --output=test-results/live-cleanup-repeat
       - name: Confirm deployment not superseded
         if: always()
         run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
