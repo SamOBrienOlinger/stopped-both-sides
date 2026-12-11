@@ -1,5 +1,5 @@
 import {openNavigation,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {encounters,roles} from '../../encounters/catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {storyCharacter,fixedStoryCharacter} from '../../encounters/story-cast.mjs';

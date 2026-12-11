@@ -38,3 +38,16 @@ test('Publication verification respects rate-limit backoff without retrying too 
  assert.equal(retryDelayMs('5',now),60000);
  assert.equal(retryDelayMs('Fri, 11 Dec 2026 00:03:00 GMT',now),180000);
 });
+
+import {isProductionRateLimit,liveJobCooldownSeconds,liveCasePauseMs,liveParallelJobs} from './browser/live-request-policy.mjs';
+
+test('Live rate limiting is attributed only to the actual production origin',()=>{
+ const url='https://stopped-both-sides.socialfabricsoftware.com/';
+ assert.equal(isProductionRateLimit(429,url+'garda/',url),true);
+ assert.equal(isProductionRateLimit(200,url,url),false);
+ assert.equal(isProductionRateLimit(429,'https://example.org/',url),false);
+ assert.equal(isProductionRateLimit(429,url,undefined),false);
+ assert.equal(isProductionRateLimit(429,'invalid',url),false);
+ assert.equal(liveParallelJobs,1);
+ assert.ok(liveJobCooldownSeconds>=120&&liveCasePauseMs>=5000);
+});
