@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test} from './live-request-fixture.mjs';
 import {decodeState,startEncounter,stateHash} from '../../encounters/engine.mjs?v=casting-logos-20261127';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 

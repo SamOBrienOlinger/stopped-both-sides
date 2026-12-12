@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 
 for(const path of ['./','garda/'])for(const language of ['en','ar','ga','zh-Hans']){

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {discriminationEncounters} from '../../encounters/discrimination.mjs?v=site-repairs-20261125';
 import {startEncounter,answer,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {situationParticipants} from '../../encounters/situation-cast.mjs?v=nia-public-20261123';

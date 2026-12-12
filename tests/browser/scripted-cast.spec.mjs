@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {startEncounter,stateHash,decodeState} from '../../encounters/engine.mjs';
 
 const cast={public:'public-9',garda:'garda-2'};
