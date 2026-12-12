@@ -1,4 +1,4 @@
-import {test as base,expect,devices} from '@playwright/test';
+import {test as base,expect,devices} from './live-request-fixture.mjs';
 import {preferencesStorageKey} from '../../accessibility/preferences.mjs';
 import {expectControlsFit} from './control-layout.mjs';
 

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';
 import {expectControlsFit} from './control-layout.mjs';
 import {expectStaticHeadings} from './static-headings.mjs';

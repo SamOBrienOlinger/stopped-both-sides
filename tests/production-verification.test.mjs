@@ -39,7 +39,8 @@ test('Publication verification respects rate-limit backoff without retrying too 
  assert.equal(retryDelayMs('Fri, 11 Dec 2026 00:03:00 GMT',now),180000);
 });
 
-import {isProductionRateLimit,liveJobCooldownSeconds,liveCasePauseMs,liveParallelJobs} from './browser/live-request-policy.mjs';
+import {isProductionRequest,isProductionRateLimit,caseCooldownMs,liveJobCooldownSeconds,liveCasePauseMs,liveParallelJobs} from './browser/live-request-policy.mjs';
+import {readdirSync,readFileSync} from 'node:fs';
 
 test('Live rate limiting is attributed only to the actual production origin',()=>{
  const url='https://stopped-both-sides.socialfabricsoftware.com/';
@@ -50,4 +51,25 @@ test('Live rate limiting is attributed only to the actual production origin',()=
  assert.equal(isProductionRateLimit(429,'invalid',url),false);
  assert.equal(liveParallelJobs,1);
  assert.ok(liveJobCooldownSeconds>=120&&liveCasePauseMs>=5000);
+});
+
+test('Every release browser spec uses the shared live request policy',()=>{
+ const directory=new URL('./browser/',import.meta.url);
+ const specs=readdirSync(directory).filter(name=>name.endsWith('.spec.mjs')&&name!=='redesign-evidence.spec.mjs');
+ assert.ok(specs.length>=65);
+ for(const name of specs){
+  const source=readFileSync(new URL(name,directory),'utf8');
+  assert.match(source,/from ['"]\.\/live-request-fixture\.mjs['"]/,name+' bypasses the common fixture');
+  assert.doesNotMatch(source,/from ['"]@playwright\/test['"]/,name+' imports an unpaced test instance');
+ }
+});
+test('Live case cooldown applies uniformly and honors server backoff',()=>{
+ const url='https://stopped-both-sides.socialfabricsoftware.com/';
+ assert.equal(isProductionRequest(url+'garda/',url),true);
+ assert.equal(isProductionRequest('https://example.org/',url),false);
+ assert.equal(isProductionRequest(url,undefined),false);
+ assert.equal(caseCooldownMs([]),5000);
+ assert.equal(caseCooldownMs(['0']),120000);
+ assert.equal(caseCooldownMs([null]),120000);
+ assert.equal(caseCooldownMs(['10','180']),180000);
 });

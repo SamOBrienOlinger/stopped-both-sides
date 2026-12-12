@@ -1,5 +1,5 @@
 import {openNavigation,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);
 for(const role of ['public','garda'])test(`${role} character choice, changes and counterpart survive the full encounter`,async({page})=>{

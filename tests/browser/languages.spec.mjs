@@ -1,5 +1,5 @@
 import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {characterFor} from '../../encounters/characters.mjs?v=nia-public-20261123';
 import {languages} from '../../locales/languages.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';

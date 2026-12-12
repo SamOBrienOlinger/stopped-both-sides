@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test} from './live-request-fixture.mjs';
 import {decodeState,startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 const sharedState=page=>decodeState(new URL(page.url()).hash.slice(11));

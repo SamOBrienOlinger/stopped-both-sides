@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 
 // Presentation-only regression checks for the uimproved branch.
 // Check the exact approved artwork and rendered resources, not the retired set.

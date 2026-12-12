@@ -1,4 +1,4 @@
-import {expect,test} from '@playwright/test';
+import {expect,test} from './live-request-fixture.mjs';
 import {startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
 for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
