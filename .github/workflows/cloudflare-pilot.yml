@@ -1,0 +1,197 @@
+name: Cloudflare isolated pilot
+
+on:
+  push:
+    branches: [migration/cloudflare-pilot]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stopped-both-sides-cloudflare-pilot
+  cancel-in-progress: false
+
+env:
+  RELEASE_SHA: 86c7c8b2063e92557b24642a750fb9b102da72db
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/migration/cloudflare-pilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Freeze the existing deployed revision
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+      - name: Package exact client bytes and licensing notices
+        run: node .github/cloudflare/pilot.mjs build
+      - name: Plan the same 27 browser groups
+        id: plan
+        run: |
+          echo "matrix=$(node tests/browser/verification-matrix.mjs --live)" >> "$GITHUB_OUTPUT"
+      - name: Validate Cloudflare routing and all packaged files locally
+        shell: bash
+        run: |
+          npx --yes --package=wrangler@4.172.1 wrangler dev --config .github/cloudflare/wrangler.pilot.json --local --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/pilot-wrangler.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/pilot-wrangler.log"' EXIT
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then break; fi
+            sleep 2
+          done
+          node .github/cloudflare/pilot.mjs verify-local unused all
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cloudflare-pilot-package
+          path: |
+            pilot-assets/
+            pilot-manifest.json
+          retention-days: 7
+
+  deploy:
+    needs: package
+    if: github.ref == 'refs/heads/migration/cloudflare-pilot' && vars.SBS_CLOUDFLARE_PILOT_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: cloudflare-pilot
+    outputs:
+      base_url: ${{ steps.target.outputs.base_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-pilot-package
+      - name: Verify the package, exact main and isolated target
+        id: target
+        env:
+          PILOT_URL: ${{ vars.CLOUDFLARE_PILOT_URL }}
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+          node .github/cloudflare/pilot.mjs package-check
+          target=$(node .github/cloudflare/pilot.mjs validate-url "$PILOT_URL")
+          echo "base_url=$target" >> "$GITHUB_OUTPUT"
+      - name: Deploy only the independent pilot Worker (no custom domains)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes --package=wrangler@4.172.1 wrangler deploy --config .github/cloudflare/wrangler.pilot.json
+      - name: Verify every remote file before browser testing
+        env:
+          TEST_BASE_URL: ${{ steps.target.outputs.base_url }}
+        run: node .github/cloudflare/pilot.mjs verify "$TEST_BASE_URL" all
+
+  browser:
+    needs: [package, deploy]
+    name: Cloudflare ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --ipc=host
+    timeout-minutes: ${{ matrix.minutes }}
+    env:
+      TEST_BASE_URL: ${{ needs.deploy.outputs.base_url }}
+      BROWSER_SUITE: ${{ matrix.kind == 'general' && 'general' || '' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.package.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Confirm exact source and preview entrypoints
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+          node .github/cloudflare/pilot.mjs verify "$TEST_BASE_URL" entrypoints
+      - run: npm ci
+      - name: Confirm the validated browser environment
+        run: test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+      - name: Check layouts and play
+        if: matrix.kind == 'general'
+        run: npm run test:browser -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
+      - name: Check mobile layout, rendering and refresh
+        if: matrix.kind == 'mobile'
+        run: npm run test:browser -- --project=${{ matrix.browser }} mobile-landing.spec.mjs refresh-settlement.spec.mjs sitewide-rendering.spec.mjs
+      - name: Repeat Firefox parser-time refresh at enlarged text
+        if: matrix.kind == 'mobile' && matrix.browser == 'firefox'
+        run: >-
+          npm run test:browser -- --project=firefox --repeat-each=3
+          --output=test-results/firefox-parser-repeat --reporter=list
+          sitewide-rendering.spec.mjs
+          --grep "garda small phone with enlarged text every page opening survives mobile refresh"
+      - name: Check every cast composition and responsive ground contact
+        if: matrix.kind == 'scene'
+        run: npm run test:browser -- --project=${{ matrix.browser }} scene-grounding.spec.mjs
+      - name: Repeat image recovery and navigation controls
+        if: matrix.kind == 'recovery'
+        run: >-
+          npm run test:browser -- --project=${{ matrix.browser }} --repeat-each=3
+          portfolio-landing-reveal.spec.mjs remaining-controls.spec.mjs support.spec.mjs
+          --grep "pending image cancellation and failure|previous-stage control|Back to Top|pending initial language"
+      - name: Stress interrupted landing animation cancellation (Chromium)
+        if: matrix.kind == 'recovery' && matrix.browser == 'chromium'
+        run: >-
+          npm run test:browser -- --project=chromium --repeat-each=10
+          --output=test-results/chromium-reveal-cancellation-repeat --reporter=list
+          portfolio-landing-reveal.spec.mjs
+          --grep "pending image cancellation and failure"
+      - name: Repeat landing, saved-card and disclosure interactions
+        if: matrix.kind == 'landing'
+        run: >-
+          npm run test:browser -- --project=webkit --repeat-each=3
+          landing-motion-regressions.spec.mjs disclosure-pointer.spec.mjs
+          portfolio-landing-reveal.spec.mjs refinements.spec.mjs remaining-controls.spec.mjs support.spec.mjs
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: cloudflare-browser-report-${{ matrix.artifact }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  confirm:
+    needs: [deploy, browser]
+    if: always() && !cancelled() && needs.deploy.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TEST_BASE_URL: ${{ needs.deploy.outputs.base_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Reconfirm all pilot client bytes and the unchanged production revision
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+          node .github/cloudflare/pilot.mjs verify "$TEST_BASE_URL" all
+      - name: Verify existing public domain and legacy redirects are still intact
+        run: node tests/browser/production-domain.mjs
+      - name: Require all browser jobs to have passed
+        env:
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: test "$BROWSER_RESULT" = success

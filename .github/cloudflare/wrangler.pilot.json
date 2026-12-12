@@ -1,0 +1,12 @@
+{
+  "name": "stopped-both-sides-pilot-86c7c8b",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [],
+  "assets": {
+    "directory": "../../pilot-assets",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}
