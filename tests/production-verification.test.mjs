@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {verificationMatrix} from './browser/verification-matrix.mjs';
+import {verificationMatrix,landingRepeatCaseCount} from './browser/verification-matrix.mjs';
 import {selectPublicationFiles,retryDelayMs,entrypointFiles,publicationBatchSize,publicationPauseMs} from './browser/publication-policy.mjs';
 
 test('Local and live matrices preserve every browser and special regression group',()=>{
@@ -16,7 +16,22 @@ test('Local and live matrices preserve every browser and special regression grou
   assert.deepEqual(jobs.filter(j=>j.kind==='recovery').map(j=>j.browser),['chromium','firefox']);
   assert.deepEqual(jobs.filter(j=>j.kind==='landing').map(j=>j.browser),['webkit']);
  }
- assert.deepEqual(live.filter(j=>j.kind!=='general'),local.filter(j=>j.kind!=='general'));
+ assert.deepEqual(live.filter(j=>j.kind!=='general'),local.filter(j=>j.kind!=='general').map(job=>job.kind==='landing'?{...job,minutes:34}:job));
+});
+test('Only the live WebKit landing budget adds the required pauses to its original execution allowance',()=>{
+ const local=verificationMatrix().include,live=verificationMatrix({live:true}).include;
+ const candidate=local.find(job=>job.kind==='landing'),production=live.find(job=>job.kind==='landing');
+ assert.equal(candidate.minutes,20);
+ assert.equal(landingRepeatCaseCount,141);
+ const requiredPauseMs=landingRepeatCaseCount*liveCasePauseMs+liveJobCooldownSeconds*1000;
+ const addedMinutes=production.minutes-candidate.minutes;
+ assert.equal(production.minutes,34);
+ assert.ok(addedMinutes*60000>=requiredPauseMs,'the job can complete every mandated case and job pause');
+ assert.ok((addedMinutes-1)*60000<requiredPauseMs,'the allowance adds only the whole minutes needed for those pauses');
+ for(const job of live.filter(job=>job.kind!=='landing')){
+  assert.equal(job.minutes,local.find(other=>other.kind===job.kind&&other.browser===job.browser).minutes,job.name+' keeps its existing budget');
+ }
+ assert.deepEqual(verificationMatrix({live:true,mobileOnly:true}),verificationMatrix({mobileOnly:true}));
 });
 test('A failed main code check still runs all three mobile verification jobs',()=>{
  const jobs=verificationMatrix({live:true,mobileOnly:true}).include;

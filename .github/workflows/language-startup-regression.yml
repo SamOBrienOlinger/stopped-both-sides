@@ -1,0 +1,81 @@
+name: Language startup regression
+
+on:
+  push:
+    branches: [fix/language-startup-verification-20261213]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/browser/support.spec.mjs'
+      - 'tests/browser/landing-motion-regressions.spec.mjs'
+      - 'tests/browser/disclosure-pointer.spec.mjs'
+      - 'tests/browser/portfolio-landing-reveal.spec.mjs'
+      - 'tests/browser/refinements.spec.mjs'
+      - 'tests/browser/remaining-controls.spec.mjs'
+      - 'tests/browser/verification-matrix.mjs'
+      - 'tests/browser/live-request-policy.mjs'
+      - 'tests/browser/verify-language-startup.mjs'
+      - '.github/workflows/language-startup-regression.yml'
+      - '.github/workflows/browsers.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: language-startup-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    name: ${{ matrix.browser }} delayed translator and negative control
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --ipc=host
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          fetch-depth: 0
+      - name: Assert the exact candidate revision
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Confirm the pinned Playwright version
+        run: test "$(npx --no-install playwright --version)" = "Version 1.63.0"
+      - name: Verify the repeated WebKit case count used for pacing
+        if: matrix.browser == 'webkit'
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          import {landingRepeatCaseCount} from './tests/browser/verification-matrix.mjs';
+          const output=execFileSync(process.execPath,[
+            'node_modules/playwright/cli.js','test','--config=tests/browser/playwright.config.mjs',
+            '--project=webkit','--repeat-each=3','--list',
+            'landing-motion-regressions.spec.mjs','disclosure-pointer.spec.mjs',
+            'portfolio-landing-reveal.spec.mjs','refinements.spec.mjs',
+            'remaining-controls.spec.mjs','support.spec.mjs'
+          ],{encoding:'utf8'});
+          const count=Number(output.match(/Total: (\d+) tests/)?.[1]);
+          if(count!==landingRepeatCaseCount)throw Error(`Listed ${count} cases; review the live pacing allowance for ${landingRepeatCaseCount}.`);
+          console.log(`All ${count} repeated WebKit cases retained and covered by the pacing allowance.`);
+          JS
+      - name: Prove the original failure, correction and retained failure detection
+        run: node tests/browser/verify-language-startup.mjs --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: language-startup-proof-${{ matrix.browser }}
+          path: language-startup-evidence/
+          retention-days: 7
