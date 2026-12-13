@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {writeFile} from 'node:fs/promises';
 import {SCENE_GROUND_SURFACES} from './fixtures/scene-ground-surfaces.mjs';
 import {buildSceneGroundingMatrix,representativeScenes,groundingCoverage,measureSceneGrounding} from './scene-grounding.mjs';

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {decodeState} from '../../encounters/engine.mjs';
 import {pathways} from '../../learning/pathways-data.mjs?v=civic-redesign-20261129-1';
 import {openNavigation,expectSettingsFocusReturn} from './navigation.mjs';

@@ -1,4 +1,4 @@
-import {test as base,expect,devices} from '@playwright/test';
+import {test as base,expect,devices} from './live-request-fixture.mjs';
 import {startEncounter,answer,continueEncounter,encodeState,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {emptyProgress,recordProgress,packProgress,progressStorageKey} from '../../encounters/progress.mjs?v=civic-redesign-20261129-1';
 import {preferencesStorageKey} from '../../accessibility/preferences.mjs';
@@ -16,12 +16,13 @@ const test=base.extend({
 // A separate launch keeps every history/refresh and other mobile case native.
 // Keep the same mobile context options and retain useful failure artifacts.
 const headerResizeTest=test.extend({
- page:async({page,browserName,playwright,contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent},use,testInfo)=>{
+ page:async({page,browserName,playwright,contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent,liveRequestEvidence},use,testInfo)=>{
   if(browserName!=='firefox'){await use(page);return;}
   const browser=await playwright.firefox.launch({firefoxUserPrefs:{'layout.css.scroll-anchoring.enabled':false}});
   let isolatedPage;
   try{
    const context=await browser.newContext({...contextOptions,baseURL,isMobile,hasTouch,deviceScaleFactor,userAgent});
+   liveRequestEvidence.observe(context);
    isolatedPage=await context.newPage();
    // The runner automatically traces this context under retain-on-failure.
    testInfo.annotations.push({type:'native-scroll-anchoring',description:'Disabled only for this application resize-isolation check.'});

@@ -1,5 +1,5 @@
 import {openNavigation} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {startEncounter,stateHash,decodeState,answer,continueEncounter} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {translateText} from '../../locales/translate.mjs?v=civic-redesign-20261129-1';
 const current=page=>decodeState(new URL(page.url()).hash.slice(11).split('~')[0]);

@@ -1,5 +1,5 @@
 import {openNavigation,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {expectStaticHeadings} from './static-headings.mjs';
 import {startEncounter,answer,switchRole,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 

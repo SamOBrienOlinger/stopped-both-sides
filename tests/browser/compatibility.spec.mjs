@@ -1,5 +1,5 @@
 import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 import {expectControlsFit} from './control-layout.mjs';
 
@@ -218,9 +218,10 @@ for(const role of ['public','garda']){
   await expect(page.locator('#main')).not.toHaveAttribute('aria-hidden','true');
  });
 
- test(`${role} touch input survives portrait and landscape`,async({browser,browserName,baseURL})=>{
+ test(`${role} touch input survives portrait and landscape`,async({browser,browserName,baseURL,liveRequestEvidence})=>{
   const context=await browser.newContext({baseURL,viewport:{width:390,height:844},
    hasTouch:true,isMobile:browserName!=='firefox',deviceScaleFactor:3});
+  liveRequestEvidence.observe(context);
   const page=await context.newPage();
   try{
    await page.goto(paths[role]);await ready(page);

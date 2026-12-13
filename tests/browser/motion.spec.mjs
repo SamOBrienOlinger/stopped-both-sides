@@ -1,5 +1,5 @@
 import {openNavigation,expectSettingsFocusReturn,openCharacterPicker} from './navigation.mjs';
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {expectStaticHeadings} from './static-headings.mjs';
 import {sourceTopics} from '../../learning/rights-topics.mjs';
 import {communitySources} from '../../learning/community-resources.mjs';

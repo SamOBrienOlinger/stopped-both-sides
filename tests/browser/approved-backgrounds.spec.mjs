@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {decodeState,startEncounter,stateHash} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 const cast={public:'public-6',garda:'garda-9'};
 for(const role of ['public','garda'])test(`${role}: the poster loads the approved GPO background at mobile and desktop sizes`,async({page},info)=>{

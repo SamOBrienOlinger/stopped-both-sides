@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {startEncounter,answer,continueEncounter,stateHash} from '../../encounters/engine.mjs';
 for(const path of ['./','garda/'])test(path+' decision journey grows, compares and revisits',async({page})=>{
  await page.setViewportSize({width:390,height:844});

@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {decodeState,currentStage,otherRole} from '../../encounters/engine.mjs?v=redesign-20261128';
 const read=page=>decodeState(new URL(page.url()).hash.slice('#encounter/'.length).split('~')[0]);
 for(const [entry,role] of [['./','public'],['garda/','garda']]){

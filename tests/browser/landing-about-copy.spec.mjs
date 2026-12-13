@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './live-request-fixture.mjs';
 import {loadLanguage,translateText} from '../../locales/translate.mjs?v=about-three-line-tagline-20261205';
 const taglineLines=['Enter a situation','Explore your decisions','Examine the difference'];
 const tagline=taglineLines.join(' ');

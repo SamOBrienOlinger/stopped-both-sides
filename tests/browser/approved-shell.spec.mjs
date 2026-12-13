@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test} from './live-request-fixture.mjs';
 
 const steps = ['Choose a perspective', 'Understand the situation you are in', 'Choose a response', 'Learn why it matters'];
 const actors = {public: 'alex', garda: 'aisling'};
