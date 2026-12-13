@@ -129,18 +129,26 @@ for(const source of ['query','saved'])test(`garda: pending initial language from
   for(const [key,value] of Object.entries(records))if(localStorage.getItem(key)===null)localStorage.setItem(key,value);
  },saved);
  let release,held=false,sourceRequestFinished;
+ const firstPackGate=new Promise(resolve=>{release=resolve;});
  const sourceRequestDone=new Promise(resolve=>{sourceRequestFinished=resolve;});
  const holdFirstPack=async route=>{
   if(held){await route.continue();return;}
   held=true;
-  await new Promise(resolve=>{release=resolve;});
+  await firstPackGate;
   // Following the footer cancels this old document's pending request. The
   // destination must obtain its own pack, without waiting for this one.
   try{await route.continue();}catch{}finally{sourceRequestFinished();}
  };
  await page.route('**/fr-content.mjs*',holdFirstPack);
  try{
-  await page.goto('garda/'+(source==='query'?'?lang=fr':''),{waitUntil:'commit'});
+  const [translatorRequest]=await Promise.all([
+   page.waitForRequest(request=>new URL(request.url()).pathname.endsWith('/locales/translate.mjs')),
+   page.goto('garda/'+(source==='query'?'?lang=fr':''),{waitUntil:'commit'})
+  ]);
+  // HTML commit precedes the app's lazy translator and its dependency graph.
+  // Join that exact module instance before checking the deliberately held pack.
+  // This does not request French on the app's behalf or release its response.
+  await page.evaluate(async url=>{await import(url);},translatorRequest.url());
   await expect.poll(()=>held).toBe(true);
   await expect(page.locator('#main .initial')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','en-IE');
@@ -157,7 +165,8 @@ for(const source of ['query','saved'])test(`garda: pending initial language from
   await expect(page.locator('html')).toHaveAttribute('lang','fr');
   expect(await page.evaluate(keys=>Object.fromEntries(Object.values(keys).map(key=>[key,localStorage.getItem(key)])),keys)).toEqual(saved);
  }finally{
-  if(release){release();await sourceRequestDone;}
+  release();
+  if(held)await sourceRequestDone;
   await page.unroute('**/fr-content.mjs*',holdFirstPack);
  }
 });
