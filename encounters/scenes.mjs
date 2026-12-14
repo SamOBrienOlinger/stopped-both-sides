@@ -213,8 +213,7 @@ export function renderScene(state,options={}){
    const witness=encounters[state.id].kind==='colleague-witness';
    const roleLabel=witness||state.id==='garda-supervision'&&role==='garda'?encounters[state.id].people[role]:roleLabels[role];
    // Use the translated, visible name and role as the button's own label.
-   const purpose='<span class="sr-only">Character information</span> ';
-   return '<button type="button" class="scene-character-label" data-role-tone="'+role+'" data-scene-label-role="'+role+'" data-scene-character-id="'+esc(character.id)+'"'+(fixed?' data-story-fixed':'')+(state.id==='garda-supervision'&&role==='garda'?' data-scene-profile-role="'+esc(roleLabel)+'"':'')+' style="'+sceneAnchorStyle(anchors[role])+'" aria-haspopup="dialog" aria-controls="scene-character-dialog">'+purpose+'<strong><span'+(character.descriptive?'':' data-no-translate')+'>'+esc(character.name)+'</span></strong><span class="scene-character-role">'+esc(roleLabel)+'</span><span class="scene-character-info" aria-hidden="true">i</span></button>';
+   return '<button type="button" class="scene-character-label" data-role-tone="'+role+'" data-scene-label-role="'+role+'" data-scene-character-id="'+esc(character.id)+'"'+(fixed?' data-story-fixed':'')+(state.id==='garda-supervision'&&role==='garda'?' data-scene-profile-role="'+esc(roleLabel)+'"':'')+' style="'+sceneAnchorStyle(anchors[role])+'" aria-haspopup="dialog" aria-controls="scene-character-dialog" aria-description="Character information"><strong><span'+(character.descriptive?'':' data-no-translate')+'>'+esc(character.name)+'</span></strong><span class="scene-character-role">'+esc(roleLabel)+'</span><span class="scene-character-info" aria-hidden="true">i</span></button>';
   }).join('');
   const actors=members.map(role=>{
    const character=people[role];

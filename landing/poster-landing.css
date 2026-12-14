@@ -217,6 +217,8 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   margin: 0; padding: 0; background: transparent;
   font-size: 1.125rem; font-weight: 750; line-height: 1.4; text-align: start;
 }
+/* Allow for the taller ascent and descent of Arabic fallback fonts at enlarged text sizes. */
+.sbs-poster .perspective-label:lang(ar) { line-height: 2.2; }
 .sbs-poster .perspective-card[data-role-tone="public"] .perspective-label { color: var(--sbs-public, #285b7c); }
 .sbs-poster .perspective-card[data-role-tone="garda"] .perspective-label { color: var(--sbs-garda, #326653); }
 .sbs-poster .perspective-description { color: var(--ink); font-size: 1rem; line-height: 1.5; }

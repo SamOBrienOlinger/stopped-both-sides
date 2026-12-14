@@ -110,7 +110,8 @@ for(const {id,tag,dir} of languages){
    const label=page.locator('[data-scene-label-role="'+role+'"]');
    const name=await text(label.locator('strong'));
    const caption=await text(label.locator('.scene-character-role'));
-   await expect(label).toHaveAccessibleName(t('Character information')+' '+name+' '+caption);
+   await expect(label).toHaveAccessibleName(name+' '+caption);
+   await expect(label).toHaveAccessibleDescription(t('Character information'));
    await expect(page.locator('.turn-avatar')).toHaveAttribute('data-role',role);
    await expect(page.locator('#decision-role')).toContainText(t(role==='public'?'Public perspective':'Garda perspective'));
    await action(page,'answer').first().press('Enter');

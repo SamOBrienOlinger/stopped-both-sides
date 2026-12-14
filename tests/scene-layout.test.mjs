@@ -49,7 +49,7 @@ test('captions expose character-specific accessible profile buttons',()=>{
  assert.match(html,/data-scene-character-id="public-8"/);
  assert.match(html,/data-scene-character-id="garda-9"/);
  assert.match(html,/aria-haspopup="dialog" aria-controls="scene-character-dialog"/);
- assert.ok(html.includes('Character information</span> <strong><span data-no-translate>Hassan</span></strong><span class="scene-character-role">Member of the public</span>'));
+ assert.ok(html.includes('aria-description="Character information"><strong><span data-no-translate>Hassan</span></strong><span class="scene-character-role">Member of the public</span>'));
  const garda=characters.garda.find(character=>character.id==='garda-9');
- assert.ok(html.includes(`Character information</span> <strong><span data-no-translate>${garda.name}</span></strong><span class="scene-character-role">Garda</span>`));
+ assert.ok(html.includes(`aria-description="Character information"><strong><span data-no-translate>${garda.name}</span></strong><span class="scene-character-role">Garda</span>`));
 });

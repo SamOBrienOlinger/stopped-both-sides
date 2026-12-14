@@ -123,7 +123,7 @@ test('Supervision preserves a selected sergeant or depicts an eligible officer f
   assert.equal(state.cast.garda,id);
   const displayed=storyCharacter(state,'garda');
   assert.equal(displayed.id,id==='garda-2'?'garda-1':id);
-  assert.ok(renderScene(state).includes('Character information</span> <strong><span data-no-translate>'+displayed.name+'</span></strong><span class="scene-character-role">Supervising sergeant</span>'));
+  assert.ok(renderScene(state).includes('aria-description="Character information"><strong><span data-no-translate>'+displayed.name+'</span></strong><span class="scene-character-role">Supervising sergeant</span>'));
   assert.match(displayed.name,/^Garda Sergeant /);
   assert.equal(runScores(state).garda.answered,2);
  }
