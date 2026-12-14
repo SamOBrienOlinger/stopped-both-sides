@@ -341,7 +341,14 @@ html.reading-spacious .sbs-poster :is(.hero-intro,.poster-lead,.response-picker 
   .sbs-poster [data-poster-reveal] { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
 }
 html:is(.motion-reduce,.contrast-high) .sbs-poster [data-poster-reveal] { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
-html.contrast-high[data-perspective] :is(.sbs-poster.reference-landing,.sbs-poster.poster-perspective-section,.sbs-poster.poster-guide-section) { --sea: #fff; --ink: #fff; --edge: #fff; --paper: #10171b; color: white; }
+html.contrast-high[data-perspective] :is(.sbs-poster.reference-landing,.sbs-poster.poster-perspective-section,.sbs-poster.poster-guide-section) {
+  --sea: #fff; --ink: #fff; --edge: #fff; --paper: #10171b;
+  color: white;
+  /* The standard poster is transparent over a light page. Pair the high-contrast ink with its own surface. */
+  background: var(--paper) !important;
+  padding: clamp(8px, 2.5vw, 24px);
+}
+.contrast-high .sbs-poster :is(a,button):focus-visible { outline-color: white; }
 .contrast-high .sbs-poster :is(.hero-artwork,.scene-backdrop,.hero-characters,.perspective-scene,.avatar,.story-preview__scene,.compare-illustration) { display: none; }
 .contrast-high .sbs-poster :is(.brand-eyebrow,#paired-title,.brand-subtitle,.hero-intro,#overview-title,.poster-lead,.learning-card h3,.perspective-label,.perspective-description) { color: #fff; }
 .contrast-high .sbs-poster :is(.hero-scene,.hero-question,.learning-card,.perspective-card,.role-picker__item,.story-preview,.response-picker li,.step-number) { color: white; background: #10171b; border-color: white; }

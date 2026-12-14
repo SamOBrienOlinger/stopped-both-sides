@@ -57,6 +57,22 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
  });
 }
 
+async function checkPosterContrast(page){
+ const ratios=await page.locator('.poster-hero h1,.hero-intro,.hero-start button,.poster-browse').evaluateAll(elements=>{
+  const luminance=colour=>colour.match(/\d+/g).slice(0,3).map(value=>Number(value)/255)
+   .map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4)
+   .reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+  return elements.map(el=>{
+   let surface=el;
+   while(surface.parentElement&&getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+   const fg=luminance(getComputedStyle(el).color),bg=luminance(getComputedStyle(surface).backgroundColor);
+   return [el.textContent,(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)];
+  });
+ });
+ expect(ratios.map(([label])=>label)).toContain('Browse situations');
+ for(const [label,ratio] of ratios)expect(ratio,label).toBeGreaterThanOrEqual(7);
+}
+
 test('The first home paint respects saved contrast and motion settings',async({page})=>{
  await page.addInitScript(()=>{
   localStorage.setItem('garda-encounter-reading-v1:public',JSON.stringify({contrast:'high',spacing:true,motion:true}));
@@ -72,9 +88,11 @@ test('The first home paint respects saved contrast and motion settings',async({p
   await expect(page.locator('html')).toHaveClass(/motion-reduce/);
   await expect(page.locator('.poster-hero .scene-backdrop')).toBeHidden();
   await expect(page.locator('.poster-hero [data-landing-reveal]')).toHaveCount(0);
+  await checkPosterContrast(page);
  }finally{release();}
  await expect(page.locator('#loading')).toHaveCount(0);
  await expect(page.locator('.poster-hero h1')).toHaveCSS('opacity','1');
+ await checkPosterContrast(page);
 });
 
 for(const [url,title] of [['./?lang=en#rights','Human and Civil Rights & sources'],['garda/?lang=en#evidence','Evidence & sources']]){
