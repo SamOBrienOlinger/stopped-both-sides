@@ -105,7 +105,7 @@ function comparisonRoleIndex(state,stage){
 
 // Both the current decision and the recap use the same stage-aware people,
 // answers and authored explanations. Presentation never changes the route.
-export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='comparison-role',recap=false,continuedAs=null}={}){
+export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='comparison-role',recap=false,continuedAs=null,paired=false}={}){
  const opening=encounters[state.id].start===stage.id?openingPerspectives[state.id]:null;
  const showReasoning=recap||roles.some(role=>answers[role]!==null);
  return roles.map(role=>{
@@ -117,6 +117,9 @@ export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='c
   const person=storyCharacter(state,role,stage.id),art=characterArtwork(person);
   const titleId=prefix+'-'+role;
   const name=person.descriptive?'<span>'+esc(person.name)+'</span>':'<bdi data-no-translate>'+esc(person.name)+'</bdi>';
+  const information='<div class="comparison-information"><h4>What this person knows</h4><p class="comparison-role-context">'+esc(context)+'</p></div>';
+  const explanation=choice?'<p class="comparison-feedback">'+esc(choice.feedback)+'</p>':'';
+  const edit=paired?`<button class="text-button comparison-edit" type="button" data-action="paired-edit-role" data-role="${role}" aria-describedby="${titleId}">Try another answer</button>`:'';
   return '<section data-role-tone="'+role+'" class="decision-comparison-role'+(recap?' recap-role':'')+'" aria-labelledby="'+titleId+'"'+(role===state.role?' data-current-role="true"':'')+'>'+
     '<div class="comparison-person">'+
       '<span class="comparison-portrait" data-comparison-character="'+esc(person.id)+'" aria-hidden="true">'+
@@ -128,29 +131,48 @@ export function comparisonRoleCards(state,stage,{answers=state.answers,prefix='c
        (continuedAs===role?'<span class="comparison-route">Continued this stage</span>':'')+
       '</div>'+
     '</div>'+
-    '<div class="comparison-information"><h4>What this person knows</h4><p class="comparison-role-context">'+esc(context)+'</p></div>'+
+    (paired?'':information)+
     '<div class="comparison-question"><h4>This role’s question</h4><p class="comparison-prompt">'+esc(view.prompt)+'</p></div>'+
     '<div class="comparison-answer'+(choice?' is-answered':' is-unanswered')+'"><h4>Your answer</h4><p>'+
     (choice?esc(choice.text):'No answer yet')+'</p></div>'+
-    (showReasoning?'<div class="comparison-reasoning">'+
-     (choice?'<h4>Why this response matters</h4><p class="comparison-feedback">'+esc(choice.feedback)+'</p>':'')+
-     '<h4>'+(role==='garda'?'Powers and responsibilities':'Rights and responsibilities')+'</h4><p class="comparison-principle">'+esc(view.lesson)+'</p>'+
-     comparisonSources(view.refs)+'</div>':'<p class="comparison-before-answer">Choose a response to explore the reasoning.</p>')+
+    edit+
+    (paired?'<details class="comparison-reasoning"><summary>Why this response matters</summary>'+explanation+information+'</details>':
+     showReasoning?'<div class="comparison-reasoning">'+
+      (choice?'<h4>Why this response matters</h4>'+explanation:'')+
+      '<h4>'+(role==='garda'?'Powers and responsibilities':'Rights and responsibilities')+'</h4><p class="comparison-principle">'+esc(view.lesson)+'</p>'+
+      comparisonSources(view.refs)+'</div>':'<p class="comparison-before-answer">Choose a response to explore the reasoning.</p>')+
    '</section>';
  }).join('');
 }
 
+// Keep the two decisions together. Their original lessons and references
+// supply the contrast, including for authored variations and witness roles.
+function roleDifference(stage){
+ return '<section class="comparison-difference" aria-labelledby="difference-heading">'+
+  '<h3 id="difference-heading">What changes with the role?</h3>'+
+  roles.map(role=>{
+   const view=stage.views[role];
+   return '<div data-role-tone="'+role+'"><h4>'+esc(roleLabels[role])+'</h4>'+
+    '<p class="comparison-principle">'+esc(view.lesson)+'</p>'+comparisonSources(view.refs)+'</div>';
+  }).join('')+'</section>';
+}
+
 export function decisionComparison(state,stage,open=false){
+ const paired=roles.every(role=>state.answers[role]!==null);
+ const active=stage.views[state.role].choices[state.answers[state.role]];
+ const scene=reviewOpening(state.id,stage.id)?reviewScene:stage.scene;
+ const next=paired?`<button class="primary secondary" type="button" data-action="paired-comparison-next" aria-describedby="route-next-role">${active.next==='end'?'View recap':'Next decision'}</button>`:'';
  return '<section class="comparison-feature" aria-labelledby="comparison-heading">'+
   '<div class="comparison-introduction"><p class="eyebrow">THE SAME MOMENT</p><h2 id="comparison-heading">Two perspectives, one decision</h2>'+
   '<p>Compare what each person knows, the choices available and the reasons behind each response.</p></div>'+
   '<details id="decision-comparison" class="case-disclosure decision-comparison" data-decision="'+state.id+'/'+stage.id+'"'+(open?' open':'')+'>'+
-  '<summary>Compare this decision</summary>'+
-  '<p class="comparison-context">Both perspectives stay in this situation. Your saved answers remain separate.</p>'+
+  '<summary>'+(paired?'Compare both answers':'Compare this decision')+'</summary>'+
+  '<h3 class="comparison-shared">What stays the same?</h3><p class="comparison-context">'+esc(scene)+'</p>'+
   comparisonRoleIndex(state,stage)+
-  '<div class="comparison-roles">'+comparisonRoleCards(state,stage)+'</div>'+
+  '<div class="comparison-roles">'+comparisonRoleCards(state,stage,{paired})+'</div>'+
+  (paired?roleDifference(stage):'')+
   '<p class="comparison-responsibility">Different perspectives do not mean equal powers or equal responsibility.</p>'+
-  '<div class="comparison-return"><button class="text-button" type="button" data-action="paired-question">Back to your decision</button></div>'+
+  '<div class="comparison-return">'+next+'<button class="text-button" type="button" data-action="paired-question">Back to your decision</button></div>'+
   '</details></section>';
 }
 

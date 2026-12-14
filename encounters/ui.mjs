@@ -383,10 +383,10 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
       <div class="feedback-principle"><h3>Why this matters</h3><p>${esc(view.lesson)}</p></div>
       ${intro?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>${otherAnswered?'Both perspectives explored. Compare your answers or continue.':'Try the other perspective before moving on.'}</p></aside>`:''}
       <div class="flow-feedback-actions">
-       ${intro&&!otherAnswered?`<button class="primary guided-switch" data-action="paired-guide-switch">${otherRole(state.role)==='garda'?'Try the Garda perspective':'Try the public perspective'}</button><p class="guide-skip">You can continue without comparing.</p>`:''}
+       ${otherAnswered?'<button class="primary" data-action="paired-compare" aria-controls="decision-comparison">Compare both answers</button>':`<button class="primary guided-switch" data-action="paired-guide-switch">${otherRole(state.role)==='garda'?'Try the Garda perspective':'Try the public perspective'}</button><p class="guide-skip">You can continue without comparing.</p>`}
        <p id="route-next-role" class="route-next-role"><strong><span>Current perspective</span>: <span>${state.role==='garda'?'Garda perspective':'Public perspective'}</span></strong><span>${routeGuidance}</span></p>
-       <button class="primary${intro&&!otherAnswered?' secondary':''}" data-action="paired-next" aria-describedby="route-next-role">${choice.next==='end'?'View recap':'Next decision'}</button>
-       <div class="flow-secondary-actions"><button class="text-button" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button><button class="text-button" data-action="paired-change">Try another answer</button></div>
+       <button class="primary secondary" data-action="paired-next" aria-describedby="route-next-role">${choice.next==='end'?'View recap':'Next decision'}</button>
+       <div class="flow-secondary-actions">${otherAnswered?'':'<button class="text-button" data-action="paired-compare" aria-controls="decision-comparison">Compare this decision</button>'}<button class="text-button" data-action="paired-change">Try another answer</button></div>
       </div>
       ${sourceLinks(view.refs)}
      </section>`:''}
@@ -613,6 +613,15 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    document.querySelector('[data-character="'+state.cast[target]+'"]')?.focus({preventScroll:true});
    announce('Character changed. Your progress is unchanged.');return true;
   }
+  if(action==='paired-edit-role'){
+   if(!state.complete&&roles.includes(role)&&state.answers[role]!==null){
+    characterPickerTarget=null;
+    navigate(changeAnswer(switchRole(state,role)),true,false);
+    focusQuestion();
+    announce(role==='garda'?'Garda perspective':'Public perspective');
+   }
+   return true;
+  }
   if(action==='paired-compare-role'){
    const targetRole=button.dataset.compareRole;
    if(targetRole==='public'||targetRole==='garda')focusControl(main.querySelector('#comparison-role-'+targetRole));
@@ -635,7 +644,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    const next=answer(state,Number(button.dataset.index));if(next===state)return true;navigate(next,true,false);
    focusControl(document.querySelector('#feedback'));
   }
-  else if(action==='paired-next'){const next=continueEncounter(state);if(next!==state){characterPickerTarget=null;navigate(next);}}
+  else if(action==='paired-next'||action==='paired-comparison-next'){const next=continueEncounter(state);if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-back')navigate(revisit(state));
   else if(action==='paired-revisit'||action==='paired-journey-revisit'){const next=revisit(state,Number(button.dataset.index));if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusQuestion();}

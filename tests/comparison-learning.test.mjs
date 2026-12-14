@@ -93,3 +93,28 @@ test('comparison preserves an unanswered role and the required supervising serge
  assert.match(roleSection(html,'garda'),/data-comparison-character="garda-1"/);
  assert.doesNotMatch(html,/data-comparison-character="garda-2"/);
 });
+
+test('completed comparisons show both selected responses before the source-backed role difference',()=>{
+ for(const encounter of Object.values(encounters)){
+  const start=startEncounter(encounter.id,'garda',{cast});
+  for(const stage of Object.values(encounter.nodes)){
+   const state={...start,nodeId:stage.id,answers:{public:0,garda:1}};
+   const html=decisionComparison(state,stage,true);
+   const difference=html.indexOf('class="comparison-difference"');
+   assert.ok(difference>html.indexOf('class="comparison-context"'));
+   assert.ok(html.includes('<summary>Compare both answers</summary>'));
+   for(const role of roles){
+    const view=stage.views[role],choice=view.choices[state.answers[role]];
+    const card=roleSection(html,role);
+    assert.ok(card.includes(escapeHTML(view.prompt)));
+    assert.ok(card.includes(escapeHTML(choice.text)));
+    assert.ok(card.includes(escapeHTML(choice.feedback)));
+    assert.ok(card.includes('data-action="paired-edit-role" data-role="'+role+'"'));
+    assert.ok(html.indexOf(card)<difference);
+    const contrast=html.slice(difference);
+    assert.ok(contrast.includes(escapeHTML(view.lesson)));
+    for(const id of view.refs)assert.ok(contrast.includes('href="'+escapeHTML(references[id].url)+'"'));
+   }
+  }
+ }
+});

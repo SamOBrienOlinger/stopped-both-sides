@@ -60,7 +60,7 @@
 #main .decision-comparison>summary:focus-visible {outline:3px solid var(--focus,#b56b32);outline-offset:4px}
 #main .decision-comparison .comparison-context {
  max-inline-size:68ch;
- margin-block:1.25rem .75rem;
+ margin-block:.45rem .75rem;
  color:var(--sbs-ink,#163044);
  font-size:1rem;
 }
@@ -247,7 +247,37 @@
  color:var(--sbs-ink,#163044);
  font-size:1rem;
 }
-.comparison-return {margin-block-start:.75rem}
+#main .decision-comparison :is(.comparison-shared,#difference-heading) {
+ margin-block:1.35rem .5rem;
+ color:inherit;
+ font-size:1.2rem;
+ line-height:1.35;
+}
+#main .comparison-edit,.comparison-reasoning>summary {
+ min-block-size:44px;
+ padding-block:.6rem;
+ color:var(--comparison-accent);
+ font-size:1rem;
+ font-weight:650;
+ white-space:normal;
+ text-align:start;
+ cursor:pointer;
+}
+.comparison-difference {overflow-wrap:anywhere}
+.comparison-difference>[data-role-tone] {
+ --comparison-accent:var(--sbs-public,#285b7c);
+ --comparison-line:#bfd1dc;
+ margin-block:1rem;
+ padding-inline-start:1rem;
+ border-inline-start:3px solid var(--comparison-accent);
+}
+.comparison-difference>[data-role-tone="garda"] {--comparison-accent:var(--sbs-garda,#326653)}
+#main .comparison-difference h4 {margin:0 0 .4rem;color:var(--comparison-accent);font-size:1rem}
+#main .comparison-difference p {margin:0;color:inherit;font-size:1rem;line-height:var(--copy-leading,1.7)}
+.comparison-difference .comparison-sources {margin-block:.35rem 0;border:0}
+.contrast-high .decision-comparison :is(.decision-comparison-role,[data-role-tone]) {--comparison-accent:currentColor}
+.comparison-return {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-block-start:.75rem}
+.comparison-return>.primary {min-block-size:44px;white-space:normal;overflow-wrap:anywhere}
 .comparison-return>.text-button {min-block-size:44px;padding:.5rem 0;color:var(--sbs-public,#285b7c);font-size:1rem}
 @container (min-width:42rem) {
  .decision-comparison .comparison-roles {grid-template-columns:repeat(2,minmax(0,1fr))}
