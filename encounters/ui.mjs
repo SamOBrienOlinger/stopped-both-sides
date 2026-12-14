@@ -305,13 +305,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   return (unfinished?savedCard(unfinished):'')+(completed?savedCard(completed,!unfinished):'');
  }
  function homeActions(){
-  const first=encounters[siteRole+'-street'];
   const unfinished=store.value.saved.find(entry=>!entry.complete);
   return `<div class="home-play">
-   ${unfinished?savedCard(unfinished):`<div class="home-start">
-    <button class="primary" data-action="paired-quick-start" data-id="${first.id}" data-role="${siteRole}" aria-describedby="home-start-role"><span>Start:</span><span>${esc(first.title)}</span></button>
-    <span class="home-start-role" id="home-start-role"><span>${siteRole==='garda'?'Garda perspective':'Public perspective'}</span> · <span>${esc(first.minutes)}</span></span>
-   </div>`}
+   ${unfinished?savedCard(unfinished):'<a class="text-button" href="#progress">My scores & progress</a>'}
   </div>`;
  }
  function introduction({secondary=false,showDescription=true,showTitle=true}={}){
@@ -364,7 +360,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      <div class="decision-orientation" data-role-tone="${state.role}"><strong>${state.role==='garda'?'Exploring the Garda perspective':'Exploring the public perspective'}</strong><span>${decisionPosition(state.history.length+1,remainingDecisions(state))}</span></div>
      ${variation?`<div class="variation-notice"><strong>${variation.label}</strong><p>${variation.detail}</p></div>`:''}
      ${situationStory(encounter.id,stage.id,stage.scene)}
-     <button class="decision-jump" type="button" data-decision-jump data-action="paired-question">${esc(view.prompt)}</button>
+     <button class="decision-jump" type="button" data-decision-jump data-action="paired-question" aria-controls="choice-title"><span>${esc(view.prompt)}</span><span class="jump-cue">Go to the choices</span></button>
     </section>
     ${renderJourney(state,{expanded:main.querySelector?.('.journey-compact')?.dataset.journeyId===state.id&&main.querySelector?.('.journey-compact')?.open})}
     ${scenePanel(state)}
@@ -373,8 +369,8 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      ${roleBar(state)}
      ${encounter.kind==='colleague-witness'?`<p class="witness-role-context">${esc(view.context)}</p>`:''}
      <div class="prompt">
-      <p class="eyebrow decision-prompt-label"><span>YOUR DECISION</span><span aria-hidden="true"> · </span><span>${state.role==='garda'?'Garda perspective':'Public perspective'}</span></p>
-      <h2 id="choice-title" tabindex="-1">${esc(view.prompt)}</h2>
+      <p class="eyebrow decision-prompt-label" id="decision-role"><span>YOUR DECISION</span><span aria-hidden="true"> · </span><span>${state.role==='garda'?'Garda perspective':'Public perspective'}</span></p>
+      <h2 id="choice-title" tabindex="-1" aria-describedby="decision-role">${esc(view.prompt)}</h2>
       ${choice?'<p>Your answer is recorded for this role.</p>':''}
      </div>
      ${intro&&!choice?`<aside class="first-decision-guide" aria-label="Two perspectives, one decision"><strong>Two perspectives, one decision</strong><p>${otherAnswered?'Choose a response to compare with your other answer.':'Get an explanation, then try the other side.'}</p><p>${reflectionNote}</p></aside>`:!state.history.length&&!choice?`<p class="reflection-note">${reflectionNote}</p>`:''}
@@ -547,6 +543,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   store.save(mergeProgress(store.value,imported));history.replaceState(null,'','#'+route);
   return route;
  }
+ function focusQuestion(){
+  focusControl(document.querySelector('#choice-title'),{settle:true,context:document.querySelector('#decision-role')});
+ }
  function handleClick(event){
   const back=event.target.closest('a[data-return-to-play]');
   if(back&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)returnFocus=back.dataset.returnToPlay;
@@ -554,7 +553,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(button?.dataset.action==='reset-evidence-example'){const next=updateEvidenceExplorer(button,getLanguage(),true);if(next)evidenceFigures=next;return !!next;}
   if(!button||!button.dataset.action.startsWith('paired-'))return false;
   const action=button.dataset.action,role=button.dataset.role||siteRole;
-  if(action==='paired-question'){focusControl(document.querySelector('#choice-title'),{settle:true});return true;}
+  if(action==='paired-question'){focusQuestion();return true;}
   if(action==='paired-topic'){
    const list=playLocation(location.hash,siteRole)||{mode:'shared',role};
    const topic=list&&topicsForPlay(list.mode,list.role).find(item=>item.id===button.dataset.topic);
@@ -629,7 +628,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   }
   else if(action==='paired-switch'||action==='paired-guide-switch'){
    characterPickerTarget=null;navigate(switchRole(state),true,false);
-   focusControl(document.querySelector(state.complete?'main h1':'#choice-title'),{settle:!state.complete});
+   if(state.complete)focusControl(document.querySelector('main h1'));else focusQuestion();
    announce(state.role==='garda'?'Garda perspective':'Public perspective');
   }
   else if(action==='paired-answer'){
@@ -639,7 +638,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   else if(action==='paired-next'){const next=continueEncounter(state);if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-back')navigate(revisit(state));
   else if(action==='paired-revisit'||action==='paired-journey-revisit'){const next=revisit(state,Number(button.dataset.index));if(next!==state){characterPickerTarget=null;navigate(next);}}
-  else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusControl(document.querySelector('#choice-title'),{settle:true});}
+  else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusQuestion();}
   else if(action==='paired-replay-role'){characterPickerTarget=null;navigate(startEncounter(state.id,role,{cast:state.cast,authored:state.authored}));}
   return true;
  }

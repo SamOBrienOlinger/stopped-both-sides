@@ -142,6 +142,7 @@ function mobileLayout(view){
   readable(tagline,'home tagline');
   readable(document.querySelector('.hero-intro'),'home introduction');
   control(document.querySelector('.poster-first-step'),'first situation');
+  control(document.querySelector('.poster-other-start'),'alternative role');
   if(!characters||!visible(characters))errors.push('home character art is missing');
   else if(box(tagline).bottom>box(characters).top+tolerance)errors.push('tagline covers home character art');
   const cards=[...document.querySelectorAll('.reference-landing .perspective-card')];

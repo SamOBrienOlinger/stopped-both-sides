@@ -174,6 +174,9 @@ for(const role of ['public','garda']){
   await page.keyboard.press('Enter');
   await expect(page.locator('#choice-title')).toBeFocused();
   await hasCues(page,'perspective');
+  const animated=await page.evaluate(()=>window.__motionLog.filter(entry=>entry.kind==='perspective').map(entry=>entry.className));
+  expect(animated.every(name=>name.split(' ').includes('flow-role-bar'))).toBe(true);
+  for(const scope of ['.prompt','.choices','.turn-avatar'])await expect(page.locator('.decision-choices '+scope)).toHaveCSS('opacity','1');
   await expectStaticHeadings(page.locator('#choice-title'),'choice heading after switching perspective');
   await noStageReplay(page);
   expect(current(page).nodeId).toBe(answered.nodeId);

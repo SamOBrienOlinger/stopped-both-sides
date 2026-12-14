@@ -5,6 +5,7 @@ import {learningCopy} from '../locales/play-copy.mjs';
 import {redesignCopy} from '../locales/redesign-copy.mjs';
 import {startEncounter,currentStage,answer,continueEncounter} from '../encounters/engine.mjs?v=redesign-20261128';
 const keys=[
+ "Go to the choices",
  "Choose a response to compare with your other answer.",
  "Explain whether the person is free to leave.",
  "Ask the purpose of the enquiry and whether you are free to leave.",

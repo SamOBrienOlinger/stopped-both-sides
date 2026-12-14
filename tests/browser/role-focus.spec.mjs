@@ -15,8 +15,9 @@ async function checkQuestion(page){
  const bounds=await title.evaluate(el=>{
   const header=document.querySelector('.header'),box=el.getBoundingClientRect();
   const edge=['sticky','fixed'].includes(getComputedStyle(header).position)?header.getBoundingClientRect().bottom:0;
-  return {top:box.top,bottom:box.bottom,edge,viewport:innerHeight,scrollY};
+  return {role:document.querySelector('#decision-role').getBoundingClientRect().top,top:box.top,bottom:box.bottom,edge,viewport:innerHeight,scrollY};
  });
+ expect(bounds.role,JSON.stringify(bounds)).toBeGreaterThanOrEqual(bounds.edge);
  expect(bounds.top,JSON.stringify(bounds)).toBeGreaterThanOrEqual(bounds.edge);
  expect(bounds.bottom,JSON.stringify(bounds)).toBeLessThanOrEqual(bounds.viewport);
 }

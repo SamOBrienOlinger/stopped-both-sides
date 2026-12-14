@@ -6,19 +6,21 @@ function headerOcclusion() {
   ?Math.max(header.getBoundingClientRect?.()?.bottom||0,0):0;
 }
 
-function revealControl(element) {
+function revealControl(element,context) {
  const box=element.getBoundingClientRect?.();
  if(!box)return;
- const top=headerOcclusion()+12;
- if(box.top<top||box.bottom>window.innerHeight-12){
-  window.scrollBy?.({top:box.top-top,behavior:'instant'});
+ const top=headerOcclusion()+12,bottom=window.innerHeight-12;
+ const start=context?.getBoundingClientRect?.().top??box.top;
+ const from=box.bottom-start<=bottom-top?start:box.top;
+ if(from<top||box.bottom>bottom){
+  window.scrollBy?.({top:from-top,behavior:'instant'});
  }
 }
 
-export function focusControl(element,{settle=false}={}) {
+export function focusControl(element,{settle=false,context=null}={}) {
  if(!element)return false;
  element.focus?.({preventScroll:true});
- revealControl(element);
+ revealControl(element,context);
  if(settle&&globalThis.requestAnimationFrame){
   // Flush the new position before WebKit applies a pending adjustment
   // from the old scene's scroll anchor. Captions settle on the next frame.
@@ -30,7 +32,7 @@ export function focusControl(element,{settle=false}={}) {
    window.addEventListener(type,cancel,{capture:true,passive:true,signal:input.signal});
   }
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(!input.signal.aborted&&element.isConnected&&document.activeElement===element)revealControl(element);
+   if(!input.signal.aborted&&element.isConnected&&document.activeElement===element)revealControl(element,context);
    cancel();
   }));
  }

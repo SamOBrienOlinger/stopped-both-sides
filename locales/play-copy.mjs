@@ -2,6 +2,7 @@
 const languages = ['ga','pt','ar','pl','ro','fr','es','zh-Hans'];
 
 const labels = [
+ ['Go to the choices', ['Téigh chuig na roghanna','Ir para as opções','انتقل إلى الخيارات','Przejdź do odpowiedzi','Mergi la opțiuni','Aller aux choix','Ir a las opciones','前往选项']],
  ['Your avatar', ['D’avatár','O teu avatar','صورتك الرمزية','Twój awatar','Avatarul tău','Votre avatar','Tu avatar','你的头像']],
  ['Change your avatar', ['Athraigh d’avatár','Alterar o teu avatar','غيّر صورتك الرمزية','Zmień swój awatar','Schimbă-ți avatarul','Changer votre avatar','Cambiar tu avatar','更换你的头像']],
  ['Character information', ['Eolas faoin gcarachtar','Informações sobre a personagem','معلومات الشخصية','Informacje o postaci','Informații despre personaj','Informations sur le personnage','Información sobre el personaje','角色信息']],

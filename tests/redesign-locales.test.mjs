@@ -170,7 +170,7 @@ for(const language of redesignLanguages){
   const source=landing+comparison+reflection+splitRecap;
   const translated=translateHTML(source,language);
   for(const label of [
-   'Try your first situation','Consider the encounter as a member of the public.',
+   'Start as a member of the public','Start as a Garda','Consider the encounter as a member of the public.',
    'Consider the decisions a Garda needs to make.','THE SAME MOMENT',
    'Two perspectives, one decision','What this person knows','Why this response matters',
    'Powers and responsibilities','Rights and responsibilities',

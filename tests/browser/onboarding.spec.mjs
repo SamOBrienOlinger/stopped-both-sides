@@ -11,7 +11,11 @@ for(const role of ['public','garda'])test(`${role} can start immediately or brow
  await expect(page.locator('#perspectives-title')).toHaveText('One situation. Two perspectives.');
  await expect(page.locator('.about-opening')).toHaveCount(0);
  await expect(page.locator('.landing-character')).toHaveCount(0);
- await page.getByRole('link',{name:role==='public'?'Public perspective':'Garda perspective',exact:true}).click();
+ const panel=page.locator('.perspective-card[data-role-tone="'+role+'"]');
+ const label=await panel.locator('.perspective-label').innerText();
+ const description=await panel.locator('.perspective-description').innerText();
+ await expect(panel).toHaveAccessibleName(label+' '+description);
+ await panel.press('Enter');
  await expect(page.locator('[data-action="paired-quick-start"]')).toBeVisible();
  await expect(page.locator('.character-option')).toHaveCount(0);
  await expect(page.locator('.scenario-library')).not.toHaveAttribute('open','');

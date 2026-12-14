@@ -7,7 +7,15 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
   for(const width of [360,390,1366]){
    await page.setViewportSize({width,height:844});
    await page.goto(path+'?lang=en#play');
-   const start=page.getByRole('button',{name:'Try your first situation',exact:true});
+   const label=side=>side==='garda'?'Start as a Garda':'Start as a member of the public';
+   const start=page.getByRole('button',{name:label(role),exact:true});
+   const other=page.getByRole('button',{name:label(role==='public'?'garda':'public'),exact:true});
+   await expect(other).toBeEnabled();
+   const [one,two]=await Promise.all([start.boundingBox(),other.boundingBox()]);
+   expect(Math.abs(one.width-two.width)).toBeLessThanOrEqual(1);
+   expect(Math.abs(one.height-two.height)).toBeLessThanOrEqual(1);
+   expect(Math.min(one.height,two.height)).toBeGreaterThanOrEqual(44);
+   await expect(page.locator('.hero-start .poster-browse')).toHaveAttribute('href',new URL('#encounters/'+role,page.url()).href);
    await expect(start).toBeEnabled();
    await expect(start).toBeInViewport({ratio:1});
    await start.click();

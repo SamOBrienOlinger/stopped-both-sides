@@ -18,7 +18,8 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  const landing=renderPosterLanding({siteRole:'public',perspectiveIcon:()=>''});
  assert.ok(landing.includes('Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.'));
  assert.ok(landing.includes('data-action="paired-quick-start"'));
- assert.ok(landing.includes('Try your first situation'));
+ assert.ok(landing.includes('Start as a member of the public</button>'));
+ assert.ok(landing.includes('Start as a Garda</button>'));
  assert.match(landing, /<figure class="hero-scene">/);
  assert.ok(landing.includes('One situation. Two perspectives.'));
  assert.doesNotMatch(landing,/hero-review-status|Independent prototype — review pending/);

@@ -9,8 +9,8 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(entry+'?lang=en');
-  await page.locator('.home-progress-disclosure > summary').click();
-  const start=page.locator('.home-play [data-action="paired-quick-start"]');
+  await expect(page.locator('.home-play [data-action="paired-quick-start"]')).toHaveCount(0);
+  const start=page.locator('.hero-start [data-action="paired-quick-start"]');
   await expect(start).toBeVisible();
   await start.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport();
@@ -21,6 +21,7 @@ for(const [entry,role] of [['./','public'],['garda/','garda']]){
   const first=page.locator('[data-action="paired-answer"]').first();
   const jump=page.locator('[data-decision-jump]');
   await expect(jump).toBeVisible();
+  await expect(jump).toHaveAccessibleName((await page.locator('#choice-title').textContent())+' Go to the choices');
   const illustration=page.locator('.scene-explorer');
   const question=await page.locator('#choice-title').boundingBox();
   const panel=await illustration.boundingBox();

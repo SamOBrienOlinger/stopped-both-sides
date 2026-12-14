@@ -6,7 +6,7 @@ const labels = {public: 'Public perspective', garda: 'Garda perspective'};
 const roleHref = role => new URL(`#encounters/${role}`, sites.public).href;
 
 function panel(role) {
-  return `<a class="perspective-card" data-role-tone="${role}" href="${roleHref(role)}" aria-labelledby="home-perspective-${role}" aria-describedby="home-perspective-${role}-description">
+  return `<a class="perspective-card" data-role-tone="${role}" href="${roleHref(role)}" aria-labelledby="home-perspective-${role} home-perspective-${role}-description">
     <span class="perspective-scene perspective-scene--${role}" aria-hidden="true">
       <img class="panel-backdrop" src="${gpo(480)}" width="480" height="270" alt="" loading="lazy">
       ${figure(role === 'garda' ? 'publicBack' : 'public', 'panel-public')}
