@@ -554,7 +554,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(button?.dataset.action==='reset-evidence-example'){const next=updateEvidenceExplorer(button,getLanguage(),true);if(next)evidenceFigures=next;return !!next;}
   if(!button||!button.dataset.action.startsWith('paired-'))return false;
   const action=button.dataset.action,role=button.dataset.role||siteRole;
-  if(action==='paired-question'){focusControl(document.querySelector('#choice-title'));return true;}
+  if(action==='paired-question'){focusControl(document.querySelector('#choice-title'),{settle:true});return true;}
   if(action==='paired-topic'){
    const list=playLocation(location.hash,siteRole)||{mode:'shared',role};
    const topic=list&&topicsForPlay(list.mode,list.role).find(item=>item.id===button.dataset.topic);
@@ -629,7 +629,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   }
   else if(action==='paired-switch'||action==='paired-guide-switch'){
    characterPickerTarget=null;navigate(switchRole(state),true,false);
-   focusControl(document.querySelector(state.complete?'main h1':'#choice-title'));
+   focusControl(document.querySelector(state.complete?'main h1':'#choice-title'),{settle:!state.complete});
    announce(state.role==='garda'?'Garda perspective':'Public perspective');
   }
   else if(action==='paired-answer'){
@@ -639,7 +639,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   else if(action==='paired-next'){const next=continueEncounter(state);if(next!==state){characterPickerTarget=null;navigate(next);}}
   else if(action==='paired-back')navigate(revisit(state));
   else if(action==='paired-revisit'||action==='paired-journey-revisit'){const next=revisit(state,Number(button.dataset.index));if(next!==state){characterPickerTarget=null;navigate(next);}}
-  else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusControl(document.querySelector('#choice-title'));}
+  else if(action==='paired-change'){navigate(changeAnswer(state),true,false);focusControl(document.querySelector('#choice-title'),{settle:true});}
   else if(action==='paired-replay-role'){characterPickerTarget=null;navigate(startEncounter(state.id,role,{cast:state.cast,authored:state.authored}));}
   return true;
  }
