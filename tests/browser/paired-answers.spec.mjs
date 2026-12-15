@@ -79,10 +79,18 @@ for(const entry of ['./','garda/'])for(const first of ['public','garda']){
   let expected=continueEncounter(edited);
   while(!expected.complete){
    await expect.poll(()=>read(page)).toEqual(expected);
-   await activate(action(page,'answer').first());
+   // The URL changes before hashchange replaces the previous disabled answers.
+   // Keyboard activation must target an enabled choice in the new scene.
+   await expect(page.locator('#scene-title')).toBeFocused();
+   const nextChoice=action(page,'answer').first();
+   await expect(nextChoice).toBeEnabled();
+   await activate(nextChoice);
+   const answered=answer(expected,0);
+   await expect(page.locator('#feedback')).toBeFocused();
+   expect(read(page)).toEqual(answered);
    await expect(action(page,'guide-switch')).toBeVisible();
    await activate(action(page,'next'));
-   expected=continueEncounter(answer(expected,0));
+   expected=continueEncounter(answered);
   }
   await expect(page.getByRole('heading',{name:'One situation. What did each side reveal?',level:1})).toBeVisible();
   expect(read(page)).toEqual(expected);
