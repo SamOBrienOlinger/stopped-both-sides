@@ -2,6 +2,10 @@
 const languages = ['ga','pt','ar','pl','ro','fr','es','zh-Hans'];
 
 const labels = [
+ ['Compare both answers', ['Déan comparáid idir an dá fhreagra','Comparar as duas respostas','قارن بين الإجابتين','Porównaj obie odpowiedzi','Compară ambele răspunsuri','Comparer les deux réponses','Comparar ambas respuestas','比较两个回答']],
+ ['What stays the same?', ['Cad a fhanann mar an gcéanna?','O que se mantém igual?','ما الذي يبقى كما هو؟','Co pozostaje bez zmian?','Ce rămâne la fel?','Qu’est-ce qui reste identique ?','¿Qué sigue igual?','什么没有改变？']],
+ ['What changes with the role?', ['Cad a athraíonn leis an ról?','O que muda consoante o papel?','ما الذي يتغير بتغيّر الدور؟','Co zmienia się wraz z rolą?','Ce se schimbă în funcție de rol?','Qu’est-ce qui change selon le rôle ?','¿Qué cambia según el papel?','角色变化后，什么发生了改变？']],
+ ['Go to the choices', ['Téigh chuig na roghanna','Ir para as opções','انتقل إلى الخيارات','Przejdź do odpowiedzi','Mergi la opțiuni','Aller aux choix','Ir a las opciones','前往选项']],
  ['Your avatar', ['D’avatár','O teu avatar','صورتك الرمزية','Twój awatar','Avatarul tău','Votre avatar','Tu avatar','你的头像']],
  ['Change your avatar', ['Athraigh d’avatár','Alterar o teu avatar','غيّر صورتك الرمزية','Zmień swój awatar','Schimbă-ți avatarul','Changer votre avatar','Cambiar tu avatar','更换你的头像']],
  ['Character information', ['Eolas faoin gcarachtar','Informações sobre a personagem','معلومات الشخصية','Informacje o postaci','Informații despre personaj','Informations sur le personnage','Información sobre el personaje','角色信息']],

@@ -212,11 +212,8 @@ export function renderScene(state,options={}){
    const fixed=fixedStoryCharacter(state.id,role,m.nodeId,state.authored);
    const witness=encounters[state.id].kind==='colleague-witness';
    const roleLabel=witness||state.id==='garda-supervision'&&role==='garda'?encounters[state.id].people[role]:roleLabels[role];
-   // Native names include translated visible witness labels. Keep existing
-   // profile labels for the original situations.
-   const accessibleLabel=witness?'':' aria-label="About '+esc(character.name)+', '+esc(roleLabel)+'"';
-   const purpose=witness?'<span class="sr-only">Character information</span> ':'';
-   return '<button type="button" class="scene-character-label" data-role-tone="'+role+'" data-scene-label-role="'+role+'" data-scene-character-id="'+esc(character.id)+'"'+(fixed?' data-story-fixed':'')+(state.id==='garda-supervision'&&role==='garda'?' data-scene-profile-role="'+esc(roleLabel)+'"':'')+' style="'+sceneAnchorStyle(anchors[role])+'" aria-haspopup="dialog" aria-controls="scene-character-dialog"'+accessibleLabel+'>'+purpose+'<strong><span'+(character.descriptive?'':' data-no-translate')+'>'+esc(character.name)+'</span></strong><span class="scene-character-role">'+esc(roleLabel)+'</span><span class="scene-character-info" aria-hidden="true">i</span></button>';
+   // Use the translated, visible name and role as the button's own label.
+   return '<button type="button" class="scene-character-label" data-role-tone="'+role+'" data-scene-label-role="'+role+'" data-scene-character-id="'+esc(character.id)+'"'+(fixed?' data-story-fixed':'')+(state.id==='garda-supervision'&&role==='garda'?' data-scene-profile-role="'+esc(roleLabel)+'"':'')+' style="'+sceneAnchorStyle(anchors[role])+'" aria-haspopup="dialog" aria-controls="scene-character-dialog" aria-description="Character information"><strong><span'+(character.descriptive?'':' data-no-translate')+'>'+esc(character.name)+'</span></strong><span class="scene-character-role">'+esc(roleLabel)+'</span><span class="scene-character-info" aria-hidden="true">i</span></button>';
   }).join('');
   const actors=members.map(role=>{
    const character=people[role];

@@ -10,7 +10,7 @@ for(const path of entrypoints){
   test(`${path} ${role} link opens the selected role by mouse and keyboard`,async({page},info)=>{
    const destination=new URL('?lang=en#encounters/'+role,info.project.use.baseURL).href;
    const entries=[
-    ['.perspective-card',role==='public'?'Public perspective':'Garda perspective','mouse'],
+    ['.perspective-card',role==='public'?'Public perspective Consider the encounter as a member of the public.':'Garda perspective Consider the decisions a Garda needs to make.','mouse'],
     [roleLinks(role),title,'keyboard']
    ];
    for(const [selector,label,input] of entries){

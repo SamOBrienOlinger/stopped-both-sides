@@ -106,7 +106,7 @@ for(const role of ['public','garda']){
     await expect(page.getByRole('button',{name:'Change your avatar'})).toBeFocused();
     await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Pat');
     await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id',id);
-    await expect(page.locator('button[data-scene-label-role="public"]')).toHaveAccessibleName('About Alex, Member of the public');
+    await expect(page.locator('button[data-scene-label-role="public"]')).toHaveAccessibleName('Alex Member of the public');
     await expect(page.locator('.encounter-scene [data-scene-role="public"]')).toHaveAttribute('data-scene-character','public-1');
     await expect(page.locator('#feedback')).toBeVisible();
    }else await expect(page.locator('button[data-scene-label-role="garda"]')).toHaveAttribute('data-scene-character-id',id);

@@ -72,7 +72,7 @@ test('A saved patrol member sees the correct supervising sergeant and can choose
  await page.goto('garda/'+stateHash(startEncounter('garda-supervision','garda',{cast})));
  await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Garda Rory');
  const actor=page.locator('button[data-scene-label-role="garda"]');
- await expect(actor).toHaveAccessibleName('About Garda Sergeant Ciara, Supervising sergeant');
+ await expect(actor).toHaveAccessibleName('Garda Sergeant Ciara Supervising sergeant');
  await actor.click();
  const profile=page.getByRole('dialog');
  await expect(profile).toHaveAccessibleName('Garda Sergeant Ciara');
@@ -81,6 +81,6 @@ test('A saved patrol member sees the correct supervising sergeant and can choose
  await expect(page.locator('#character-picker .character-option')).toHaveCount(3);
  await page.locator('#character-picker [data-character="garda-6"]').click();
  await page.reload();
- await expect(actor).toHaveAccessibleName('About Garda Sergeant Kai, Supervising sergeant');
+ await expect(actor).toHaveAccessibleName('Garda Sergeant Kai Supervising sergeant');
  await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id','garda-6');
 });

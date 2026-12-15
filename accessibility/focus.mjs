@@ -6,14 +6,35 @@ function headerOcclusion() {
   ?Math.max(header.getBoundingClientRect?.()?.bottom||0,0):0;
 }
 
-export function focusControl(element) {
+function revealControl(element,context) {
+ const box=element.getBoundingClientRect?.();
+ if(!box)return;
+ const top=headerOcclusion()+12,bottom=window.innerHeight-12;
+ const start=context?.getBoundingClientRect?.().top??box.top;
+ const from=box.bottom-start<=bottom-top?start:box.top;
+ if(from<top||box.bottom>bottom){
+  window.scrollBy?.({top:from-top,behavior:'instant'});
+ }
+}
+
+export function focusControl(element,{settle=false,context=null}={}) {
  if(!element)return false;
  element.focus?.({preventScroll:true});
- const box=element.getBoundingClientRect?.();
- if(!box)return true;
- const top=headerOcclusion()+12;
- if(box.top<top||box.bottom>window.innerHeight-12){
-  window.scrollBy?.({top:box.top-top,behavior:'instant'});
+ revealControl(element,context);
+ if(settle&&globalThis.requestAnimationFrame){
+  // Flush the new position before WebKit applies a pending adjustment
+  // from the old scene's scroll anchor. Captions settle on the next frame.
+  element.getBoundingClientRect?.();
+  // Check once after caption layout without refocusing or following the reader.
+  const input=new AbortController();
+  const cancel=()=>input.abort();
+  for(const type of ['pointerdown','touchstart','wheel','keydown']){
+   window.addEventListener(type,cancel,{capture:true,passive:true,signal:input.signal});
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(!input.signal.aborted&&element.isConnected&&document.activeElement===element)revealControl(element,context);
+   cancel();
+  }));
  }
  return true;
 }

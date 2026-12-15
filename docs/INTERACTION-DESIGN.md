@@ -9,9 +9,9 @@ blue palettes, typography and artwork.
 
 | Interaction | Presentation | Duration |
 | --- | --- | --- |
-| Start, advance or revisit a stage | Brief context surface cue and artwork fade | 200ms |
-| Choose an answer | Feedback surface cue, selected label and border | 200ms |
-| Switch perspective | Current-role toolbar and question surface cue | 200ms |
+| Start, advance or revisit a stage | Context accent and artwork preview | 180ms and 240ms |
+| Choose an answer | Feedback accent, selected label and border | 180ms |
+| Switch perspective | Only the border beneath the current role changes. The portrait and text update immediately | 180ms |
 | Open the character picker | The complete picker settles by 3px, with every character available immediately | 2200ms |
 | Select a character | Selected card border and surface cue | 150ms |
 | Reach the recap | Takeaway group cue, then each review card once as it enters the viewport | 2200ms |

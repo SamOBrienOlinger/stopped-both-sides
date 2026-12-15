@@ -181,8 +181,7 @@ export function createMotion({main,getLegacyState=()=>null}){
     cue(main.querySelector('.decision-context,.game-grid > .story'),'stage');
     for(const scene of all('.paired-scene-lead .scene-stage,.story .scene-stage,.legacy-illustration .scene-stage'))cue(scene,'scene');
    }else if(before&&before.role!==next.role){
-    cue(main.querySelector('.flow-role-bar,.setup-role'),'perspective');
-    cue(main.querySelector(next.complete?'.recap-takeaways':'.decision-choices,.game-grid > section[aria-labelledby="choice-title"]'),'perspective');
+    cue(main.querySelector('.flow-role-bar'),'perspective');
    }else if(next.mode!=='content'&&!next.complete&&next.answer!==null&&before?.answer!==next.answer){
     cue(main.querySelector('#feedback'),'feedback');
    }

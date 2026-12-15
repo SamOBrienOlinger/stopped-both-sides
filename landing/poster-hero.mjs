@@ -18,6 +18,8 @@ export function figure(role, className, hero = false) {
 export function renderPosterHero(siteRole = 'public') {
   const role = siteRole === 'garda' ? 'garda' : 'public';
   const other = role === 'garda' ? 'public' : 'garda';
+  const start = (side, first) => `<button class="primary ${first ? 'poster-first-step' : 'poster-other-start'}"
+    data-action="${first ? 'paired-quick-start' : 'paired-intro-start'}" data-id="${side}-street" data-role="${side}" data-role-tone="${side}">${side === 'garda' ? 'Start as a Garda' : 'Start as a member of the public'}</button>`;
   const headingId = role === 'garda' ? 'perspectives-title' : 'paired-title';
   const headlineTag = role === 'garda' ? 'h1' : 'p';
   const brand = role === 'garda' ? '' : `<div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
@@ -30,11 +32,10 @@ export function renderPosterHero(siteRole = 'public') {
         <p class="hero-intro landing-deck" data-poster-reveal>Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.</p>
         <div class="hero-start">
           <div class="hero-start-actions">
-            <button class="primary poster-first-step" data-action="paired-quick-start" data-id="${role}-street" data-role="${role}" data-role-tone="${role}" aria-describedby="hero-start-role">Try your first situation</button>
-            <a class="poster-browse" href="#encounters/${role}">Browse situations</a>
+            ${start(role, true)}
+            ${start(other, false)}
           </div>
-          <p class="hero-start-role" id="hero-start-role">${role === 'garda' ? 'Garda perspective' : 'Public perspective'}</p>
-          <button class="text-button poster-other-start" data-action="paired-intro-start" data-id="${other}-street" data-role="${other}">${other==='garda'?'Start as a Garda':'Start as a member of the public'}</button>
+          <a class="poster-browse" href="#encounters/${role}">Browse situations</a>
         </div>
       </header>
       <figure class="hero-scene">
@@ -78,7 +79,7 @@ export async function showEarlyHero() {
   for (const start of starts) {
     start.disabled = true;
     start.setAttribute('aria-busy', 'true');
-    start.setAttribute('aria-describedby', start.matches('.poster-first-step')?'hero-start-role loading':'loading');
+    start.setAttribute('aria-describedby', 'loading');
   }
   loading.parentElement.replaceWith(poster, loading);
   // The normal renderer retains this exact hero and removes its early-paint
@@ -90,8 +91,7 @@ export async function showEarlyHero() {
     for (const start of starts) {
       start.disabled = false;
       start.removeAttribute('aria-busy');
-      if(start.matches('.poster-first-step'))start.setAttribute('aria-describedby', 'hero-start-role');
-      else start.removeAttribute('aria-describedby');
+      start.removeAttribute('aria-describedby');
     }
     readiness.disconnect();
   });

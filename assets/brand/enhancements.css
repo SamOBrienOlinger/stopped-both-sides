@@ -2,7 +2,7 @@
    Motion is an event cue: JavaScript adds data-motion only to the changed part.
    Text, actions, focus targets and scores remain available for the whole cue. */
 :root{
- --ui-control-time:320ms;
+ --ui-control-time:150ms;
  --ui-step-time:1000ms;
  --ui-reveal-time:1600ms;
  --ui-reveal-ease:cubic-bezier(.45,0,.55,1);
@@ -254,6 +254,14 @@ main details[open]>summary{color:var(--deep)}
  from{box-shadow:0 0 0 3px var(--soft)}
  to{box-shadow:0 0 0 0 transparent}
 }
+@keyframes ui-role-accent{
+ from{border-block-end-color:transparent}
+ to{border-block-end-color:var(--decision-accent,var(--deep))}
+}
+@keyframes ui-decision-accent{
+ from{box-shadow:inset 3px 0 var(--decision-accent,var(--deep))}
+ to{box-shadow:inset 3px 0 transparent}
+}
 @keyframes ui-selection-cue{
  from{background-color:var(--paper,#fff);border-color:var(--tone-line,var(--control))}
  to{background-color:var(--tone-pale,var(--pale));border-color:var(--tone-deep,var(--deep))}
@@ -263,7 +271,13 @@ main details[open]>summary{color:var(--deep)}
  [data-motion="page"]{
   animation:ui-page-arrive 1100ms var(--ui-reveal-ease);
  }
- [data-motion="stage"],[data-motion="perspective"],[data-motion="feedback"],
+ .flow-role-bar[data-motion="perspective"]{
+  animation:ui-role-accent 180ms var(--ui-ease);
+ }
+ [data-motion="stage"],[data-motion="feedback"]{
+  animation:ui-decision-accent 180ms var(--ui-ease);
+ }
+
  [data-motion="dialog"]{
   animation:ui-content-arrive var(--ui-step-time) var(--ui-reveal-ease);
  }
@@ -275,7 +289,7 @@ main details[open]>summary{color:var(--deep)}
  }
  [data-motion="scene"] .scene-location,
  img[data-motion="scene"],img[data-motion="reveal"]{
-  animation:ui-art-arrive var(--ui-step-time) var(--ui-ease);
+  animation:ui-art-arrive 240ms var(--ui-ease);
  }
  [data-motion="progress"]{
   animation:ui-progress-cue var(--ui-step-time) var(--ui-ease);

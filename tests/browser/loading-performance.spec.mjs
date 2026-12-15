@@ -17,8 +17,10 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
     try{
      await page.goto(path+'?lang=en#play',{waitUntil:'commit'});
      const hero=page.locator('[data-initial-poster] .poster-hero');
-     await expect(hero.locator('.poster-first-step')).toBeDisabled();
-     await expect(hero.locator('.poster-first-step')).toHaveAttribute('aria-describedby','hero-start-role loading');
+     for(const button of ['.poster-first-step','.poster-other-start']){
+      await expect(hero.locator(button)).toBeDisabled();
+      await expect(hero.locator(button)).toHaveAttribute('aria-describedby','loading');
+     }
      await expect(hero.locator('h1')).toBeInViewport();
      await expect.poll(()=>hero.locator('.scene-backdrop img').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
      await expect(hero.locator('h1')).toHaveAttribute('data-landing-reveal','complete');
@@ -41,7 +43,8 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
     await expect(page.locator('.poster-hero h1')).toBeVisible();
     expect(await page.locator('.poster-hero').evaluate(element=>element===window.__initialHero)).toBe(true);
     await expect(page.locator('.poster-hero .poster-first-step')).toBeEnabled();
-    await expect(page.locator('.poster-hero .poster-first-step')).toHaveAttribute('aria-describedby','hero-start-role');
+    await expect(page.locator('.poster-hero .poster-other-start')).toBeEnabled();
+    await expect(page.locator('.hero-start button[aria-describedby],.hero-start button[aria-busy]')).toHaveCount(0);
     await expect.poll(()=>page.locator('.poster-hero').evaluate(element=>{
      const bounds=element.getBoundingClientRect(),initial=window.__initialHeroSize;
      return Math.max(Math.abs(bounds.width-initial.width),Math.abs(bounds.height-initial.height));
@@ -52,6 +55,22 @@ for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
    });
   }
  });
+}
+
+async function checkPosterContrast(page){
+ const ratios=await page.locator('.poster-hero h1,.hero-intro,.hero-start button,.poster-browse').evaluateAll(elements=>{
+  const luminance=colour=>colour.match(/\d+/g).slice(0,3).map(value=>Number(value)/255)
+   .map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4)
+   .reduce((sum,value,index)=>sum+value*[.2126,.7152,.0722][index],0);
+  return elements.map(el=>{
+   let surface=el;
+   while(surface.parentElement&&getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+   const fg=luminance(getComputedStyle(el).color),bg=luminance(getComputedStyle(surface).backgroundColor);
+   return [el.textContent,(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)];
+  });
+ });
+ expect(ratios.map(([label])=>label)).toContain('Browse situations');
+ for(const [label,ratio] of ratios)expect(ratio,label).toBeGreaterThanOrEqual(7);
 }
 
 test('The first home paint respects saved contrast and motion settings',async({page})=>{
@@ -69,9 +88,11 @@ test('The first home paint respects saved contrast and motion settings',async({p
   await expect(page.locator('html')).toHaveClass(/motion-reduce/);
   await expect(page.locator('.poster-hero .scene-backdrop')).toBeHidden();
   await expect(page.locator('.poster-hero [data-landing-reveal]')).toHaveCount(0);
+  await checkPosterContrast(page);
  }finally{release();}
  await expect(page.locator('#loading')).toHaveCount(0);
  await expect(page.locator('.poster-hero h1')).toHaveCSS('opacity','1');
+ await checkPosterContrast(page);
 });
 
 for(const [url,title] of [['./?lang=en#rights','Human and Civil Rights & sources'],['garda/?lang=en#evidence','Evidence & sources']]){

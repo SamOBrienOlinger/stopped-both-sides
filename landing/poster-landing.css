@@ -79,8 +79,20 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   line-height: 1.65;
 }
 .sbs-poster .hero-start { margin-block-start: 1.5rem; }
-.sbs-poster .hero-start-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.25rem; }
-.sbs-poster .poster-first-step.primary {
+.sbs-poster .hero-start-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-auto-rows: 1fr;
+  gap: .65rem;
+}
+.sbs-poster .hero-start-actions .primary {
+  min-inline-size: 0;
+  inline-size: 100%;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-wrap: balance;
+  transition: filter 150ms ease;
   min-block-size: 3.25rem;
   padding: .8rem 1.1rem;
   border: 1px solid var(--sbs-public, #285b7c);
@@ -93,10 +105,10 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   line-height: 1.45;
   text-align: center;
 }
-.sbs-poster .poster-first-step.primary[data-role-tone="garda"] { border-color: var(--sbs-garda, #326653); background: var(--sbs-garda, #326653); }
-.sbs-poster .poster-first-step.primary::after { content: none; }
-.sbs-poster .poster-first-step.primary:hover { filter: brightness(.91); }
-.sbs-poster .poster-first-step.primary:disabled { cursor: wait; opacity: .65; filter: none; }
+.sbs-poster .hero-start-actions .primary[data-role-tone="garda"] { border-color: var(--sbs-garda, #326653); background: var(--sbs-garda, #326653); }
+.sbs-poster .hero-start-actions .primary::after { content: none; }
+.sbs-poster .hero-start-actions .primary:hover { filter: brightness(.91); }
+.sbs-poster .hero-start-actions .primary:disabled { cursor: wait; opacity: .65; filter: none; }
 .sbs-poster .poster-browse {
   display: inline-flex;
   align-items: center;
@@ -108,7 +120,7 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   text-decoration: underline;
   text-underline-offset: .25em;
 }
-.sbs-poster .hero-start-role { margin: .55rem 0 0; font-size: 1rem; line-height: 1.5; color: #4a6070; }
+
 .sbs-poster .hero-scene {
   min-inline-size: 0;
   margin: 0;
@@ -205,6 +217,8 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   margin: 0; padding: 0; background: transparent;
   font-size: 1.125rem; font-weight: 750; line-height: 1.4; text-align: start;
 }
+/* Allow for the taller ascent and descent of Arabic fallback fonts at enlarged text sizes. */
+.sbs-poster .perspective-label:lang(ar) { line-height: 2.2; }
 .sbs-poster .perspective-card[data-role-tone="public"] .perspective-label { color: var(--sbs-public, #285b7c); }
 .sbs-poster .perspective-card[data-role-tone="garda"] .perspective-label { color: var(--sbs-garda, #326653); }
 .sbs-poster .perspective-description { color: var(--ink); font-size: 1rem; line-height: 1.5; }
@@ -301,8 +315,8 @@ html[data-perspective] .sbs-poster.poster-perspective-section { margin-block: 1r
   .sbs-poster .learning-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (max-width: 25rem) {
-  .sbs-poster .poster-first-step.primary { inline-size: 100%; }
-  .sbs-poster .hero-start-actions { gap: .25rem 1rem; }
+  .sbs-poster .hero-start-actions .primary { inline-size: 100%; }
+  .sbs-poster .hero-start-actions { gap: .5rem; }
   .sbs-poster .perspective-copy { padding: .7rem .75rem; }
   .sbs-poster .perspective-label { font-size: 1rem; }
   .sbs-poster .perspective-scene { --scene-ratio: 1.5; --garda-right: 3%; }
@@ -327,18 +341,25 @@ html.reading-spacious .sbs-poster :is(.hero-intro,.poster-lead,.response-picker 
   .sbs-poster [data-poster-reveal] { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
 }
 html:is(.motion-reduce,.contrast-high) .sbs-poster [data-poster-reveal] { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
-html.contrast-high[data-perspective] :is(.sbs-poster.reference-landing,.sbs-poster.poster-perspective-section,.sbs-poster.poster-guide-section) { --sea: #fff; --ink: #fff; --edge: #fff; --paper: #10171b; color: white; }
+html.contrast-high[data-perspective] :is(.sbs-poster.reference-landing,.sbs-poster.poster-perspective-section,.sbs-poster.poster-guide-section) {
+  --sea: #fff; --ink: #fff; --edge: #fff; --paper: #10171b;
+  color: white;
+  /* The standard poster is transparent over a light page. Pair the high-contrast ink with its own surface. */
+  background: var(--paper) !important;
+  padding: clamp(8px, 2.5vw, 24px);
+}
+.contrast-high .sbs-poster :is(a,button):focus-visible { outline-color: white; }
 .contrast-high .sbs-poster :is(.hero-artwork,.scene-backdrop,.hero-characters,.perspective-scene,.avatar,.story-preview__scene,.compare-illustration) { display: none; }
-.contrast-high .sbs-poster :is(.hero-start-role,.brand-eyebrow,#paired-title,.brand-subtitle,.hero-intro,#overview-title,.poster-lead,.learning-card h3,.perspective-label,.perspective-description) { color: #fff; }
+.contrast-high .sbs-poster :is(.brand-eyebrow,#paired-title,.brand-subtitle,.hero-intro,#overview-title,.poster-lead,.learning-card h3,.perspective-label,.perspective-description) { color: #fff; }
 .contrast-high .sbs-poster :is(.hero-scene,.hero-question,.learning-card,.perspective-card,.role-picker__item,.story-preview,.response-picker li,.step-number) { color: white; background: #10171b; border-color: white; }
 .contrast-high .sbs-poster .perspective-card { grid-template-columns: minmax(0, 1fr); }
 .contrast-high .sbs-poster .perspective-card[data-role-tone] .perspective-label { color: #fff; }
-.contrast-high .sbs-poster :is(.poster-first-step.primary,.poster-landing-action) { color: #000; background: #fff; border-color: #fff; }
+.contrast-high .sbs-poster .hero-start-actions .primary[data-role-tone],.contrast-high .sbs-poster .poster-landing-action { color: #000; background: #fff; border-color: #fff; }
 @media (forced-colors: active) {
   .sbs-poster :is(.hero-artwork,.scene-backdrop,.hero-characters,.perspective-scene,.avatar,.story-preview__scene,.compare-illustration) { display: none; }
   .sbs-poster .perspective-card { grid-template-columns: minmax(0, 1fr); }
   .sbs-poster :is(a,button,.hero-scene,.learning-card,.response-picker li) { border: 1px solid CanvasText; }
-  .sbs-poster :is(.hero-question,.hero-start-role,.perspective-label,.perspective-description,.learning-step-copy,.poster-learning .landing-disclosure-trigger h2) { color: CanvasText; }
+  .sbs-poster :is(.hero-question,.perspective-label,.perspective-description,.learning-step-copy,.poster-learning .landing-disclosure-trigger h2) { color: CanvasText; }
 }
 
 /* Companion landing sections share the neutral surface and spacing rhythm. */
