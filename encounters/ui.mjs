@@ -1,6 +1,6 @@
 import {renderJourney} from './journey.mjs?v=journey-accessibility-20261207';
 import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.mjs?v=redesign-20261128';
-import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=garda-branding-20261205';
+import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=hero-order-20261218';
 import {hasOwn} from '../compatibility.mjs';
 import {focusControl,focusContext} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
 import {

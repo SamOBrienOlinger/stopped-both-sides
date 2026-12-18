@@ -7,18 +7,17 @@ import {SCENE_GROUND_SURFACES} from './fixtures/scene-ground-surfaces.mjs';
 
 const paths=['./','garda/'];
 const arrest=stateHash(startEncounter('public-arrest','garda',{cast:{public:'public-5',garda:'garda-6'}}));
-const publicInvitation=[
- 'Stopped: Both Sides',
+const invitation=[
  'One situation. Two perspectives.',
  'Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.'
 ];
-const invitationText='#paired-title, #perspectives-title, .landing-deck';
+const invitationText='#perspectives-title, .landing-deck';
 async function captureLanding(page,path){
  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await page.screenshot({path,fullPage:true});
 }
 
-const publicHeroSelectors=['#paired-title','#perspectives-title','.hero-public','.hero-garda','.landing-deck','.landing-role-actions'];
+const heroSelectors=['#perspectives-title','.hero-public','.hero-garda','.landing-deck','.landing-role-actions'];
 const heroItems='[data-poster-reveal]';
 const settledStyles=elements=>elements.map(element=>{
  const style=getComputedStyle(element);
@@ -77,11 +76,8 @@ async function holdFirstHero(page,{fail=false}={}){
 }
 
 for(const path of paths){
- const isGarda=path==='garda/';
- const invitation=isGarda?publicInvitation.slice(1):publicInvitation;
- const heroSelectors=isGarda?publicHeroSelectors.slice(1):publicHeroSelectors;
  const visibleStyles=Array(heroSelectors.length).fill({opacity:'1',transform:'none',animation:'none'});
- const entranceKeys=[...(isGarda?[]:['paired-title']),'image-garda','perspectives-title','image-public','deck','actions'];
+ const entranceKeys=['image-garda','perspectives-title','image-public','deck','actions'];
  test(path+' landing reveals its complete invitation once with smooth text and decoded imagery',async({page},testInfo)=>{
   test.setTimeout(90000);
   await page.emulateMedia({reducedMotion:'no-preference'});

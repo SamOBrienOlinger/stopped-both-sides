@@ -9,27 +9,26 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
     for (const [width, height] of [[390, 844], [1366, 768]]) {
       await page.setViewportSize({width, height});
       await page.goto(path + '?lang=en#play');
-      const poster = page.getByRole('article', {name: role === 'garda' ? 'One situation. Two perspectives.' : 'Stopped: Both Sides'});
+      const poster = page.getByRole('article', {name: 'One situation. Two perspectives.'});
       const hero = poster.locator('.poster-hero');
-      const heading = hero.getByRole('heading', {level: 1, name: role === 'garda' ? 'One situation. Two perspectives.' : 'Stopped: Both Sides'});
+      const heading = hero.getByRole('heading', {level: 1, name: 'One situation. Two perspectives.'});
       const subtitle = hero.getByText('One situation. Two perspectives.', {exact: true});
       const question = hero.getByText('What will you do?', {exact: true});
       await expect(heading).toBeVisible();
-      await expect(hero.locator('.brand-eyebrow')).toHaveCount(role === 'garda' ? 0 : 1);
+      await expect(hero.locator('.brand-eyebrow')).toHaveCount(0);
       await expect(subtitle).toBeVisible();
       await expect(question).toBeVisible();
       await expect(hero.getByRole('img', {name: /Alex and Garda Aisling.*GPO/})).toBeVisible();
       await expect(hero.locator('.poster-first-step')).toBeEnabled();
-      await expect(hero.locator('.poster-first-step')).toBeInViewport({ratio: 1});
-
-      if (width === 1366) {
-        const [copy, scene, heroBox, overview] = await Promise.all([
-          hero.locator('.poster-brand').boundingBox(), hero.locator('.hero-scene').boundingBox(),
-          hero.boundingBox(), poster.locator('.poster-overview').boundingBox()
-        ]);
-        expect(scene.x, 'the complete scene sits beside the invitation').toBeGreaterThanOrEqual(copy.x + copy.width - 1);
-        expect(overview.y, 'both role cards follow the complete opening').toBeGreaterThanOrEqual(heroBox.y + heroBox.height - 1);
-      }
+      const [headline, scene, intro, actions, openingBox, overview] = await Promise.all([
+        heading.boundingBox(), hero.locator('.hero-scene').boundingBox(),
+        hero.locator('.hero-intro').boundingBox(), hero.locator('.hero-start').boundingBox(),
+        hero.boundingBox(), poster.locator('.poster-overview').boundingBox()
+      ]);
+      expect(scene.y, 'the complete scene follows the heading').toBeGreaterThanOrEqual(headline.y + headline.height - 1);
+      expect(intro.y, 'the introduction follows the complete scene').toBeGreaterThanOrEqual(scene.y + scene.height - 1);
+      expect(actions.y, 'the actions follow the introduction').toBeGreaterThanOrEqual(intro.y + intro.height - 1);
+      expect(overview.y, 'both role cards follow the complete opening').toBeGreaterThanOrEqual(openingBox.y + openingBox.height - 1);
 
       if (width === 390) {
         await poster.locator('.perspective-grid').scrollIntoViewIfNeeded();
@@ -90,8 +89,7 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       const [titleBox, subtitleBox, left, right, heroBox, crop, cta] = await Promise.all([
         heading, subtitle, hero.locator('.hero-public'), hero.locator('.hero-garda'), hero, hero.locator('.hero-characters'), question
       ].map(element => element.boundingBox()));
-      if (role === 'public') expect(subtitleBox.y, 'subtitle follows the title').toBeGreaterThanOrEqual(titleBox.y + titleBox.height - 1);
-      else expect(subtitleBox, 'the Garda headline is the page heading').toEqual(titleBox);
+      expect(subtitleBox, 'the invitation headline is the page heading').toEqual(titleBox);
       expect(left.x, 'Alex and Aisling appear on opposite sides').toBeLessThan(right.x);
       for (const actor of [left, right]) {
         expect(actor.x).toBeGreaterThanOrEqual(heroBox.x - 1);
@@ -99,7 +97,7 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
         const visibleHeight = Math.min(actor.y + actor.height, crop.y + crop.height) - Math.max(actor.y, crop.y);
         expect(visibleHeight, 'the face and upper body fill the visible scene').toBeGreaterThan(crop.height * 0.65);
       }
-      if (width === 390) expect(crop.y, 'the mobile scene follows the invitation').toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
+      expect(crop.y, 'the scene follows the invitation').toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
       expect(cta.y).toBeGreaterThan(crop.y + crop.height * 0.8);
       expect(cta.y + cta.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
       await heading.evaluate(element => element.closest('article').scrollIntoView({block: 'start', behavior: 'instant'}));

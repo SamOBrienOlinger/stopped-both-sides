@@ -23,7 +23,8 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  assert.match(landing, /<figure class="hero-scene">/);
  assert.ok(landing.includes('One situation. Two perspectives.'));
  assert.doesNotMatch(landing,/hero-review-status|Independent prototype — review pending/);
- assert.match(landing,/<h1\b[^>]*data-no-translate[^>]*>Stopped: Both Sides<\/h1>/);
+ assert.match(landing,/<h1\b[^>]*id="perspectives-title"[^>]*>One situation\. Two perspectives\.<\/h1>/);
+ assert.doesNotMatch(landing,/id="paired-title"|class="brand-eyebrow"/);
   assert.ok(shared.includes('Browse all situations'));
  const aboutTemplate=readFileSync(new URL('../learning/about-redesign.mjs',import.meta.url),'utf8');
  assert.match(aboutTemplate,/<header class="about-opening" aria-label="About Stopped: Both Sides">/);
