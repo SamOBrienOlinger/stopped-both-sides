@@ -20,15 +20,21 @@ export function renderPosterHero(siteRole = 'public') {
   const other = role === 'garda' ? 'public' : 'garda';
   const start = (side, first) => `<button class="primary ${first ? 'poster-first-step' : 'poster-other-start'}"
     data-action="${first ? 'paired-quick-start' : 'paired-intro-start'}" data-id="${side}-street" data-role="${side}" data-role-tone="${side}">${side === 'garda' ? 'Start as a Garda' : 'Start as a member of the public'}</button>`;
-  const headingId = role === 'garda' ? 'perspectives-title' : 'paired-title';
-  const headlineTag = role === 'garda' ? 'h1' : 'p';
-  const brand = role === 'garda' ? '' : `<div class="brand-eyebrow"><img src="${new URL('brand/profiles-hexagon.webp?v=all-logos-transparent-20261127', assets).href}" alt="" width="56" height="56">
-          <h1 id="paired-title" lang="en-IE" dir="ltr" data-no-translate data-poster-reveal>Stopped: Both Sides</h1>
-        </div>`;
-  return `<section class="poster-hero" aria-labelledby="${headingId}">
+  return `<section class="poster-hero" aria-labelledby="perspectives-title">
       <header class="poster-brand">
-        ${brand}
-        <${headlineTag} class="brand-subtitle" id="perspectives-title" data-poster-reveal>One situation. Two perspectives.</${headlineTag}>
+        <h1 class="brand-subtitle" id="perspectives-title" data-poster-reveal>One situation. Two perspectives.</h1>
+        <figure class="hero-scene">
+          <div class="hero-artwork">
+            <picture class="scene-backdrop" aria-hidden="true">
+              <img src="${gpo(960)}" srcset="${gpo(480)} 480w, ${gpo(960)} 960w, ${gpo(1600)} 1600w"
+                sizes="(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 100vw" width="1600" height="900" fetchpriority="high" alt="">
+            </picture>
+            <div class="hero-characters" role="img" aria-label="Alex and Garda Aisling outside the GPO on O’Connell Street, Dublin.">
+              ${figure('public', 'hero-public', true)}${figure('garda', 'hero-garda', true)}
+            </div>
+          </div>
+          <figcaption class="hero-question"><span>What will you do?</span></figcaption>
+        </figure>
         <p class="hero-intro landing-deck" data-poster-reveal>Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.</p>
         <div class="hero-start">
           <div class="hero-start-actions">
@@ -38,18 +44,6 @@ export function renderPosterHero(siteRole = 'public') {
           <a class="poster-browse" href="#encounters/${role}">Browse situations</a>
         </div>
       </header>
-      <figure class="hero-scene">
-        <div class="hero-artwork">
-          <picture class="scene-backdrop" aria-hidden="true">
-            <img src="${gpo(960)}" srcset="${gpo(480)} 480w, ${gpo(960)} 960w, ${gpo(1600)} 1600w"
-              sizes="(min-width: 80rem) 38rem, (min-width: 64rem) 50vw, 100vw" width="1600" height="900" fetchpriority="high" alt="">
-          </picture>
-          <div class="hero-characters" role="img" aria-label="Alex and Garda Aisling outside the GPO on O’Connell Street, Dublin.">
-            ${figure('public', 'hero-public', true)}${figure('garda', 'hero-garda', true)}
-          </div>
-        </div>
-        <figcaption class="hero-question"><span>What will you do?</span></figcaption>
-      </figure>
     </section>`;
 }
 
@@ -72,7 +66,7 @@ export async function showEarlyHero() {
   if (!loading.isConnected || (location.hash && location.hash !== '#play')) return;
   const poster = document.createElement('article');
   poster.className = 'reference-landing sbs-poster';
-  poster.setAttribute('aria-labelledby', document.documentElement.dataset.perspective === 'garda' ? 'perspectives-title' : 'paired-title');
+  poster.setAttribute('aria-labelledby', 'perspectives-title');
   poster.setAttribute('data-initial-poster', '');
   poster.innerHTML = renderPosterHero(document.documentElement.dataset.perspective);
   const starts = [...poster.querySelectorAll('.poster-first-step,.poster-other-start')];

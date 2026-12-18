@@ -176,32 +176,28 @@ for(const {path,role} of cases){
    await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));
    for(const [width,height] of [[320,568],[390,844],[768,1024],[1366,768]]){
     await page.setViewportSize({width,height});
-    await expect.poll(()=>page.evaluate(siteRole=>{
+    await expect.poll(()=>page.evaluate(()=>{
      const section=document.querySelector('.reference-landing');
      const bounds=selector=>document.querySelector(selector)?.getBoundingClientRect();
      const hero=bounds('.poster-hero'),copy=bounds('.poster-brand'),scene=bounds('.hero-scene'),overview=bounds('.poster-overview');
      const guide=bounds('.poster-guide-section'),steps=bounds('.learning-steps'),actions=bounds('.landing-role-actions');
-     const copyChildren=[...(siteRole==='public'?['#paired-title']:[]),'#perspectives-title','.hero-intro','.hero-start'].map(bounds);
+     const copyChildren=['#perspectives-title','.hero-scene','.hero-intro','.hero-start'].map(bounds);
      const characters=bounds('.hero-characters'),caption=bounds('.hero-question');
      const children=[...copyChildren,characters,caption,hero,copy,scene,overview,guide,steps,actions];
      const root=document.documentElement;
      const box=section.getBoundingClientRect();
-     const desktop=matchMedia('(min-width:64rem)').matches,rtl=getComputedStyle(section).direction==='rtl';
      return {
       present:children.every(rect=>rect?.height>0),
       heroOrder:copyChildren.every((rect,i)=>rect&&(!i||copyChildren[i-1]?.bottom<=rect.top+2))&&
        !!characters&&!!caption&&characters.bottom<=caption.top+2,
-      heroLayout:!!copy&&!!scene&&(desktop
-       ?(rtl?scene.right<=copy.left+2:copy.right<=scene.left+2)&&
-        Math.min(copy.bottom,scene.bottom)>Math.max(copy.top,scene.top)
-       :copy.bottom<=scene.top+2),
+      heroLayout:!!hero&&copyChildren.every(rect=>rect&&rect.left>=hero.left-2&&rect.right<=hero.right+2),
       overviewLayout:!!hero&&!!overview&&hero.bottom<=overview.top+2,
       followingOrder:!!guide&&!!steps&&!!actions&&box.bottom<=guide.top+2&&
        box.bottom<=actions.top+2&&guide.bottom<=actions.top+2&&steps.bottom<=actions.top+2,
       withinViewport:box.left>=-2&&box.right<=root.clientWidth+2,
       withinPage:section.scrollWidth<=section.clientWidth+2&&root.scrollWidth<=root.clientWidth+2
      };
-    },role)).toEqual({present:true,heroOrder:true,heroLayout:true,overviewLayout:true,followingOrder:true,withinViewport:true,withinPage:true});
+    })).toEqual({present:true,heroOrder:true,heroLayout:true,overviewLayout:true,followingOrder:true,withinViewport:true,withinPage:true});
    }
   }
  });

@@ -5,12 +5,11 @@ const tagline=taglineLines.join(' ');
 const hero="Explore everyday encounters with Gardaí. Choose a response, understand what happens, and consider the other perspective.";
 const overview=["An independent educational prototype exploring human and civil rights and police powers through fictional encounters in Ireland.","For the public, Gardaí and facilitated groups, the ambition is a shared national learning resource shaped by community experience and independent expertise."];
 for(const path of ['./','garda/']){
- const garda=path==='garda/';
  test(path+' home shows the revised invitation and both Browse labels',async({page})=>{
   await page.goto(path);
   await expect(page.locator('.landing-deck')).toHaveText(hero);
-  await expect(page.locator('.poster-hero h1')).toHaveText(garda?'One situation. Two perspectives.':'Stopped: Both Sides');
-  await expect(page.locator('.poster-hero .brand-eyebrow')).toHaveCount(garda?0:1);
+  await expect(page.locator('.poster-hero h1')).toHaveText('One situation. Two perspectives.');
+  await expect(page.locator('.poster-hero .brand-eyebrow')).toHaveCount(0);
   await expect(page.locator('#perspectives-title')).toHaveText('One situation. Two perspectives.');
   await expect(page.locator('.perspective-card-link')).toHaveCount(2);
   await expect(page.locator('.about-opening')).toHaveCount(0);
@@ -41,8 +40,7 @@ for(const path of ['./','garda/']){
    await expect(page.locator('.perspective-card-link')).toHaveCount(2);
    if(lang!=='en'){
     await expect(page.locator('.landing-deck')).not.toHaveText(hero);
-    if(garda)await expect(page.locator('#paired-title,.poster-hero .brand-eyebrow')).toHaveCount(0);
-    else await expect(page.locator('#paired-title')).toHaveText('Stopped: Both Sides');
+    await expect(page.locator('#paired-title,.poster-hero .brand-eyebrow')).toHaveCount(0);
     await expect(page.locator('#perspectives-title')).not.toHaveText('One situation. Two perspectives.');
    }
    await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));

@@ -1,4 +1,4 @@
-/* The opening uses an editorial text column and a complete illustrated scene.
+/* The opening stacks the invitation, complete illustrated scene and introduction.
    The same hero is painted before and after the application loads. */
 html[data-perspective] .sbs-poster.reference-landing,
 html[data-perspective] .sbs-poster.poster-perspective-section,
@@ -123,7 +123,7 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
 
 .sbs-poster .hero-scene {
   min-inline-size: 0;
-  margin: 0;
+  margin: 1.5rem 0;
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: 1.25rem;
@@ -303,9 +303,6 @@ html[data-perspective] .sbs-poster.poster-perspective-section { margin-block: 1r
 .sbs-poster .poster-landing-action .perspective-icon { flex: none; width: 2em; height: 2em; }
 .sbs-poster .poster-landing-action:hover { background: var(--sbs-canvas, #f4f7f8); }
 
-@media (min-width: 64rem) {
-  .sbs-poster .poster-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
 @container (min-width: 42rem) {
   .sbs-poster .perspective-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sbs-poster .perspective-card { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }

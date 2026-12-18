@@ -192,7 +192,9 @@ for(const language of redesignLanguages){
    const name=storyCharacter(selected,role,stage.id).name;
    assert.ok(names.includes(escapeHTML(name)),'authored person: '+name);
   }
-  assert.match(translated,/<h1\b[^>]*\bdata-no-translate\b[^>]*>Stopped: Both Sides<\/h1>/,'the project name stays intact');
+  const heading=translated.match(/<h1\b[^>]*id="perspectives-title"[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+  assert.equal(heading,escapeHTML(translateText('One situation. Two perspectives.',language)),'the main invitation translates');
+  assert.doesNotMatch(translated,/id="paired-title"|class="brand-eyebrow"/);
  });
 
  test(language+': rendered pathways, terms, research, About and support have no missing interface translations',()=>{
