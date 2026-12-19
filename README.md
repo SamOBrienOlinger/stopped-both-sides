@@ -9,9 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play"><strong>Start as a member of the public →</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/?lang=en#play"><strong>Start as a Garda →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com"><strong>Visit the live site →</strong></a>
 </p>
 
 <p align="center">
