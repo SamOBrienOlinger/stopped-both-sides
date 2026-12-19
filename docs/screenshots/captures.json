@@ -1,0 +1,98 @@
+{
+  "origin": "https://stopped-both-sides.socialfabricsoftware.com",
+  "browser": "156.0.8078.79",
+  "deviceScaleFactor": 1,
+  "reducedMotion": "reduce",
+  "locale": "en-IE",
+  "captures": [
+    {
+      "file": "home-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play",
+      "title": "One situation. Two perspectives. | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "Public homepage, first visit, top of page",
+      "capturedAt": "2026-12-19T09:50:43.240Z"
+    },
+    {
+      "file": "setup-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#encounters/public",
+      "title": "Try your first situation. | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "First-situation setup: public starting role, Alex character, change-character action and learning-mode choice",
+      "capturedAt": "2026-12-19T09:50:44.264Z"
+    },
+    {
+      "file": "encounter-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#encounter/eyJ2IjoyLCJlIjoicHVibGljLXN0cmVldCIsInIiOiJwdWJsaWMiLCJwIjpbXSwiYSI6W251bGwsbnVsbF0sImMiOlsicHVibGljLTEiLCJnYXJkYS02Il19",
+      "title": "“Can I have a word?” | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "Stopped on the street: first public-perspective decision, before answering",
+      "capturedAt": "2026-12-19T09:50:45.407Z"
+    },
+    {
+      "file": "feedback-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#encounter/eyJ2IjoyLCJlIjoicHVibGljLXN0cmVldCIsInIiOiJwdWJsaWMiLCJwIjpbXSwiYSI6WzEsbnVsbF0sImMiOlsicHVibGljLTEiLCJnYXJkYS02Il19",
+      "title": "“Can I have a word?” | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "Public response B selected; practical takeaway, explanation and next-step controls",
+      "capturedAt": "2026-12-19T09:50:46.382Z"
+    },
+    {
+      "file": "comparison-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#encounter/eyJ2IjoyLCJlIjoicHVibGljLXN0cmVldCIsInIiOiJnYXJkYSIsInAiOltdLCJhIjpbMSwwXSwiYyI6WyJwdWJsaWMtMSIsImdhcmRhLTYiXX0",
+      "title": "“Can I have a word?” | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "First street decision with both answers retained; Compare this decision expanded in Garda perspective",
+      "capturedAt": "2026-12-19T09:50:47.430Z"
+    },
+    {
+      "file": "pathways-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/garda/?lang=en#pathways",
+      "title": "Guided pathways | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "Guided pathways on the Garda entry point, starting-role choice and learning goals",
+      "capturedAt": "2026-12-19T09:50:49.244Z"
+    },
+    {
+      "file": "reading-desktop.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play",
+      "title": "One situation. Two perspectives. | Stopped: Both Sides",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "state": "Language & reading dialog on desktop, default settings, no changes applied",
+      "capturedAt": "2026-12-19T09:50:50.874Z"
+    },
+    {
+      "file": "home-mobile.png",
+      "url": "https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play",
+      "title": "One situation. Two perspectives. | Stopped: Both Sides",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "Public homepage at phone width, first visit, top of page",
+      "capturedAt": "2026-12-19T09:50:53.500Z"
+    }
+  ],
+  "pageErrors": []
+}

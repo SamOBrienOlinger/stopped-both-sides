@@ -1,53 +1,42 @@
 <a name="top"></a>
 
-<h1 align="center">
-  <img src="docs/readme/cover.svg" width="1280" alt="Stopped: Both Sides">
-</h1>
+<h1 align="center">Stopped: Both Sides</h1>
 
 <p align="center">
   <strong>One situation. Two perspectives.</strong><br>
-  Explore the same fictional encounter as a member of the public and as a Garda.<br>
-  Make a choice, follow the reasoning and see what changes from the other side.
+  Step into a fictional Garda encounter. Choose what to say.<br>
+  See the reasoning, then try the same moment from the other side.
 </p>
 
 <p align="center">
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="docs/screenshots/home-desktop.png" width="1280" alt="Stopped: Both Sides home page in a desktop browser"></a>
-</p>
-
-<table>
-  <tr>
-    <th>Home on mobile</th>
-    <th>Explore an encounter</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/screenshots/home-mobile.png"><img src="docs/screenshots/home-mobile.png" width="240" alt="Stopped: Both Sides responsive home page on a phone"></a></td>
-    <td align="center"><a href="docs/screenshots/encounter-desktop.png"><img src="docs/screenshots/encounter-desktop.png" width="800" alt="The “Can I have a word?” street encounter showing fictional context, the illustrated scene and public-perspective choices"></a></td>
-  </tr>
-</table>
-
-<p align="center"><sub>Captured on 19 December 2026 from a local preview of source revision <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/commit/5110444e5add81b28c8dad1d8988aa45301f5c18">5110444</a>. Open an image to view it at full size.</sub></p>
-
-<p align="center">
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><strong>Explore the public perspective →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play"><strong>Start as a member of the public →</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/"><strong>Explore the Garda perspective →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/?lang=en#play"><strong>Start as a Garda →</strong></a>
 </p>
 
 <p align="center">
-  <strong>34</strong> shared situations &nbsp; · &nbsp;
-  <strong>99</strong> decision stages &nbsp; · &nbsp;
-  <strong>19</strong> selectable characters &nbsp; · &nbsp;
-  <strong>9</strong> languages
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/screenshots/home-mobile.png">
+      <img src="docs/screenshots/home-desktop.png" width="960" alt="The live homepage introduces the two perspectives with an illustrated encounter and clear starting buttons">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="#the-experience">The experience</a> ·
-  <a href="#run-locally">Run locally</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#evidence-and-boundaries">Evidence &amp; boundaries</a>
+  <strong>34 situations</strong> · <strong>99 decision stages</strong> · <strong>19 characters</strong> · <strong>9 languages</strong><br>
+  <sub>Screenshots captured directly from the live public and Garda sites on 19 December 2026. <a href="docs/screenshots/README.md">Capture details</a> · Select the feature screenshots below to view them at full size.</sub>
 </p>
 
-<!-- Legacy README section links lead to the relevant overview and handbook links. -->
+<p align="center">
+  <a href="#the-experience">Take the visual tour</a> ·
+  <a href="#built-for-people">Read your way</a> ·
+  <a href="#documentation">Guides &amp; teaching</a> ·
+  <a href="#run-locally">For developers</a>
+</p>
+
+Stopped: Both Sides explores human and civil rights, responsibilities and Garda decision-making in the **Republic of Ireland**. Use it on your own or as a starting point for facilitated discussion. The scenes are fictional; the questions connect to published legal, professional, academic and community sources.
+
 <a name="purpose-and-audience"></a>
 <a name="how-it-works"></a>
 <a name="what-you-can-explore"></a>
@@ -59,35 +48,77 @@
 
 ## The experience
 
-**What would you do? What might the other person understand differently?**
+### 1. Start with a role and a character
 
-Stopped: Both Sides is an interactive learning resource about human and civil rights, responsibilities and Garda decision-making in the **Republic of Ireland**. It supports individual exploration and facilitated discussion through branching, fictional situations.
+**Explore** gives you a first situation with a clear starting action. Change the starting role, choose a different character, or decide whether to explore both perspectives or practise one role at a time. **Browse all situations** opens the wider collection when you are ready.
 
-1. **Choose a perspective.** Pick a character and a situation, from street questions and searches to fair treatment and discrimination.
-2. **Make a decision.** Choose a response, then explore the explanation, feedback and supporting sources.
-3. **Compare the other side.** Switch roles at the same moment. Both answers are kept; the active role’s choice determines the next branch.
-4. **Reflect and replay.** Review the paired recap, reconsider an answer or return to a saved situation.
+[![The first-situation screen shows the public starting role, Alex as the selected character, a change-character action and a choice between exploring both perspectives or practising one role](docs/screenshots/setup-desktop.png)](docs/screenshots/setup-desktop.png)
 
-**Different perspectives carry different powers and responsibilities.** A member of the public is never scored as responsible for another person’s misconduct, and cooperation is not presented as a guarantee of safety.
+[Choose your starting point →](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#encounters/public)
 
-[Full walkthrough →](docs/PROJECT-HANDBOOK.md#how-it-works) · [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true)
+### 2. Read the scene. Decide what you would do.
 
-Beyond the situations, learners can follow **guided pathways**, explore an interactive evidence example, look up key terms and search situations, sources and support information. The public Human and Civil Rights pages and Garda Guidance library connect the fictional decisions to supporting resources.
+The encounter keeps the **situation, characters and response choices together**. The active perspective and remaining decisions stay visible, so you can focus on the question in front of you. Open the scene's character labels to learn about the people involved; use **Your decision journey** to revisit the route you have taken.
 
-The About pages explain the learning approach, research and review status. The [collaboration invitation](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#about/collaboration) covers community participation, specialist review, research/evaluation and funding/development. Potential funders and partners are examples to explore, not confirmed supporters.
+[![The first street encounter places Alex's situation and the illustrated scene beside three possible responses, with the current role and switch-perspective control above the question](docs/screenshots/encounter-desktop.png)](docs/screenshots/encounter-desktop.png)
+
+### 3. Understand your choice before moving on
+
+An answer opens a **learning point, words you could use and an explanation of why the response matters**. The next actions stay alongside that feedback: try the Garda perspective, continue to the next decision, reconsider your answer or open the sources. You can take time to read and compare before continuing.
+
+[![After choosing to ask why Alex is stopped and whether Alex is free to leave, the feedback explains the distinction, suggests a practical phrase and offers the other perspective, next decision and sources](docs/screenshots/feedback-desktop.png)](docs/screenshots/feedback-desktop.png)
+
+### 4. Compare the same moment from both sides
+
+Switching roles keeps both answers. **Compare this decision** puts the public and Garda responses beside each other, identifies the current perspective and separates **what stays the same** from **what changes with the role**. The active role's answer determines the next branch; comparing does not erase the other response.
+
+[![The comparison screen retains Alex's public answer and Garda Sergeant Kai's answer in separate labelled cards, followed by explanations of what changes with each role](docs/screenshots/comparison-desktop.png)](docs/screenshots/comparison-desktop.png)
+
+Different roles carry different powers and responsibilities. A member of the public is never scored as responsible for another person's misconduct, and cooperation is not presented as a guarantee of safety.
+
+### 5. Follow a goal, then return to your progress
+
+**Guided pathways** organise existing situations around a learning goal, such as understanding rights or examining equality and discrimination. Choose a starting role, follow the suggested sequence and see how many situations you have completed in that perspective. **My progress** keeps saved situations, completed routes and separate role results available in the same browser.
+
+[![The Garda site's Guided pathways screen offers a starting-role choice, learning goals, completion indicators and an Explore this pathway action for each sequence](docs/screenshots/pathways-desktop.png)](docs/screenshots/pathways-desktop.png)
+
+[Follow a guided pathway →](https://stopped-both-sides.socialfabricsoftware.com/garda/?lang=en#pathways) · [Explore the evidence](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#research) · [Look up key terms](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#terms)
 
 <a name="accessibility-and-language"></a>
 <a name="privacy"></a>
 
 ## Built for people
 
-- **Read your way.** Nine languages, including Gaeilge and right-to-left Arabic, with adjustable text size, contrast, spacing and motion. These are working translations awaiting independent language review.
-- **Explore without an account.** Learning progress and preferences stay in the browser when storage is available. The application includes no analytics or advertising pixels.
-- **Keep the reasoning visible.** Decisions connect to explanations, learning points and sources; separate scores support reflection on each role.
+### Keep the experience comfortable to read
 
-Progress is stored separately for the two site entry points. Transfer links can contain learning records, and hosting logs are separate from application storage. See [privacy and progress](docs/PROJECT-HANDBOOK.md#privacy) for the details.
+Open **Language & reading** from the navigation or footer. Choose a language, enlarge the text, increase contrast, add reading space or reduce motion, then select **Apply preferences**. Your character, answers, role and scores stay in place.
 
-[Accessibility and languages →](docs/ACCESSIBILITY-AND-LANGUAGES.md) · [Characters](docs/CHARACTERS.md) · [Perspectives and scores](docs/PERSPECTIVES-AND-SCORES.md)
+[![The Language and reading dialog shows the language selector, text-size and contrast controls, reading-space and reduced-motion choices, and Apply preferences action](docs/screenshots/reading-desktop.png)](docs/screenshots/reading-desktop.png)
+
+Nine languages include Gaeilge and right-to-left Arabic. These are working learning translations awaiting independent language review. Keyboard navigation, visible focus, labelled controls and no time limit support exploring at your own pace. WCAG 2.2 AA remains a target; the site has not received independent accessibility certification.
+
+### Start on a phone, without an account
+
+The phone layout puts the illustrated introduction and large starting actions in one column, with navigation behind **Menu**. Learning records and reading preferences are stored in the browser when storage is available; no account is required.
+
+<p align="center">
+  <a href="docs/screenshots/home-mobile.png"><img src="docs/screenshots/home-mobile.png" width="300" alt="The live phone homepage shows compact Menu navigation, the illustrated encounter, large public and Garda starting buttons and Browse situations"></a>
+</p>
+
+Progress is separate for the two site entry points. Switching between them can carry learning records in the link; copying that link can share those records. The application includes no analytics or advertising pixels. Hosting logs are separate from application storage.
+
+[Accessibility & languages →](docs/ACCESSIBILITY-AND-LANGUAGES.md) · [Privacy & progress](docs/PROJECT-HANDBOOK.md#privacy) · [Characters](docs/CHARACTERS.md) · [Perspectives & scores](docs/PERSPECTIVES-AND-SCORES.md)
+
+<a name="documentation-and-repository-guide"></a>
+
+## Documentation
+
+| If you want to… | Start here |
+| --- | --- |
+| See the full learning flow | [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true) |
+| Plan a discussion or teaching session | [Project handbook](docs/PROJECT-HANDBOOK.md) · [Teaching activities](docs/PROJECT-HANDBOOK.md#research-and-teaching-examples) · [Learning outcomes](docs/PROJECT-HANDBOOK.md#intended-learning-outcomes) |
+| Check the evidence and review status | [Content review](docs/CONTENT-REVIEW.md) · [Research record](research/README.md) · [Evaluation proposal](docs/PROJECT-HANDBOOK.md#evaluating-the-learning) |
+| Discuss collaboration | [Collaboration & funding](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#about/collaboration) |
 
 <a name="getting-started"></a>
 <a name="checks-and-review"></a>
@@ -101,9 +132,10 @@ Progress is stored separately for the two site entry points. Transfer links can 
 
 ## Run locally
 
-**HTML, CSS and native JavaScript modules.** The site runs without a build step, backend or API keys.
+<details>
+<summary><strong>Developer setup, checks and source layout</strong></summary>
 
-With **Git and Node.js 20 or later**:
+The site uses HTML, CSS and native JavaScript modules, with no build step, backend or API keys. With **Git and Node.js 20 or later**:
 
 ```sh
 git clone https://github.com/SamOBrienOlinger/stopped-both-sides.git
@@ -111,14 +143,14 @@ cd stopped-both-sides
 npm run dev
 ```
 
-Open **[http://127.0.0.1:4173/](http://127.0.0.1:4173/)** for the public entry point or **[http://127.0.0.1:4173/garda/](http://127.0.0.1:4173/garda/)** for the Garda entry point. No dependency installation is needed for the local server or core checks.
+Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/) for the public entry point or [http://127.0.0.1:4173/garda/](http://127.0.0.1:4173/garda/) for the Garda entry point. The local server and core checks need no dependency installation.
 
 ```sh
-npm run check  # Validate JavaScript syntax
-npm test       # Run the core regression checks
+npm run check  # JavaScript syntax
+npm test       # Core regression checks
 ```
 
-For browser checks, install the pinned development dependency and the browsers you want to test:
+For browser checks:
 
 ```sh
 npm ci
@@ -126,35 +158,25 @@ npx playwright install chromium
 npm run test:browser -- --project=chromium
 ```
 
-The browser suite also has Firefox and WebKit projects; install those browsers before selecting them. The handbook covers [installation and checks](docs/PROJECT-HANDBOOK.md#checks-and-review), [shared architecture](docs/PROJECT-HANDBOOK.md#architecture) and [GitHub Pages deployment](docs/PROJECT-HANDBOOK.md#deployment).
-
-[![Game checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml)
-[![Browser checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml)
-
-### Source layout
+Firefox and WebKit projects are also configured; install the relevant browsers before selecting them.
 
 | Path | Responsibility |
 | --- | --- |
 | `index.html`, `app.mjs` | Public entry point and hash navigation |
 | `garda/` | Garda entry point, original situations and evidence library |
 | `encounters/` | Shared situations, paired decisions, characters, scenes and progress |
-| `learning/`, `search/` | Learning pathways, sources, support, About pages and site search |
+| `learning/`, `search/` | Pathways, sources, support, About pages and site search |
 | `accessibility/`, `locales/` | Reading controls, focus and motion handling, translations |
 | `tests/`, `scripts/`, `.github/workflows/` | Core/browser checks, maintenance and CI |
 
-GitHub Pages serves the repository root on `main`; `CNAME` configures the public domain. Both perspectives share the authored modules and assets. See the [deployment guide](docs/GITHUB-PAGES.md) for publication settings.
+GitHub Pages serves the repository root on `main`; `CNAME` configures the public domain. Both perspectives share the authored modules and assets.
 
-<a name="documentation-and-repository-guide"></a>
+[Architecture](docs/PROJECT-HANDBOOK.md#architecture) · [Data diagrams](docs/PROJECT-HANDBOOK.md#entity-relationship-diagrams) · [Browser compatibility](docs/BROWSER-COMPATIBILITY.md) · [Deployment guide](docs/GITHUB-PAGES.md) · [Screenshot capture instructions](docs/screenshots/README.md)
 
-## Documentation
+[![Game checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml)
+[![Browser checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml)
 
-**[Open the project handbook →](docs/PROJECT-HANDBOOK.md)**
-
-The complete guide brings together usage, architecture, deployment, privacy, educational methodology, teaching activities and research references.
-
-- **For learners and facilitators:** [walkthrough](docs/PROJECT-HANDBOOK.md#step-by-step-walkthrough), [teaching activities](docs/PROJECT-HANDBOOK.md#research-and-teaching-examples) and [intended learning outcomes](docs/PROJECT-HANDBOOK.md#intended-learning-outcomes).
-- **For developers:** [repository map](docs/PROJECT-HANDBOOK.md#repository-map), [data diagrams](docs/PROJECT-HANDBOOK.md#entity-relationship-diagrams) and [browser compatibility](docs/BROWSER-COMPATIBILITY.md).
-- **For reviewers:** [content review](docs/CONTENT-REVIEW.md), [research record](research/README.md) and [evaluation proposal](docs/PROJECT-HANDBOOK.md#evaluating-the-learning).
+</details>
 
 <a name="evidence-and-content-review"></a>
 <a name="human-and-civil-rights-sources"></a>
@@ -192,27 +214,25 @@ The complete guide brings together usage, architecture, deployment, privacy, edu
 
 ## Evidence and boundaries
 
-The resource connects scenarios to legal, professional, academic and community sources. Its [educational methodology and research references](docs/PROJECT-HANDBOOK.md#educational-approach-methodology-and-learning-outcomes) explain the rationale for decisions, feedback, replay and perspective-taking.
+This is an **independent educational prototype** offering general learning rather than legal advice or accredited Garda training. Northern Ireland has different laws. The prototype has not yet been evaluated with participants; scores are reflective feedback, and learning effectiveness and competence assessment have not been validated.
 
-This is an **independent educational prototype**, providing general learning rather than legal advice or accredited Garda training. Northern Ireland has different laws. The prototype has not yet been evaluated with participants. Scores are reflective feedback; learning effectiveness and competence assessment have not been validated.
+Specialist legal review, language review, evaluation with disabled users and independent learning research remain opportunities for development. Potential funders and partners listed on the site are examples to explore, not confirmed supporters. No endorsement by INAR, ICCL or An Garda Síochána is claimed.
 
-WCAG 2.2 AA is an accessibility target, not a certification. Specialist legal review, language review, evaluation with disabled users and independent learning research remain opportunities for development. No endorsement by INAR, ICCL or An Garda Síochána is claimed.
-
-
+[Educational methodology & research references →](docs/PROJECT-HANDBOOK.md#educational-approach-methodology-and-learning-outcomes)
 
 ## Contributing and support
 
-**[Report a bug or suggest an improvement →](https://github.com/SamOBrienOlinger/stopped-both-sides/issues)**
+[Report a bug or suggest an improvement →](https://github.com/SamOBrienOlinger/stopped-both-sides/issues)
 
-For bugs, include the perspective, situation, steps and browser/device. For content corrections, identify the decision and a supporting source. Keep reports focused on the fictional exercise; real incident details are not needed.
+For bugs, include the perspective, situation, steps and browser/device. For a content correction, identify the decision and a supporting source. Real incident details are not needed.
 
-[Contribution guide →](docs/PROJECT-HANDBOOK.md#contributing-and-support) · [Translation maintenance](docs/ACCESSIBILITY-AND-LANGUAGES.md#maintaining-translations)
+[Contribution guide](docs/PROJECT-HANDBOOK.md#contributing-and-support) · [Translation maintenance](docs/ACCESSIBILITY-AND-LANGUAGES.md#maintaining-translations)
+
+---
 
 <a name="credits-and-reuse"></a>
 <a name="design-and-acknowledgements"></a>
 <a name="copyright--reuse"></a>
-
----
 
 Created by **Sam O’Brien-Olinger** / [Social Fabric Software](https://samobrienolinger.github.io/SamOBrienOlinger/).
 
