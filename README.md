@@ -16,10 +16,7 @@
 
 <p align="center">
   <a href="https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play">
-    <picture>
-      <source media="(max-width: 600px)" srcset="docs/screenshots/home-mobile.png">
-      <img src="docs/screenshots/home-desktop.png" width="960" alt="The live homepage introduces the two perspectives with an illustrated encounter and clear starting buttons">
-    </picture>
+    <img src="docs/screenshots/home-mobile.png" width="390" alt="Stopped: Both Sides mobile homepage with One situation. Two perspectives., the illustrated encounter, and public and Garda starting buttons">
   </a>
 </p>
 
