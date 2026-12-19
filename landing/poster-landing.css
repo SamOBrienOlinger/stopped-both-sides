@@ -1,5 +1,4 @@
-/* The opening stacks the invitation, complete illustrated scene and introduction.
-   The same hero is painted before and after the application loads. */
+/* The early paint and the interactive page share one responsive opening. */
 html[data-perspective] .sbs-poster.reference-landing,
 html[data-perspective] .sbs-poster.poster-perspective-section,
 html[data-perspective] .sbs-poster.poster-guide-section {
@@ -39,7 +38,7 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
   text-align: start;
 }
 .sbs-poster .poster-hero::before { content: none; }
-.sbs-poster .poster-brand { min-inline-size: 0; max-inline-size: 38rem; }
+.sbs-poster .poster-brand { min-inline-size: 0; max-inline-size: 38rem; margin-inline: auto; inline-size: 100%; }
 .sbs-poster .brand-eyebrow {
   display: flex;
   align-items: center;
@@ -187,6 +186,34 @@ html[data-perspective] .sbs-poster.reference-landing { display: block; }
 }
 .sbs-poster .hero-question::before, .sbs-poster .hero-question::after { content: none; }
 
+/* Keep the invitation and actions together beside the complete scene when
+   both columns fit. Measure the poster in rem so enlarged text reflows too.
+   The single-column reading order also suits modes that hide the artwork. */
+@media screen and (forced-colors: none) {
+  @container (min-width: 54rem) {
+    html:not(.contrast-high) .sbs-poster .poster-brand {
+      display: grid;
+      max-inline-size: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 1fr auto 1fr;
+      grid-template-areas:
+        "title   scene"
+        "intro   scene"
+        "actions scene";
+      column-gap: clamp(2rem, 4cqi, 3.5rem);
+    }
+    html:not(.contrast-high) .sbs-poster .brand-subtitle {
+      grid-area: title;
+      align-self: end;
+      font-size: clamp(2.5rem, 5cqi, 4rem);
+      margin-block-end: .35em;
+    }
+    .sbs-poster .hero-scene { grid-area: scene; align-self: center; margin: 0; }
+    .sbs-poster .hero-intro { grid-area: intro; }
+    .sbs-poster .hero-start { grid-area: actions; align-self: start; min-inline-size: 0; }
+  }
+}
+
 .sbs-poster .poster-overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -312,6 +339,8 @@ html[data-perspective] .sbs-poster.poster-perspective-section { margin-block: 1r
   .sbs-poster .learning-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (max-width: 25rem) {
+  /* Keep the title growing with reading size while allowing long words to fit. */
+  .sbs-poster .brand-subtitle { font-size: clamp(1.125rem, .5rem + 8cqi, 2.25rem); }
   .sbs-poster .hero-start-actions .primary { inline-size: 100%; }
   .sbs-poster .hero-start-actions { gap: .5rem; }
   .sbs-poster .perspective-copy { padding: .7rem .75rem; }

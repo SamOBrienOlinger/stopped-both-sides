@@ -6,7 +6,7 @@ const actors = {public: 'alex', garda: 'aisling'};
 for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
   test(role + ': poster uses the approved pair, four learning steps and real role links', async ({page}, info) => {
     await page.emulateMedia({reducedMotion: 'reduce'});
-    for (const [width, height] of [[390, 844], [1366, 768]]) {
+    for (const [width, height] of [[390, 844], [1366, 768], [1920, 900]]) {
       await page.setViewportSize({width, height});
       await page.goto(path + '?lang=en#play');
       const poster = page.getByRole('article', {name: 'One situation. Two perspectives.'});
@@ -25,8 +25,22 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
         hero.locator('.hero-intro').boundingBox(), hero.locator('.hero-start').boundingBox(),
         hero.boundingBox(), poster.locator('.poster-overview').boundingBox()
       ]);
-      expect(scene.y, 'the complete scene follows the heading').toBeGreaterThanOrEqual(headline.y + headline.height - 1);
-      expect(intro.y, 'the introduction follows the complete scene').toBeGreaterThanOrEqual(scene.y + scene.height - 1);
+      if (width === 390) {
+        expect(scene.y, 'the complete scene follows the heading').toBeGreaterThanOrEqual(headline.y + headline.height - 1);
+        expect(intro.y, 'the introduction follows the complete scene').toBeGreaterThanOrEqual(scene.y + scene.height - 1);
+      } else {
+        expect(intro.y).toBeGreaterThanOrEqual(headline.y + headline.height - 1);
+        for (const item of [headline, intro, actions]) {
+          expect(item.x + item.width, 'the text and controls stay beside the scene').toBeLessThan(scene.x);
+        }
+        expect(scene.width).toBeGreaterThan(openingBox.width * .42);
+        expect(Math.abs(scene.x + scene.width - openingBox.x - openingBox.width)).toBeLessThanOrEqual(1);
+        expect(scene.y).toBeLessThan(headline.y + headline.height);
+        expect(scene.y + scene.height).toBeGreaterThan(actions.y);
+        await expect(hero.locator('.poster-first-step')).toBeInViewport({ratio: 1});
+        await expect(hero.locator('.poster-other-start')).toBeInViewport({ratio: 1});
+        await expect(hero.locator('.poster-browse')).toBeInViewport({ratio: 1});
+      }
       expect(actions.y, 'the actions follow the introduction').toBeGreaterThanOrEqual(intro.y + intro.height - 1);
       expect(overview.y, 'both role cards follow the complete opening').toBeGreaterThanOrEqual(openingBox.y + openingBox.height - 1);
 
@@ -97,7 +111,11 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
         const visibleHeight = Math.min(actor.y + actor.height, crop.y + crop.height) - Math.max(actor.y, crop.y);
         expect(visibleHeight, 'the face and upper body fill the visible scene').toBeGreaterThan(crop.height * 0.65);
       }
-      expect(crop.y, 'the scene follows the invitation').toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
+      if (width === 390) {
+        expect(crop.y, 'the scene follows the invitation').toBeGreaterThanOrEqual(subtitleBox.y + subtitleBox.height - 1);
+      } else {
+        expect(crop.x, 'the characters remain clear of the invitation').toBeGreaterThan(subtitleBox.x + subtitleBox.width);
+      }
       expect(cta.y).toBeGreaterThan(crop.y + crop.height * 0.8);
       expect(cta.y + cta.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
       await heading.evaluate(element => element.closest('article').scrollIntoView({block: 'start', behavior: 'instant'}));
@@ -119,5 +137,25 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       }
       await page.locator('html').evaluate(element => element.classList.remove('contrast-high'));
     }
+
+    await page.setViewportSize({width: 320, height: 740});
+    const title = page.locator('.poster-hero h1');
+    const regular = await title.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+    const enlarged = await title.evaluate(async element => {
+      document.documentElement.style.setProperty('--reading-size', '200%');
+      document.documentElement.classList.add('reading-spacious');
+      await document.fonts.ready;
+      const text = element.firstChild;
+      const splitWords = [];
+      for (const match of text.data.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(text, match.index);
+        range.setEnd(text, match.index + match[0].length);
+        if (range.getClientRects().length > 1) splitWords.push(match[0]);
+      }
+      return {size: parseFloat(getComputedStyle(element).fontSize), splitWords};
+    });
+    expect(enlarged.size).toBeGreaterThan(regular);
+    expect(enlarged.splitWords).toEqual([]);
   });
 }
