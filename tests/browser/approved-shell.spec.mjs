@@ -137,5 +137,25 @@ for (const [role, path] of [['public', './'], ['garda', 'garda/']]) {
       }
       await page.locator('html').evaluate(element => element.classList.remove('contrast-high'));
     }
+
+    await page.setViewportSize({width: 320, height: 740});
+    const title = page.locator('.poster-hero h1');
+    const regular = await title.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+    const enlarged = await title.evaluate(async element => {
+      document.documentElement.style.setProperty('--reading-size', '200%');
+      document.documentElement.classList.add('reading-spacious');
+      await document.fonts.ready;
+      const text = element.firstChild;
+      const splitWords = [];
+      for (const match of text.data.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(text, match.index);
+        range.setEnd(text, match.index + match[0].length);
+        if (range.getClientRects().length > 1) splitWords.push(match[0]);
+      }
+      return {size: parseFloat(getComputedStyle(element).fontSize), splitWords};
+    });
+    expect(enlarged.size).toBeGreaterThan(regular);
+    expect(enlarged.splitWords).toEqual([]);
   });
 }

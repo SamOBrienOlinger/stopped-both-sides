@@ -339,6 +339,8 @@ html[data-perspective] .sbs-poster.poster-perspective-section { margin-block: 1r
   .sbs-poster .learning-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (max-width: 25rem) {
+  /* Keep the title growing with reading size while allowing long words to fit. */
+  .sbs-poster .brand-subtitle { font-size: clamp(1.125rem, .5rem + 8cqi, 2.25rem); }
   .sbs-poster .hero-start-actions .primary { inline-size: 100%; }
   .sbs-poster .hero-start-actions { gap: .5rem; }
   .sbs-poster .perspective-copy { padding: .7rem .75rem; }
