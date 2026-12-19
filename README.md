@@ -11,16 +11,26 @@
 </p>
 
 <p align="center">
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#play"><img src="docs/readme/live-public-home-20261201.jpg" width="49%" alt="Live public home page, including its illustrated encounter and navigation"></a>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#play"><img src="docs/readme/live-garda-home-20261201.jpg" width="49%" alt="Live Garda home page, including its illustrated encounter and navigation"></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="docs/screenshots/home-desktop.png" width="1280" alt="Stopped: Both Sides home page in a desktop browser"></a>
 </p>
 
-<p align="center"><sub>Live pages captured on 1 December 2026 after merge <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/commit/e13e4856bac669766d4eafcae4478bb851c2c5a4">e13e485</a>. Desktop viewport: 1280 × 720.</sub></p>
+<table>
+  <tr>
+    <th>Home on mobile</th>
+    <th>Explore an encounter</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/home-mobile.png"><img src="docs/screenshots/home-mobile.png" width="240" alt="Stopped: Both Sides responsive home page on a phone"></a></td>
+    <td align="center"><a href="docs/screenshots/encounter-desktop.png"><img src="docs/screenshots/encounter-desktop.png" width="800" alt="The “Can I have a word?” street encounter showing fictional context, the illustrated scene and public-perspective choices"></a></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Captured on 19 December 2026 from a local preview of source revision <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/commit/5110444e5add81b28c8dad1d8988aa45301f5c18">5110444</a>. Open an image to view it at full size.</sub></p>
 
 <p align="center">
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/"><strong>Explore the public perspective →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><strong>Explore the public perspective →</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/"><strong>Explore the Garda perspective →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/"><strong>Explore the Garda perspective →</strong></a>
 </p>
 
 <p align="center">
@@ -62,14 +72,9 @@ Stopped: Both Sides is an interactive learning resource about human and civil ri
 
 [Full walkthrough →](docs/PROJECT-HANDBOOK.md#how-it-works) · [Illustrated user guide](docs/user-guide/README.md) · [Printable guide (PDF)](docs/user-guide/stopped-both-sides-user-flow.pdf?raw=true)
 
-The About pages use short section links and five sections: purpose, learning, collaboration, research and review/privacy. The [collaboration invitation](https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration) puts contact before four development cards covering community participation, specialist review, research/evaluation and funding/development. Eligible organisations can lead or jointly develop funding applications; potential funders and partners are examples to explore, not confirmed supporters.
+Beyond the situations, learners can follow **guided pathways**, explore an interactive evidence example, look up key terms and search situations, sources and support information. The public Human and Civil Rights pages and Garda Guidance library connect the fictional decisions to supporting resources.
 
-<p align="center">
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about/collaboration"><img src="docs/readme/live-public-about-mobile-20261201.jpg" width="240" alt="Live public About page showing its collaboration invitation and early contact button on mobile"></a>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#about/collaboration"><img src="docs/readme/live-garda-about-mobile-20261201.jpg" width="240" alt="Live Garda About page showing its collaboration invitation and early contact button on mobile"></a>
-</p>
-
-<p align="center"><sub>Collaboration and funding on mobile, with 390 × 844 viewports.</sub><br><a href="https://samobrienolinger.github.io/stopped-both-sides/?lang=en#about">Public About →</a> · <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/?lang=en#about">Garda About →</a></p>
+The About pages explain the learning approach, research and review status. The [collaboration invitation](https://stopped-both-sides.socialfabricsoftware.com/?lang=en#about/collaboration) covers community participation, specialist review, research/evaluation and funding/development. Potential funders and partners are examples to explore, not confirmed supporters.
 
 <a name="accessibility-and-language"></a>
 <a name="privacy"></a>
@@ -113,10 +118,31 @@ npm run check  # Validate JavaScript syntax
 npm test       # Run the core regression checks
 ```
 
-Browser checks use Playwright and require additional setup. The handbook covers [installation and checks](docs/PROJECT-HANDBOOK.md#checks-and-review), [shared architecture](docs/PROJECT-HANDBOOK.md#architecture) and [GitHub Pages deployment](docs/PROJECT-HANDBOOK.md#deployment).
+For browser checks, install the pinned development dependency and the browsers you want to test:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:browser -- --project=chromium
+```
+
+The browser suite also has Firefox and WebKit projects; install those browsers before selecting them. The handbook covers [installation and checks](docs/PROJECT-HANDBOOK.md#checks-and-review), [shared architecture](docs/PROJECT-HANDBOOK.md#architecture) and [GitHub Pages deployment](docs/PROJECT-HANDBOOK.md#deployment).
 
 [![Game checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/checks.yml)
 [![Browser checks on main](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml/badge.svg?branch=main)](https://github.com/SamOBrienOlinger/stopped-both-sides/actions/workflows/browsers.yml)
+
+### Source layout
+
+| Path | Responsibility |
+| --- | --- |
+| `index.html`, `app.mjs` | Public entry point and hash navigation |
+| `garda/` | Garda entry point, original situations and evidence library |
+| `encounters/` | Shared situations, paired decisions, characters, scenes and progress |
+| `learning/`, `search/` | Learning pathways, sources, support, About pages and site search |
+| `accessibility/`, `locales/` | Reading controls, focus and motion handling, translations |
+| `tests/`, `scripts/`, `.github/workflows/` | Core/browser checks, maintenance and CI |
+
+GitHub Pages serves the repository root on `main`; `CNAME` configures the public domain. Both perspectives share the authored modules and assets. See the [deployment guide](docs/GITHUB-PAGES.md) for publication settings.
 
 <a name="documentation-and-repository-guide"></a>
 
@@ -195,7 +221,7 @@ Created by **Sam O’Brien-Olinger** / [Social Fabric Software](https://samobrie
 Illustrations were created with OpenAI image generation; the project is independent of LEGO. [Artwork, influences and acknowledgements →](docs/PROJECT-HANDBOOK.md#design-and-acknowledgements)
 
 <p align="center">
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/">Explore the public perspective</a> ·
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/garda/">Explore the Garda perspective</a> ·
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/">Explore the public perspective</a> ·
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/">Explore the Garda perspective</a> ·
   <a href="#top">Back to top ↑</a>
 </p>
