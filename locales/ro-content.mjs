@@ -2727,7 +2727,7 @@ export default {
   "m2725": "Vezi cum un agent Garda propune percheziționarea unei genți pe baza rasei persoanei, fără informații individuale despre ea.",
   "m2726": "Distinge stereotipul despre un grup de temeiurile legale și reacționează ca martor.",
   "m2727": "Un stereotip prezentat ca temei al percheziției",
-  "m2728": "Într-o stație de autobuz, un agent Garda îi cere unei persoane adulte de culoare să-și deschidă geanta pentru o percheziție în căutare de droguri. Îi spune unui coleg, de față cu persoana vizată și cu un martor din rândul publicului: „Cei de rasa ei au mai multe șanse să aibă droguri asupra lor.” Agentul nu menționează nicio observație sau altă informație care să lege această persoană de droguri. Poți juca rolul colegului sau al martorului din rândul publicului.",
+  "m2728": "Într-o stație de autobuz, un polițist alb din Garda îi cere unei persoane adulte cu pielea neagră să deschidă geanta pentru a căuta droguri. Polițistul se întoarce spre un coleg, și el alb, și îi spune: „Cei de rasa ei au mai multe șanse să aibă droguri asupra lor.” Atât persoana vizată, cât și o altă persoană cu pielea neagră aflată în apropiere aud remarca. Primul polițist nu oferă nicio informație concretă care să lege persoana vizată de droguri. Poți juca rolul martorului din rândul publicului sau al celui de-al doilea polițist.",
   "m2729": "Ca martor din rândul publicului, cum ai putea reacționa util dacă este sigur să o faci?",
   "m2730": "Poți oferi să rămâi ca martor și să notezi cuvintele folosite, fără să împiedici fizic agentul Garda. Nu e nevoie de o confruntare cu agentul pentru a păstra o relatare sau a solicita ulterior îndrumări despre o plângere.",
   "m2731": "Păstrează distanţă şi întreabă-l dacă ar dori să rămâi martor.",

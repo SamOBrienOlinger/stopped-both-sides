@@ -2727,7 +2727,7 @@ export default {
   "m2725": "Presencia um Garda a propor revistar a mala de uma pessoa com base na sua raça, em vez de em informações individuais.",
   "m2726": "Distinguir um estereótipo de grupo dos fundamentos legais e responder como testemunha.",
   "m2727": "Um estereótipo apresentado como fundamento",
-  "m2728": "Numa paragem de autocarro, um Garda manda uma pessoa negra adulta abrir a mala para procurar droga. Tanto a pessoa como uma testemunha do público o ouvem dizer a um colega: «As pessoas da raça dela têm maior probabilidade de transportar droga.» O Garda não indica qualquer observação ou informação que ligue aquela pessoa à droga. Pode assumir o papel do colega ou o da testemunha do público.",
+  "m2728": "Numa paragem de autocarro, um agente branco da Garda manda uma pessoa adulta negra abrir a mala para procurar droga. Vira-se para outro agente branco e diz: «As pessoas da raça dela têm maior probabilidade de transportar droga.» Tanto a pessoa visada como outra pessoa negra que se encontra por perto ouvem o comentário. O primeiro agente não apresenta qualquer informação concreta que ligue a pessoa visada à droga. Pode assumir o papel da testemunha do público ou do segundo agente.",
   "m2729": "Como testemunha do público, o que poderia fazer se se sentir em segurança?",
   "m2730": "Pode oferecer-se para ficar como testemunha e anotar as palavras usadas sem obstruir fisicamente o Garda. Não precisa de o confrontar para guardar o seu relato ou informar-se depois sobre como apresentar queixa.",
   "m2731": "Mantenha uma distância segura e pergunte à pessoa se ela gostaria que você permanecesse como testemunha.",
