@@ -2728,7 +2728,7 @@ export const messages=[
   "You witness a Garda propose a bag search based on a person’s race rather than individual information.",
   "Distinguish a group stereotype from lawful grounds and respond as a witness.",
   "A stereotype presented as grounds",
-  "At a bus stop, a Garda tells a Black adult to open their bag for a drug search. The Garda says to a colleague, within the person’s and a public witness’s hearing: “People of their race are more likely to carry drugs.” The Garda identifies no observation or other information linking this person to drugs. The colleague and the public witness are the two playable characters.",
+  "At a bus stop, a White Garda tells a Black adult to open their bag for a drug search. The Garda turns to a second White Garda and says, “People of their race are more likely to carry drugs.” The adult and a Black bystander both hear the remark. The first Garda gives no specific information linking the adult to drugs. You can play as the bystander or the second Garda.",
   "As the public witness, what is a useful response if safe?",
   "You can offer to stay as a witness and note the words used without physically obstructing the Garda. You do not need to confront the Garda to preserve an account or seek complaint guidance afterwards.",
   "Keep a safe distance and ask the person whether they would like you to stay as a witness.",

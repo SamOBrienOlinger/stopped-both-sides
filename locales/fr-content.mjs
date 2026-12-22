@@ -2727,7 +2727,7 @@ export default {
   "m2725": "Vous entendez un Garda proposer de fouiller le sac d’une personne en raison de sa race, sans avancer d’élément propre à cette personne.",
   "m2726": "Distinguer un stéréotype de groupe des motifs légitimes et répondre en tant que témoin.",
   "m2727": "Un stéréotype présenté comme motif de fouille",
-  "m2728": "À un arrêt de bus, un Garda ordonne à une personne noire adulte d’ouvrir son sac pour une fouille visant à trouver de la drogue. La personne et un témoin parmi le public l’entendent dire à un collègue : « Les gens de sa race transportent plus souvent de la drogue. » Le Garda ne cite aucune observation ni aucun renseignement reliant cette personne à de la drogue. Vous pouvez incarner soit le collègue, soit le témoin parmi le public.",
+  "m2728": "À un arrêt de bus, un Garda blanc demande à une personne adulte noire d’ouvrir son sac pour y chercher de la drogue. Il se tourne vers un deuxième Garda, également blanc, et lui dit : « Les gens de sa race transportent plus souvent de la drogue. » La personne visée et une autre personne noire qui se tient à proximité entendent la remarque. Le premier Garda ne donne aucun élément précis reliant la personne visée à la drogue. Vous pouvez jouer le rôle du témoin parmi le public ou celui du deuxième Garda.",
   "m2729": "Comme témoin parmi le public, que pourriez-vous faire si vous vous sentez en sécurité ?",
   "m2730": "Vous pouvez proposer de rester comme témoin et de noter les mots prononcés sans faire physiquement obstacle au Garda. Vous pouvez consigner votre récit ou vous informer ensuite sur les plaintes sans le confronter.",
   "m2731": "Restez à distance et demandez à la personne s'elle souhaite que vous restiez témoin.",

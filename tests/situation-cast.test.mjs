@@ -13,6 +13,10 @@ import {existsSync} from 'node:fs';
 const suppliedToken='eyJ2IjoyLCJlIjoiZGlzY3JpbWluYXRpb24tY29sbGVhZ3VlLXJhY2UiLCJyIjoiZ2FyZGEiLCJwIjpbXSwiYSI6W251bGwsbnVsbF0sImMiOlsicHVibGljLTYiLCJnYXJkYS00Il19';
 test('The reported race link shows a distinct Black affected adult, discriminatory colleague and two witnesses',()=>{
  const state=decodeState(suppliedToken),people=situationParticipants(state.id,state.cast);
+ const opening=encounters[state.id].nodes.opening.scene;
+ assert.match(opening,/a White Garda tells a Black adult/);
+ assert.match(opening,/a second White Garda/);
+ assert.match(opening,/a Black bystander/);
  assert.equal(state.cast.public,'public-6','The existing public witness is retained');
  assert.equal(state.cast.garda,'garda-2','The old Garda choice is corrected to an eligible White Garda');
  assert.deepEqual(people.map(person=>person.key),['affected','acting-garda','public','garda']);

@@ -471,7 +471,7 @@ export const discriminationIrish = {
   "m2725": "Feiceann tú Garda ag moladh mála duine a chuardach de bharr chine an duine, gan eolas sonrach a bheith aige faoin duine féin.",
   "m2726": "Déan idirdhealú idir steiréitíopa grúpa agus forais dhlíthiúla. Tabhair freagra mar fhinné.",
   "m2727": "Steiréitíopa á chur i láthair mar fhoras le cuardach",
-  "m2728": "Ag stad bus, deir Garda le duine fásta Dubh a mhála a oscailt ionas gur féidir drugaí a chuardach ann. Deir an Garda lena chomhghleacaí i gcluas an duine agus finné ón bpobal: “Is mó an seans go mbíonn drugaí ar dhaoine den chine sin.” Ní luann an Garda aon ní a chonaic sé ná aon eolas eile a nascann an duine seo le drugaí. Is féidir leat imirt mar an comhghleacaí nó mar an finné ón bpobal.",
+  "m2728": "Ag stad bus, deir Garda Bán le duine fásta Dubh a mhála a oscailt ionas gur féidir drugaí a chuardach ann. Casann an Garda ar Gharda Bán eile agus deir sé, “Is mó an seans go mbíonn drugaí ar dhaoine den chine sin.” Cloiseann an duine fásta agus duine Dubh eile den phobal atá ina sheasamh in aice láimhe an méid a deirtear. Ní luann an chéad Gharda aon eolas sonrach a nascann an duine fásta le drugaí. Is féidir leat ról an fhinné ón bpobal nó ról an dara Garda a roghnú.",
   "m2729": "Mar fhinné ón bpobal, cad a d’fhéadfá a dhéanamh dá mbeadh sé sábháilte?",
   "m2730": "Is féidir leat tairiscint fanacht mar fhinné agus nóta a dhéanamh de na focail a úsáideadh gan bac fisiciúil a chur ar an nGarda. Ní gá dul in aghaidh an Gharda go díreach chun cuntas a choinneáil ná chun comhairle a lorg níos déanaí maidir le gearán.",
   "m2731": "Fan achar sábháilte uathu agus fiafraigh den duine ar mhaith leis go bhfanfá mar fhinné.",
