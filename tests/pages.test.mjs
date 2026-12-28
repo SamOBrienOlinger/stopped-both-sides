@@ -50,6 +50,22 @@ test('The repository and both entrypoints use the agreed Stopped branding',()=>{
  assert.equal(translateHTML('<h1 lang="en-IE" data-no-translate>Stopped: Both Sides</h1>','ga'),'<h1 lang="en-IE" data-no-translate>Stopped: Both Sides</h1>');
 });
 
+test('Both perspectives and standalone pages resolve the same project icons',()=>{
+ const root=new URL('../',import.meta.url);
+ for(const path of ['index.html','garda/index.html','privacy.html','docs/button-reference.html']){
+  const page=new URL(path,root),html=readFileSync(page,'utf8');
+  const icons=[...html.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)]
+   .map(([,href])=>new URL(href,page).pathname);
+  for(const image of ['favicon.svg','assets/brand/favicon.png','assets/brand/apple-touch-icon.png']){
+   assert.ok(icons.includes(new URL(image,root).pathname),path+' links to '+image);
+  }
+  if(path.endsWith('index.html')){
+   const logo=html.match(/<img class="nav-profiles" src="([^"]+)"/)?.[1];
+   assert.equal(new URL(logo,page).pathname,new URL('assets/brand/profiles.webp',root).pathname);
+  }
+ }
+});
+
 test('The two Pages paths keep independent progress and preferences while transferring the same situation',()=>{
  const memory=new Map();const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
  const publicStore=createProgressStore(storage,'public'),gardaStore=createProgressStore(storage,'garda');

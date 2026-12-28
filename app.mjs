@@ -9,7 +9,7 @@ import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/a
 import {createPartnershipContact} from './learning/contact.mjs?v=partnership-pointer-20261205';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=journey-maps-2';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from './encounters/ui.mjs?v=hero-order-20261218';
+import {createEncounterMode} from './encounters/ui.mjs?v=interwoven-20261228';
 import {scenarios,scenarioById,sources} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');

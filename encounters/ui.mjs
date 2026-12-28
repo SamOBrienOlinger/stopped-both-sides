@@ -311,7 +311,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   </div>`;
  }
  function introduction({secondary=false,showDescription=true,showTitle=true}={}){
-  const logo=new URL('../assets/brand/profiles-hexagon.webp?v=all-logos-transparent-20261127',import.meta.url).href;
+  const logo=new URL('../assets/brand/profiles.webp?v=interwoven-20261228',import.meta.url).href;
   const title=!showTitle?'':secondary?'<h2 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h2>':'<h1 id="game-title" lang="en-IE" data-no-translate>Stopped: Both Sides</h1>';
   return `<section class="home-intro clear-intro brand-intro" aria-labelledby="game-title"><img class="brand-profiles" src="${logo}" width="512" height="512" alt="">${showTitle||showDescription?`<div>${title}${showDescription?'<p>An interactive learning resource for the public and Gardaí.</p>':''}</div>`:''}</section>`;
  }
