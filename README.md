@@ -9,7 +9,16 @@
 </p>
 
 <p align="center">
-  <a href="https://stopped-both-sides.socialfabricsoftware.com"><strong>Visit the live site →</strong></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/?lang=en#play"><img src="docs/readme/live-public-home-20261201.jpg" width="49%" alt="Live public home page, including its illustrated encounter and navigation"></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/?lang=en#play"><img src="docs/readme/live-garda-home-20261201.jpg" width="49%" alt="Live Garda home page, including its illustrated encounter and navigation"></a>
+</p>
+
+<p align="center"><sub>Live pages on the custom domain, captured on 1 December 2026 after merge <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/commit/e13e4856bac669766d4eafcae4478bb851c2c5a4">e13e485</a>. Desktop viewport: 1280 × 720. README reviewed 18 December 2026.</sub></p>
+
+<p align="center">
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><strong>Explore the public perspective →</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/garda/"><strong>Explore the Garda perspective →</strong></a>
 </p>
 
 <p align="center">
