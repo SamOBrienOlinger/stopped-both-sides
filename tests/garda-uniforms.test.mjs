@@ -71,7 +71,7 @@ test('Every shared stage uses revised Garda artwork with every cast pair',()=>{
     const cast={public:publicCharacter.id,garda:gardaCharacter.id};
     const state={...startEncounter(encounter.id,'public',{cast}),nodeId};
     const html=renderScene(state);pairRenderings++;
-    assert.ok(!html.includes('data-scene-character="public-11"')||!html.includes('data-scene-character="garda-10"'),encounter.id+'/'+nodeId);
+    assert.ok(!html.includes('data-scene-character="public-11"'),encounter.id+'/'+nodeId);
     assert.deepEqual(state.cast,castForSituation(encounter.id,cast));
     const displayed=Object.fromEntries(roles.map(role=>[role,storyCharacter(state,role)]));
     const group=situationParticipants(encounter.id,state.cast,{nodeId});

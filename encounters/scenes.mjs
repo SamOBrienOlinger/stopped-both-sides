@@ -4,7 +4,7 @@ import {renderGroupAction} from './group-staging.mjs?v=scene-grounding-20261127'
 import {sceneActorLayout,sceneAnchorStyle,checkSceneArtwork} from './scene-layout.mjs?v=scene-grounding-20261127';
 import {backgroundImage,interiorBackground} from './backgrounds.mjs?v=gpo-flags-20261125';
 import {encounters,roles,roleLabels} from './catalog.mjs?v=site-repairs-20261125';
-import {characterFor,defaultCast,castForSituation} from './characters.mjs?v=redesign-20261128';
+import {characterFor,defaultCast} from './characters.mjs?v=redesign-20261128';
 import {sceneCharacterArtwork} from './scene-artwork.mjs?v=responsive-fixes-20261127';
 import {discriminationEncounters} from './discrimination.mjs?v=site-repairs-20261125';
 import {situationParticipants,participantLayout} from './situation-cast.mjs?v=redesign-20261128';
@@ -140,8 +140,7 @@ function locationArt(place,art,actors,{className,sizes,lazy}){
  return `<div class="scene-location ${className}" data-scene-place="${place}" data-location-label="${esc(places[place])}"${artwork} aria-hidden="true">${backdrop(place,art,{sizes,lazy})}${actors}</div>`;
 }
 
-export function renderScenePreview(id,{cast=defaultCast(),authored=false,role='public'}={}){
- cast=castForSituation(id,cast,role);
+export function renderScenePreview(id,{cast=defaultCast(),authored=false}={}){
  const nodeId=encounters[id].start,{place}=sceneDirections[id][nodeId];
  const state={id,nodeId,cast,authored},participants=situationParticipants(id,cast);
  const art=backgroundImage(place,{group:!!participants});
@@ -198,7 +197,6 @@ export function sceneModel(state,{step=null}={}){
 }
 
 export function renderScene(state,options={}){
- state={...state,cast:castForSituation(state.id,state.cast,state.role)};
  const m=sceneModel(state,options),compact=!!options.compact,column=options.layout==='column';
  const situationScene=renderSituationScene(state,m,compact,column);
  if(situationScene)return situationScene;

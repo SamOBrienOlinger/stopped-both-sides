@@ -89,7 +89,7 @@ export function renderGroupAction(id,nodeId,participants,place){
  const type=holder.staging.object;
  const position=groupMark(place,sceneGroupLayout(place,participants.length,participants.indexOf(holder)),holder);
  // The speaking sheet registers all raised grips on the right of the subject.
- // Individual portraits use the lower grip beside the hip.
+ // Nia and the dedicated support figures retain their own art and lower grip.
  const handX=holder.staging.gestureHand?77:73,handY=holder.staging.gestureHand?45:67;
  return `<span aria-hidden="true" class="scene-exchange-object" data-held-by="${holder.key}" data-scene-object="${type}" style="--holder-x:${position.x}%;--holder-bottom:${position.bottom}%;--holder-width:${position.width*holder.scale}%;--grip-x:${handX}%;--grip-y:${handY}%"><i></i></span>`;
 }

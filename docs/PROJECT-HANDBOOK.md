@@ -96,7 +96,7 @@ Open **Search** in the navigation, or open **Menu** first on a narrow screen. Se
 
 ### Characters and switching sides
 
-Choose from **11 public characters and 10 Garda characters**. You can play as Harjit on either side. If you select him for the other role during a situation, a different character takes his previous place. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat, Nia and Harjit.
+Choose from **10 public characters and 10 Garda characters**. Harjit is available only as a Garda. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat and Nia.
 
 **[Choose a public character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public)** · **[Choose a Garda character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda)**
 

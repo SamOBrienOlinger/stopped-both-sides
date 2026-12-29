@@ -1,4 +1,4 @@
-import {characters,characterFor,charactersForSituation,castForSituation,personId} from './characters.mjs?v=redesign-20261128';
+import {characters,characterFor,charactersForSituation,castForSituation} from './characters.mjs?v=redesign-20261128';
 import {supportingCharacters} from './supporting-characters.mjs?v=scene-grounding-20261127';
 import {stageGroup,groupMark} from './group-staging.mjs?v=scene-grounding-20261127';
 import {sceneGroupLayout} from './scene-layout.mjs?v=scene-grounding-20261127';
@@ -6,7 +6,7 @@ import {sceneGroupLayout} from './scene-layout.mjs?v=scene-grounding-20261127';
 // These are author-selected portraits for fictional roles, not assumptions
 // about a real person's identity, beliefs, disability or civil status.
 const women=['public-4','public-7','public-2','public-6','public-10'];
-const men=['public-5','public-8','public-1','public-9','public-11'];
+const men=['public-5','public-8','public-1','public-9'];
 const older=['public-9','public-3','public-6'];
 const adults=characters.public.map(character=>character.id);
 const part=(key,role,label,portraits=adults,scale=1)=>({key,role,label,portraits,scale});
@@ -46,7 +46,7 @@ export function situationParticipants(id,requestedCast,{nodeId='opening'}={}){
  const colleague=id.startsWith('discrimination-colleague-');
  const ground=id.slice(colleague?'discrimination-colleague-'.length:'discrimination-'.length);
  if(!affected[ground])throw Error('Missing discrimination cast: '+id);
- const cast=castForSituation(id,requestedCast),used=new Set(Object.values(cast).map(personId));
+ const cast=castForSituation(id,requestedCast),used=new Set(Object.values(cast));
  const supports=[];
  if(colleague){
   supports.push(affected[ground]);
@@ -90,9 +90,9 @@ export function situationParticipants(id,requestedCast,{nodeId='opening'}={}){
  // Reserve every participant's portrait before filtering by stage. A newcomer
  // must not reuse the face of someone who appeared only in the previous stage.
  const supporting=supports.map(participant=>{
-  const characterId=participant.portraits.find(candidate=>!used.has(personId(candidate)));
+  const characterId=participant.portraits.find(candidate=>!used.has(candidate));
   if(!characterId)throw Error('No distinct portrait for '+id+'/'+participant.key);
-  used.add(personId(characterId));
+  used.add(characterId);
   return {...participant,characterId,character:characterFor(participant.role,characterId)||supportingCharacters[characterId],playable:false};
  }).filter(participant=>!participant.stages||participant.stages.includes(nodeId));
  const playable=['public','garda'].map(role=>({key:role,role,label:situationRoleLabel(id,role),characterId:cast[role],character:characterFor(role,cast[role]),playable:true,scale:1}));

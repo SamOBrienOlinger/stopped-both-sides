@@ -64,27 +64,42 @@ for(const [id,{name}] of Object.entries(dedicatedPortraits))test(name+' preserve
  assert.deepEqual(transferred.cast,cast);assert.equal(transferred.answers.public,0);
  assert.deepEqual(decodeState(encodeState(transferred)),transferred);
 });
-test('Harjit can be saved on both sides but plays only the selected role in a given encounter',()=>{
- const both={public:'public-11',garda:'garda-10'};
- const storage={getItem:()=>JSON.stringify(both)};
- const preferences=createCharacterPreferences(storage);
- assert.deepEqual(preferences.value,both);
- for(const [role,other] of [['garda','public'],['public','garda']]){
-  const available=characters[other].filter(c=>c.id!==both[other]);
-  available.forEach((c,i)=>assert.deepEqual(createCast(role,both[role],()=>(i+.5)/available.length),{[role]:both[role],[other]:c.id}));
-  const state=startEncounter('garda-search',role,{cast:preferences.value});
-  assert.deepEqual(state.cast,{[role]:both[role],[other]:available[0].id});
-  const preview=renderScenePreview(state.id,{cast:both,role});
-  assert.ok(preview.includes('data-scene-character="'+both[role]+'"'));
-  assert.ok(!preview.includes('data-scene-character="'+both[other]+'"'));
-  const answered=answer(state,0);
-  assert.deepEqual(switchRole(answered).cast,state.cast);
-  const changed=changeCharacter(answered,both[other],other);
-  assert.deepEqual(changed,{...answered,cast:{[role]:characters[role][0].id,[other]:both[other]}});
-  assert.deepEqual(decodeState(encodeState(changed)),changed);
+test('Harjit is available only as a Garda in the picker, random casts and previews',()=>{
+ assert.equal(characterFor('garda','garda-10').name,'Garda Harjit');
+ assert.equal(characterFor('public','public-11'),null);
+ assert.ok(characters.public.every(c=>!c.name.includes('Harjit')));
+ for(const id of Object.keys(encounters)){
+  assert.ok(!charactersForSituation(id,'public').some(c=>c.id==='public-11'));
+  assert.ok(!storyCastOptions(id,'public').some(c=>c.name.includes('Harjit')));
  }
- assert.deepEqual(castForSituation('garda-street',both,'garda'),{public:'public-11',garda:'garda-2'});
- assert.deepEqual(castForSituation('discrimination-gender',both),{public:'public-4',garda:'garda-10'});
+ const state=startEncounter('garda-search','garda',{characterId:'garda-10',random:()=>0.999});
+ assert.deepEqual(state.cast,{public:'public-10',garda:'garda-10'});
+ assert.equal(changeCharacter(state,'public-11','public'),state);
+ const preview=renderScenePreview(state.id,{cast:state.cast});
+ assert.ok(preview.includes('data-scene-character="garda-10"'));
+ assert.ok(!preview.includes('data-scene-character="public-11"'));
+});
+test('Retired public portraits fall back to the default without resetting Garda preferences or progress',()=>{
+ const saved={public:'public-11',garda:'garda-7'},fallback={public:'public-1',garda:'garda-7'};
+ const preferences=createCharacterPreferences({getItem:()=>JSON.stringify(saved)});
+ assert.deepEqual(preferences.value,fallback);
+ preferences.choose('public','public-11');
+ assert.deepEqual(preferences.value,fallback);
+ for(const mode of ['shared','practice']){
+  let state=startEncounter('public-search','public',{cast:fallback});
+  state=answer(continueEncounter(answer(state,0)),1);
+  const old={...state,cast:saved};
+  const progress=recordProgress(emptyProgress(),old,{mode});
+  const restored=unpackProgress(packProgress(progress));
+  assert.deepEqual(restored.records,progress.records);
+  assert.deepEqual(decodeState(restored.last),state);
+  assert.equal(restored.saved[0].mode,mode);
+  assert.deepEqual(decodeState(restored.saved[0].token),state);
+  assert.deepEqual(runScores(decodeState(restored.last)),runScores(old));
+ }
+ const restricted=startEncounter('discrimination-gender','public',{cast:fallback});
+ assert.deepEqual(decodeState(encodeState({...restricted,cast:saved})),restricted);
+ assert.equal(decodeState(encodeState({...restricted,cast:{public:'public-11',garda:'garda-99'}})),null);
 });
 test('Old links still open deterministically and invalid or cross-role character IDs are rejected',()=>{
  const old={v:1,e:'public-search',r:'public',p:[],a:[0,null]};const token=btoa(JSON.stringify(old));

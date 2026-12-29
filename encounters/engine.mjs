@@ -1,13 +1,13 @@
 import {hasOwn} from '../compatibility.mjs';
 import {encounters, roles} from './catalog.mjs?v=site-repairs-20261125';
-import {createCast,defaultCast,validCast,castForSituation} from './characters.mjs?v=redesign-20261128';
+import {createCast,defaultCast,validCast,restoreCast,castForSituation} from './characters.mjs?v=redesign-20261128';
 
 export const otherRole = role => role === 'public' ? 'garda' : 'public';
 const validRole = role => roles.includes(role);
 const answers = () => ({public:null,garda:null});
 export function startEncounter(id,role='public',options={}) {
   if (!hasOwn(encounters,id) || !validRole(role)) throw new Error('Unknown encounter or role');
-  const cast=castForSituation(id,validCast(options.cast)?options.cast:createCast(role,options.characterId,options.random),role);
+  const cast=castForSituation(id,validCast(options.cast)?options.cast:createCast(role,options.characterId,options.random));
   return {id,role,nodeId:encounters[id].start,history:[],answers:answers(),complete:false,cast,...(options.authored?{authored:true}:{})};
 }
 export const currentStage = state => state && !state.complete ? encounters[state.id].nodes[state.nodeId] : null;
@@ -45,8 +45,8 @@ export function decodeState(token) {
     if (typeof token!=='string'||token.length>6000||!/^[A-Za-z0-9_-]+$/.test(token)) return null;
     const d=JSON.parse(atob(token.replaceAll('-','+').replaceAll('_','/')));
     if (![1,2].includes(d?.v)||!validRole(d.r)||!Array.isArray(d.p)||d.p.length>20||!Array.isArray(d.a)||d.a.length!==2) return null;
-    const cast=d.v===1?defaultCast():Array.isArray(d.c)&&d.c.length===2?{public:d.c[0],garda:d.c[1]}:null;
-    if(!validCast(cast))return null;
+    const cast=d.v===1?defaultCast():Array.isArray(d.c)&&d.c.length===2?restoreCast({public:d.c[0],garda:d.c[1]}):null;
+    if(!cast)return null;
     // Decoding is deterministic, including older links without a cast.
     let state=startEncounter(d.e,d.r,{cast,authored:d.authored===true});
     const apply=(values)=>{

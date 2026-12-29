@@ -77,7 +77,6 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
    if(count<rosterSize.public){
     await expect(page.locator('.scene-cast-requirement')).toContainText('match the details');
     await expect(page.locator('[data-character="public-1"]')).toHaveCount(0);
-    await expect(page.locator('[data-character="public-11"]')).toHaveCount(0);
    }
    const next=page.locator('.character-option').nth(1),nextId=await next.getAttribute('data-character');
    await next.click();await page.locator('[data-action="paired-character-close"]').click();

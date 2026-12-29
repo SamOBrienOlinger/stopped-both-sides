@@ -86,7 +86,7 @@ for(const [path,role] of entrypoints){
  });
 }
 
-test(`All ${castPairCount} requested cast pairings use matching artwork without duplicating Harjit`,async({page})=>{
+test(`All ${castPairCount} cast pairings use the matching Garda and public artwork`,async({page})=>{
  test.setTimeout(120000);
  await page.goto('./#play');
  const siteRoot=new URL('./',page.url()).href;
@@ -97,9 +97,7 @@ test(`All ${castPairCount} requested cast pairings use matching artwork without 
   let checked=0;
   for(const p of characters.public)for(const g of characters.garda){
    const state=startEncounter('garda-search','garda',{cast:{public:p.id,garda:g.id}});
-   const collision=p.id==='public-11'&&g.id==='garda-10';
-   if(state.cast.garda!==g.id)return {checked,wrong:state.cast};
-   if(collision?state.cast.public==='public-11':state.cast.public!==p.id)return {checked,wrong:state.cast};
+   if(state.cast.garda!==g.id||state.cast.public!==p.id)return {checked,wrong:state.cast};
    const html=renderScene(state);
    if(html.split('/garda-uniforms/'+g.id+'.webp').length!==2)return {checked,wrong:g.id+' '+p.id};
    const publicImage=dedicatedPortraits[state.cast.public]?.file||'contextual-cast-1774.webp';

@@ -10,6 +10,7 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  await page.goto((role==='public'?'./':'garda/')+'#encounters/'+role);
  await page.locator('[data-action="paired-setup-characters"]').click();
  await expect(page.locator('.character-option')).toHaveCount(rosterSize[role]);
+ if(role==='public')await expect(page.locator('.character-option').filter({hasText:'Harjit'})).toHaveCount(0);
  await expect.poll(()=>page.locator('.character-image img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0))).toBe(true);
  const chosen=page.locator(`[data-character="${selectedId}"]`);
  if(role==='garda')await expect(chosen.locator('img')).toHaveAttribute('src',/characters\/garda-uniforms\/garda-5\.webp$/);
@@ -67,7 +68,7 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  expect(current(page).cast[current(page).role]).toBe(current(page).role+'-2');expect(errors).toEqual([]);
 });
 
-test('Garda Harjit stays selected on quick start, and changing sides never casts Harjit twice',async({page})=>{
+test('Harjit is available only as a Garda and stays in uniform through quick start, role changes and reload',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('garda/?lang=en#encounters/garda');
@@ -85,31 +86,30 @@ test('Garda Harjit stays selected on quick start, and changing sides never casts
  await start.click();
  const scene=page.locator('.paired-scene-lead>.encounter-scene');
  const garda=scene.locator('[data-scene-character="garda-10"]');
- const civilian=scene.locator('[data-scene-character="public-11"]');
  await expect(garda).toHaveCount(1);
- await expect(civilian).toHaveCount(0);
  await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Garda Harjit · Garda');
  await page.locator('[data-action="paired-answer"]').first().click();
  await expect(page.locator('#feedback')).toBeVisible();
  const answered=current(page);
  expect(answered.id).toBe('garda-search');
  expect(answered.cast.garda).toBe('garda-10');
- expect(answered.cast.public).not.toBe('public-11');
-
- for(const [role,id,selected,other] of [['public','public-11',civilian,garda],['garda','garda-10',garda,civilian]]){
-  await openCharacterPicker(page,role);
-  await page.locator(`#character-picker [data-character="${id}"]`).click();
-  await page.locator('[data-action="paired-character-close"]').click();
-  await expect(selected).toHaveCount(1);
-  await expect(other).toHaveCount(0);
-  const updated=current(page);
-  expect(updated.cast[role]).toBe(id);
-  expect(updated).toEqual({...answered,cast:updated.cast});
- }
- const saved=current(page);
+ const switchRole=page.locator('.flow-role-bar + [data-action="paired-switch"]');
+ await switchRole.click();
+ await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id',answered.cast.public);
+ await openCharacterPicker(page,'public');
+ await expect(page.locator('#character-picker .character-option')).toHaveCount(rosterSize.public);
+ await expect(page.locator('#character-picker')).not.toContainText('Harjit');
+ await expect(page.locator('#character-picker [data-character="public-11"]')).toHaveCount(0);
+ const replacement=answered.cast.public==='public-1'?'public-2':'public-1';
+ await page.locator(`#character-picker [data-character="${replacement}"]`).click();
+ await page.locator('[data-action="paired-character-close"]').click();
+ await switchRole.click();
+ await expect(page.locator('#feedback')).toBeVisible();
+ const saved={...answered,cast:{public:replacement,garda:'garda-10'}};
+ expect(current(page)).toEqual(saved);
  await page.reload();
  await expect(page.locator('#feedback')).toBeVisible();
  expect(current(page)).toEqual(saved);
  await expect(garda).toHaveCount(1);
- await expect(civilian).toHaveCount(0);
+ await expect(scene.locator('[data-scene-label-role="garda"]')).toContainText('Garda Harjit');
 });

@@ -30,13 +30,13 @@ const locationCaptions={
 
 const ids=messages.map((_,index)=>'m'+String(index).padStart(4,'0'));
 const tokens=text=>(text.match(/\{\w+\}/g)||[]).sort();
-test('The accessible avatar label keeps Harjit’s name and translates both surrounding labels',async()=>{
+test('The accessible avatar label keeps Garda Harjit’s name in every language',async()=>{
  for(const {id} of languages){
   await loadLanguage(id);
-  const avatar=translateText('Your avatar',id),role=translateText('Member of the public',id);
-  if(id!=='en'){assert.notEqual(avatar,'Your avatar');assert.notEqual(role,'Member of the public');}
-  const label=translateHTML('<span role="img" aria-label="Your avatar · Harjit · Member of the public"></span>',id);
-  assert.ok(label.includes('aria-label="'+escapeHTML(avatar+' · Harjit · '+role)+'"'),id);
+  const avatar=translateText('Your avatar',id),role=translateText('Garda',id);
+  if(id!=='en')assert.notEqual(avatar,'Your avatar');
+  const label=translateHTML('<span role="img" aria-label="Your avatar · Garda Harjit · Garda"></span>',id);
+  assert.ok(label.includes('aria-label="'+escapeHTML(avatar+' · Garda Harjit · '+role)+'"'),id);
  }
 });
 for(const {id} of added){

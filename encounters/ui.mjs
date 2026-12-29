@@ -223,7 +223,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
        <div class="catalogue-visual" aria-hidden="true">${scenarioIcon(e.id)}</div>
        ${e.kind==='colleague-witness'?'<p class="eyebrow situation-kind">Witnessing a colleague</p>':''}
        <${heading}>${esc(e.title)}</${heading}>
-       ${renderScenePreview(e.id,{cast:characterPreferences.value,role})}
+       ${renderScenePreview(e.id,{cast:characterPreferences.value})}
        <p>${esc(e.description)}</p>
        <p class="scenario-goal">${practiceGoal(e.id)}</p>
        
@@ -608,7 +608,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      const saved=store.value.saved.map(entry=>{
       if(entry.mode!=='practice'||entry.id!==next.id||entry.complete)return entry;
       const practice=practiceState(entry.token);
-      return practice?{...entry,token:encodeState(changeCharacter(practice,next.cast[target],target))}:entry;
+      return practice?{...entry,token:encodeState({...practice,cast:{...practice.cast,[target]:next.cast[target]}})}:entry;
      });
      store.save({...store.value,saved});
     }

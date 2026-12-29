@@ -85,7 +85,7 @@ const reviewCases=[
  ['garda-supervision','supervision-start'],['public-fair-treatment','fair-start'],
  ['public-fair-treatment','fair-record'],['garda-street','street-identity'],
  ['garda-communication','communication-review'],
- ['public-street','street-status'],['public-search','search-power']
+ ['public-street','street-status']
 ];
 function reachStage(id,nodeId,cast){
  const queue=[startEncounter(id,id.startsWith('garda-')?'garda':'public',{cast})],seen=new Set();
@@ -107,7 +107,6 @@ async function characterGeometry(scene){
   const calibration={
    'contextual-cast-1774.webp':1774/320,
    'nia-public-20261123.webp':1254/1300,
-   'harjit-public-20261229.webp':1254/1300,
    'discrimination-support-20261122.webp':2
   };
   const columns=image.src.includes('/garda-uniforms/')?418/426:
