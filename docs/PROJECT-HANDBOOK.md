@@ -96,7 +96,7 @@ Open **Search** in the navigation, or open **Menu** first on a narrow screen. Se
 
 ### Characters and switching sides
 
-Choose from **10 public characters and 9 Garda characters**. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat and Nia.
+Choose from **11 public characters and 9 Garda characters**. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat, Nia and Harjit.
 
 **[Choose a public character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public)** · **[Choose a Garda character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda)**
 

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {castPairCount,dedicatedPortraits} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {characters,characterArtwork,castForSituation} from '../encounters/characters.mjs?v=nia-public-20261123';
@@ -46,7 +47,7 @@ test('Final atlas is a real WebP and supplies nine preserved cast identities',()
  assert.match(sceneCharacterArtwork(characters.public[0]).src,/\/scenes\/contextual-cast-1774\.webp/);
 });
 
-test('Every shared stage uses revised Garda artwork with each of 90 cast pairs',()=>{
+test('Every shared stage uses revised Garda artwork with every cast pair',()=>{
  assert.equal(Object.keys(encounters).length,34);
  assert.deepEqual(Object.keys(sceneDirections).sort(),Object.keys(encounters).sort());
  let stageCount=0,pairRenderings=0;
@@ -80,7 +81,7 @@ test('Every shared stage uses revised Garda artwork with each of 90 cast pairs',
       asset=imagePart(character.id);
       assert.ok(actor[4].includes('style="'+gardaArtwork(character).style+'"'),character.id+' uses its own uniform');
      }
-     else if(character.id==='public-10')asset='/characters/nia-public-20261123.webp';
+     else if(dedicatedPortraits[character.id])asset='/characters/'+dedicatedPortraits[character.id].file;
      else if(character.sceneArtwork&&(character.id.startsWith('support-')||character.id.startsWith('story-')))
       asset='/assets/'+new URL(character.sceneArtwork.src).pathname.split('/assets/')[1];
      else asset=group||extras.some(person=>person.key===key)?'/scenes/public-gestures/'+character.id+'.webp':'/scenes/contextual-cast-1774.webp';
@@ -92,7 +93,7 @@ test('Every shared stage uses revised Garda artwork with each of 90 cast pairs',
   }
  }
  assert.equal(stageCount,99);
- assert.equal(pairRenderings,stageCount*90);
+ assert.equal(pairRenderings,stageCount*castPairCount);
 });
 
 test('Switching, answering, saving and recaps retain updated Garda characters',()=>{

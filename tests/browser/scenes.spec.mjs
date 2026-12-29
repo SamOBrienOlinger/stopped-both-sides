@@ -1,3 +1,4 @@
+import {rosterSize} from '../character-fixture.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {startEncounter,stateHash,decodeState,answer,continueEncounter} from '../../encounters/engine.mjs?v=site-repairs-20261125';
 
@@ -75,7 +76,7 @@ test('Private legal advice illustrates separate locations, with both selected ch
  await scene.screenshot({path:testInfo.outputPath('private-advice.png')});
 });
 
-// Real rendered examples: all 18 chosen characters, every location and each
+// Real rendered examples: all selectable public characters, every location and each
 // composition mode. These screenshots support human visual review, separately
 // from the geometry and game-state assertions.
 const reviewCases=[
@@ -83,7 +84,8 @@ const reviewCases=[
  ['public-custody','custody-health'],['public-arrest','arrest-silence'],
  ['garda-supervision','supervision-start'],['public-fair-treatment','fair-start'],
  ['public-fair-treatment','fair-record'],['garda-street','street-identity'],
- ['garda-communication','communication-review']
+ ['garda-communication','communication-review'],
+ ['public-street','street-status'],['public-search','search-power']
 ];
 function reachStage(id,nodeId,cast){
  const queue=[startEncounter(id,id.startsWith('garda-')?'garda':'public',{cast})],seen=new Set();
@@ -105,6 +107,7 @@ async function characterGeometry(scene){
   const calibration={
    'contextual-cast-1774.webp':1774/320,
    'nia-public-20261123.webp':1254/1300,
+   'harjit-public-20261229.webp':1254/1300,
    'discrimination-support-20261122.webp':2
   };
   const columns=image.src.includes('/garda-uniforms/')?418/426:
@@ -135,8 +138,9 @@ test('Visual review: all characters, locations and separate perspectives',async(
  test.setTimeout(120000);
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:1366,height:900});
+ expect(reviewCases).toHaveLength(rosterSize.public);
  for(let i=0;i<reviewCases.length;i++){
-  const [id,nodeId]=reviewCases[i],cast={public:'public-'+(i+1),garda:'garda-'+((i+1)%9+1)};
+  const [id,nodeId]=reviewCases[i],cast={public:'public-'+(i+1),garda:'garda-'+((i+1)%rosterSize.garda+1)};
   await page.goto('./'+stateHash(reachStage(id,nodeId,cast)));
   const scene=page.locator('.paired-scene-lead>.encounter-scene');
   await scene.scrollIntoViewIfNeeded();await loaded(scene);await characterGeometry(scene);

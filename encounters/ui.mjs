@@ -178,7 +178,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const subject=storyCharacter(s,s.role);
   const differs=learner.id!==subject.id;
   const credit=differs?`<span id="turn-avatar-credit"><span>Your avatar</span> · <bdi data-no-translate>${esc(learner.name)}</bdi></span>`:'';
-  const accessible=differs?'aria-labelledby="turn-avatar-credit"':`aria-label="${esc(learner.name)}, your current ${esc(roleLabels[s.role])} character"`;
+  const accessible=differs?'aria-labelledby="turn-avatar-credit"':`aria-label="Your avatar · ${esc(learner.name)} · ${esc(roleLabels[s.role])}"`;
   const portrait=`<span class="turn-avatar" role="img" ${accessible} data-role="${s.role}" data-character-id="${learner.id}">${characterImage(s.role,learner.id,learner)}</span>`;
   const control=fixedStoryCharacter(s.id,s.role,s.nodeId,s.authored)?`<button class="text-button learner-avatar-change" type="button" data-action="paired-avatar-change" data-role="${s.role}" aria-expanded="${!!characterPickerTarget?.avatar}">Change your avatar</button>`:'';
   return {credit,portrait,control};

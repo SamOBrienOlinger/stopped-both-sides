@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {castPairCount,dedicatedPortraits} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {encounters,roles,stageCount} from '../encounters/catalog.mjs?v=site-repairs-20261125';
@@ -12,7 +13,7 @@ import {situationParticipants} from '../encounters/situation-cast.mjs?v=nia-publ
 import {storyCharacter} from '../encounters/story-cast.mjs';
 import {originalSceneDetails} from '../encounters/original-scene-props.mjs';
 
-test('Every stage and all 90 character pairs have a complete illustration',()=>{
+test('Every stage and all character pairs have a complete illustration',()=>{
  let covered=0,pairRenderings=0;
  assert.deepEqual(Object.keys(sceneDirections).sort(),Object.keys(encounters).sort());
  for(const e of Object.values(encounters)){
@@ -36,7 +37,7 @@ test('Every stage and all 90 character pairs have a complete illustration',()=>{
      assert.equal(actor?.id,character.id,e.id+'/'+nodeId+' '+key);
      const asset=character.sceneArtwork?new URL(character.sceneArtwork.src).pathname.split('/assets/')[1]:
       role==='garda'?'characters/garda-uniforms/'+character.id+'.webp':
-      character.id==='public-10'?'characters/nia-public-20261123.webp':'scenes/contextual-cast-1774.webp';
+      dedicatedPortraits[character.id]?'characters/'+dedicatedPortraits[character.id].file:'scenes/contextual-cast-1774.webp';
      assert.ok(actor.src.includes('/assets/'+asset),e.id+'/'+nodeId+' '+key+' uses '+asset);
     }
     assert.doesNotMatch(html,/Separate reflections|scene-portraits|undefined|NaN/);
@@ -45,7 +46,7 @@ test('Every stage and all 90 character pairs have a complete illustration',()=>{
   }
  }
  assert.equal(covered,stageCount);
- assert.equal(pairRenderings,stageCount*90);
+ assert.equal(pairRenderings,stageCount*castPairCount);
 });
 
 test('Answers update the phase while the illustrated story identities stay consistent',()=>{
@@ -96,7 +97,7 @@ test('Recap pictures, replays and reloads keep the same pair throughout both per
 test('Both entrypoints load scene styles and all locally delivered images exist',()=>{
  assert.ok(existsSync(new URL('../assets/scenes/contextual-cast-1774.webp',import.meta.url)));
  for(const garda of characters.garda)assert.ok(existsSync(new URL('../assets/characters/garda-uniforms/'+garda.id+'.webp',import.meta.url)));
- assert.ok(existsSync(new URL('../assets/characters/nia-public-20261123.webp',import.meta.url)));
+ for(const {file} of Object.values(dedicatedPortraits))assert.ok(existsSync(new URL('../assets/characters/'+file,import.meta.url)));
  for(const place of sceneAssets){
   const src=backgroundImage(place)?.src||`../assets/scenes/${place}.webp`;
   assert.ok(existsSync(new URL(src,import.meta.url)),place);

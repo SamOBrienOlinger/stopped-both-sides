@@ -1,3 +1,4 @@
+import {castPairCount} from '../character-fixture.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
@@ -104,6 +105,7 @@ function phoneSelection(matrix,plan){
  choose('Wheelchair in a group scene',item=>item.state.id==='discrimination-disability'&&item.state.cast.public==='public-6');
  choose('Cane in a group scene',item=>item.state.id==='discrimination-age'&&item.state.cast.public==='public-9');
  choose('Dedicated Nia artwork',item=>item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('nia-public'))));
+ choose('Dedicated Harjit artwork',item=>item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('harjit-public'))));
  choose('Child supporting participant',item=>item.state.id==='discrimination-colleague-family-status');
  choose('Racialised encounter supporting participant',item=>item.state.id==='discrimination-colleague-race');
  const props=new Set(matrix.cases.flatMap(item=>item.description.locations.flatMap(location=>location.props.map(prop=>prop.kind))));
@@ -180,7 +182,7 @@ async function mount(page,items,{role,collection,sheetNumber,sheetCount,viewport
    const html=item.surface==='preview'?renderer.renderScenePreview(state.id,{cast:state.cast,authored:state.authored}):renderer.renderScene(state,{compact:item.surface==='compact'});
    const ids=item.expectedActors.map(actor=>actor.role+'='+actor.character).join(' · ');
    return '<article class="scene-contact-card" data-contact-id="'+item.id+'" data-ground-case="'+item.id+'" data-ground-surface="'+item.surface+'"><header class="scene-contact-card-header"><span class="scene-contact-card-kicker">'+escape(item.id)+' · '+item.surface+' · authored:'+Boolean(state.authored)+'</span><h2>'+escape(item.title)+'</h2><h3>'+escape(item.stageTitle)+'</h3><p>'+escape(state.id+'/'+state.nodeId)+'</p><p>Saved cast: '+escape(state.cast.public+' / '+state.cast.garda)+'</p></header><div class="scene-contact-component">'+wrap(item,html)+'</div><footer class="scene-contact-card-footer"><p><strong>Painted cast:</strong> '+escape(ids)+'</p><p>'+escape(item.reasons.join('; '))+'</p><p>Matrix '+item.caseIndex+' · '+item.signature+'</p></footer></article>';
-  }).join('')+'</div><p class="scene-contact-sheet-footer">All 99 stage identities are recorded in the desktop manifest. These sheets sample cast combinations; the separate grounding suite exhaustively measures all 90 requested pairs.</p></section>';
+  }).join('')+'</div><p class="scene-contact-sheet-footer">All 99 stage identities are recorded in the desktop manifest. These sheets sample cast combinations; the separate grounding suite exhaustively measures all requested pairs.</p></section>';
   const images=[...main.querySelectorAll('img')];
   images.forEach(image=>{image.loading='eager';});
   await Promise.all(images.map(image=>image.decode()));
@@ -294,8 +296,8 @@ test('Chromium desktop contact sheets cover all 99 stages and every structural/a
  test.skip(browserName!=='chromium','Portable visual-review contact sheets are generated once in Chromium; the separate grounding suite covers all three browsers.');
  test.setTimeout(600000);
  const matrix=buildSceneGroundingMatrix(),plan=contactPlan(matrix),all=[...plan.canonical,...plan.additional];
- expect(matrix.stages).toHaveLength(99);expect(matrix.pairs).toHaveLength(90);
- expect(matrix.stageInputs).toHaveLength(99*90*2);expect(matrix.previewInputs).toHaveLength(34*90*2);
+ expect(matrix.stages).toHaveLength(99);expect(matrix.pairs).toHaveLength(castPairCount);
+ expect(matrix.stageInputs).toHaveLength(matrix.stages.length*castPairCount*2);expect(matrix.previewInputs).toHaveLength(34*castPairCount*2);
  expect(plan.canonical.filter(item=>item.state.authored)).toHaveLength(99);
  expect(new Set(plan.canonical.map(item=>item.state.id+'/'+item.state.nodeId)).size).toBe(99);
  const selectedCases=new Set(all.map(item=>item.caseIndex));

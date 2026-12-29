@@ -1,3 +1,4 @@
+import {rosterSize} from '../character-fixture.mjs';
 import {openNavigation,openCharacterPicker} from './navigation.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
@@ -8,7 +9,7 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  await page.setViewportSize({width:390,height:844});
  await page.goto((role==='public'?'./':'garda/')+'#encounters/'+role);
  await page.locator('[data-action="paired-setup-characters"]').click();
- await expect(page.locator('.character-option')).toHaveCount(role==='public'?10:9);
+ await expect(page.locator('.character-option')).toHaveCount(rosterSize[role]);
  await expect.poll(()=>page.locator('.character-image img').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0))).toBe(true);
  const chosen=page.locator(`[data-character="${selectedId}"]`);
  if(role==='garda')await expect(chosen.locator('img')).toHaveAttribute('src',/characters\/garda-uniforms\/garda-5\.webp$/);
@@ -23,7 +24,9 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  await page.locator('[data-action="paired-quick-start"]').click();
  await expect(page.locator('.paired-game')).toBeVisible();
  const initialId=role==='garda'?'garda-2':selectedId;
- const initial=current(page);expect(initial.cast[role]).toBe(initialId);expect(initial.cast[other]).toMatch(new RegExp('^'+other+'-'+(other==='public'?'(?:[1-9]|10)':'[1-9]')+'$'));
+ const initial=current(page);expect(initial.cast[role]).toBe(initialId);
+ const eligible=Array.from({length:rosterSize[other]},(_,index)=>other+'-'+(index+1));
+ expect(eligible).toContain(initial.cast[other]);
  await expect(page.locator('.cast-character.is-you')).toHaveAttribute('data-character-id',initialId);
  await page.locator('[data-action="paired-answer"]').first().click();await expect(page.locator('#feedback')).toBeVisible();
  const answered=current(page);

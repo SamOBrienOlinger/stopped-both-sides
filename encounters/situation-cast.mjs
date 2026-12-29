@@ -6,7 +6,7 @@ import {sceneGroupLayout} from './scene-layout.mjs?v=scene-grounding-20261127';
 // These are author-selected portraits for fictional roles, not assumptions
 // about a real person's identity, beliefs, disability or civil status.
 const women=['public-4','public-7','public-2','public-6','public-10'];
-const men=['public-5','public-8','public-1','public-9'];
+const men=['public-5','public-8','public-1','public-9','public-11'];
 const older=['public-9','public-3','public-6'];
 const adults=characters.public.map(character=>character.id);
 const part=(key,role,label,portraits=adults,scale=1)=>({key,role,label,portraits,scale});

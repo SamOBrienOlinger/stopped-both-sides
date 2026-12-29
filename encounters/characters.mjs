@@ -1,5 +1,5 @@
 import {gardaArtwork} from './garda-artwork.mjs?v=responsive-fixes-20261127';
-import {publicArtwork} from './public-artwork.mjs?v=responsive-fixes-20261127';
+import {publicArtwork} from './public-artwork.mjs?v=harjit-20261229';
 import '../storage-scope.js?v=redesign-20261128';
 
 // Most situations allow any portrait. A stated age or gender must also match
@@ -8,7 +8,7 @@ const make=(role,names)=>names.map((name,index)=>({
  id:role+'-'+(index+1),name,column:index%3+(role==='garda'?3:0),row:Math.floor(index/3)
 }));
 export const characters={
- public:make('public',['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Hassan','Pat','Nia']),
+ public:make('public',['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Hassan','Pat','Nia','Harjit']),
  garda:make('garda',['Garda Sergeant Ciara','Garda Rory','Garda Jamie','Garda Lee','Garda Aisling','Garda Sergeant Kai','Garda Conor','Garda Orla','Garda Sergeant Charlie'])
 };
 export const characterFor=(role,id)=>characters[role]?.find(character=>character.id===id)||null;

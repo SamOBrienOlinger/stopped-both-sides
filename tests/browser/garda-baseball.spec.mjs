@@ -1,3 +1,4 @@
+import {rosterSize,castPairCount,dedicatedPortraits} from '../character-fixture.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {characters} from '../../encounters/characters.mjs?v=nia-public-20261123';
 import {encounters} from '../../encounters/catalog.mjs?v=site-repairs-20261125';
@@ -70,7 +71,7 @@ for(const [path,role] of entrypoints){
   await page.setViewportSize({width:390,height:844});
   await page.goto(path+'#encounters/'+role);
   await page.locator('[data-action="paired-setup-characters"]').click();
-  await expect(page.locator('.character-option')).toHaveCount(role==='public'?10:9);
+  await expect(page.locator('.character-option')).toHaveCount(rosterSize[role]);
   for(const g of characters[role]){
    const choice=page.locator('[data-character="'+g.id+'"]');
    await choice.click();
@@ -85,11 +86,11 @@ for(const [path,role] of entrypoints){
  });
 }
 
-test('All 90 cast pairings use the matching Garda and public artwork in rendered scenes',async({page})=>{
+test(`All ${castPairCount} cast pairings use the matching Garda and public artwork in rendered scenes`,async({page})=>{
  test.setTimeout(120000);
  await page.goto('./#play');
  const siteRoot=new URL('./',page.url()).href;
- const result=await page.evaluate(async root=>{
+ const result=await page.evaluate(async ({root,dedicatedPortraits})=>{
   const {characters}=await import(new URL('encounters/characters.mjs?v=nia-public-20261123',root).href);
   const {startEncounter}=await import(new URL('encounters/engine.mjs?v=nia-public-20261123',root).href);
   const {renderScene}=await import(new URL('encounters/scenes.mjs?v=nia-public-20261123',root).href);
@@ -97,14 +98,14 @@ test('All 90 cast pairings use the matching Garda and public artwork in rendered
   for(const p of characters.public)for(const g of characters.garda){
    const html=renderScene(startEncounter('garda-search','garda',{cast:{public:p.id,garda:g.id}}));
    if(html.split('/garda-uniforms/'+g.id+'.webp').length!==2)return {checked,wrong:g.id+' '+p.id};
-   const publicImage=p.id==='public-10'?/nia-public-20261123\.webp/g:/contextual-cast-1774\.webp/g;
-   if((html.match(publicImage)||[]).length!==1)return {checked,wrong:g.id+' '+p.id};
+   const publicImage=dedicatedPortraits[p.id]?.file||'contextual-cast-1774.webp';
+   if(html.split('/'+publicImage).length!==2)return {checked,wrong:g.id+' '+p.id};
    if(!html.includes('data-scene-character="'+g.id+'"'))return {checked,wrong:g.id};
    checked++;
   }
   return {checked};
- },siteRoot);
- expect(result).toEqual({checked:90});
+ },{root:siteRoot,dedicatedPortraits});
+ expect(result).toEqual({checked:castPairCount});
 });
 
 test('Phone, desktop, 200% text and Arabic RTL preserve crop, captions and usable profile dialogs',async({page},info)=>{
