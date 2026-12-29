@@ -223,7 +223,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
        <div class="catalogue-visual" aria-hidden="true">${scenarioIcon(e.id)}</div>
        ${e.kind==='colleague-witness'?'<p class="eyebrow situation-kind">Witnessing a colleague</p>':''}
        <${heading}>${esc(e.title)}</${heading}>
-       ${renderScenePreview(e.id,{cast:characterPreferences.value})}
+       ${renderScenePreview(e.id,{cast:characterPreferences.value,role})}
        <p>${esc(e.description)}</p>
        <p class="scenario-goal">${practiceGoal(e.id)}</p>
        
@@ -238,13 +238,17 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    :cards(topic);
  }
  function selection({mode,role,topic,browse}){
-  const first=encounters[role+'-street'],selected=characterPreferences.value[role];
+  const selected=characterPreferences.value[role];
+  // The Garda street story has a fixed officer roster. Start Harjit in a
+  // situation where the selected officer can appear from the first decision.
+  const first=encounters[selected==='garda-10'?'garda-search':role+'-street'];
   const saved=store.value.saved.filter(entry=>{
    const startingRole=playLocation(entry.returnTo,entry.role)?.role||entry.role;
    return entry.mode===mode&&startingRole===role&&(topic==='all'||topicForSituation(entry.id)===topic);
   });
   const returning=saved.some(entry=>!entry.complete);
-  const goal=role==='public'?'Practise asking why you have been stopped and whether you are free to leave.':'Practise separating what you observed from what you assumed.';
+  const goal=first.id==='garda-search'?practiceGoal(first.id):
+   role==='public'?'Practise asking why you have been stopped and whether you are free to leave.':'Practise separating what you observed from what you assumed.';
   const selectedTopic=topicGroups.find(group=>group.id===topic);
   const practice=mode==='practice';
   const localPractice=practice&&role===siteRole;
@@ -604,7 +608,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      const saved=store.value.saved.map(entry=>{
       if(entry.mode!=='practice'||entry.id!==next.id||entry.complete)return entry;
       const practice=practiceState(entry.token);
-      return practice?{...entry,token:encodeState({...practice,cast:{...practice.cast,[target]:next.cast[target]}})}:entry;
+      return practice?{...entry,token:encodeState(changeCharacter(practice,next.cast[target],target))}:entry;
      });
      store.save({...store.value,saved});
     }

@@ -160,6 +160,7 @@ for(const [path,role] of editions)test(`${role} entrypoint: every scene structur
    matrix.cases.find(item=>item.surface==='stage'&&item.state.id==='discrimination-disability'&&item.state.cast.public==='public-6'),
    cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('nia')))),
    cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('harjit-public')))),
+   cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.actors.some(actor=>actor.source.endsWith('/garda-10.webp')))),
    cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.props.some(prop=>prop.kind==='red-bicycle')))
   ].filter(Boolean);
   for(const [index,item] of choices.entries()){

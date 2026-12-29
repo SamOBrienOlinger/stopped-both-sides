@@ -106,6 +106,7 @@ function phoneSelection(matrix,plan){
  choose('Cane in a group scene',item=>item.state.id==='discrimination-age'&&item.state.cast.public==='public-9');
  choose('Dedicated Nia artwork',item=>item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('nia-public'))));
  choose('Dedicated Harjit artwork',item=>item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('harjit-public'))));
+ choose('Garda Harjit in uniform',item=>item.description.locations.some(location=>location.actors.some(actor=>actor.source.endsWith('/garda-10.webp'))));
  choose('Child supporting participant',item=>item.state.id==='discrimination-colleague-family-status');
  choose('Racialised encounter supporting participant',item=>item.state.id==='discrimination-colleague-race');
  const props=new Set(matrix.cases.flatMap(item=>item.description.locations.flatMap(location=>location.props.map(prop=>prop.kind))));

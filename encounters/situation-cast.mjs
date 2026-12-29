@@ -1,4 +1,4 @@
-import {characters,characterFor,charactersForSituation,castForSituation} from './characters.mjs?v=redesign-20261128';
+import {characters,characterFor,charactersForSituation,castForSituation,personId} from './characters.mjs?v=redesign-20261128';
 import {supportingCharacters} from './supporting-characters.mjs?v=scene-grounding-20261127';
 import {stageGroup,groupMark} from './group-staging.mjs?v=scene-grounding-20261127';
 import {sceneGroupLayout} from './scene-layout.mjs?v=scene-grounding-20261127';
@@ -46,7 +46,7 @@ export function situationParticipants(id,requestedCast,{nodeId='opening'}={}){
  const colleague=id.startsWith('discrimination-colleague-');
  const ground=id.slice(colleague?'discrimination-colleague-'.length:'discrimination-'.length);
  if(!affected[ground])throw Error('Missing discrimination cast: '+id);
- const cast=castForSituation(id,requestedCast),used=new Set(Object.values(cast));
+ const cast=castForSituation(id,requestedCast),used=new Set(Object.values(cast).map(personId));
  const supports=[];
  if(colleague){
   supports.push(affected[ground]);
@@ -90,9 +90,9 @@ export function situationParticipants(id,requestedCast,{nodeId='opening'}={}){
  // Reserve every participant's portrait before filtering by stage. A newcomer
  // must not reuse the face of someone who appeared only in the previous stage.
  const supporting=supports.map(participant=>{
-  const characterId=participant.portraits.find(candidate=>!used.has(candidate));
+  const characterId=participant.portraits.find(candidate=>!used.has(personId(candidate)));
   if(!characterId)throw Error('No distinct portrait for '+id+'/'+participant.key);
-  used.add(characterId);
+  used.add(personId(characterId));
   return {...participant,characterId,character:characterFor(participant.role,characterId)||supportingCharacters[characterId],playable:false};
  }).filter(participant=>!participant.stages||participant.stages.includes(nodeId));
  const playable=['public','garda'].map(role=>({key:role,role,label:situationRoleLabel(id,role),characterId:cast[role],character:characterFor(role,cast[role]),playable:true,scale:1}));

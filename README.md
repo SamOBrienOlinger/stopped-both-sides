@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <strong>34 situations</strong> · <strong>99 decision stages</strong> · <strong>20 characters</strong> · <strong>9 languages</strong><br>
+  <strong>34 situations</strong> · <strong>99 decision stages</strong> · <strong>21 character choices</strong> · <strong>9 languages</strong><br>
   <sub>Screenshots captured directly from the live public and Garda sites on 19 December 2026. <a href="docs/screenshots/README.md">Capture details</a> · Select the feature screenshots below to view them at full size.</sub>
 </p>
 

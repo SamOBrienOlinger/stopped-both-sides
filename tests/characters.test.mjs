@@ -7,6 +7,7 @@ import {emptyProgress,recordProgress,packProgress,unpackProgress,runScores} from
 import {translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {encounters} from '../encounters/catalog.mjs';
 import {storyCastOptions} from '../encounters/story-cast.mjs';
+import {renderScenePreview} from '../encounters/scenes.mjs';
 
 const racialisedSituations=[
  'public-fair-treatment','garda-street','garda-description','garda-young-person','garda-colleague',
@@ -62,6 +63,28 @@ for(const [id,{name}] of Object.entries(dedicatedPortraits))test(name+' preserve
  const transferred=fromOriginal(original,'public','garda',cast);
  assert.deepEqual(transferred.cast,cast);assert.equal(transferred.answers.public,0);
  assert.deepEqual(decodeState(encodeState(transferred)),transferred);
+});
+test('Harjit can be saved on both sides but plays only the selected role in a given encounter',()=>{
+ const both={public:'public-11',garda:'garda-10'};
+ const storage={getItem:()=>JSON.stringify(both)};
+ const preferences=createCharacterPreferences(storage);
+ assert.deepEqual(preferences.value,both);
+ for(const [role,other] of [['garda','public'],['public','garda']]){
+  const available=characters[other].filter(c=>c.id!==both[other]);
+  available.forEach((c,i)=>assert.deepEqual(createCast(role,both[role],()=>(i+.5)/available.length),{[role]:both[role],[other]:c.id}));
+  const state=startEncounter('garda-search',role,{cast:preferences.value});
+  assert.deepEqual(state.cast,{[role]:both[role],[other]:available[0].id});
+  const preview=renderScenePreview(state.id,{cast:both,role});
+  assert.ok(preview.includes('data-scene-character="'+both[role]+'"'));
+  assert.ok(!preview.includes('data-scene-character="'+both[other]+'"'));
+  const answered=answer(state,0);
+  assert.deepEqual(switchRole(answered).cast,state.cast);
+  const changed=changeCharacter(answered,both[other],other);
+  assert.deepEqual(changed,{...answered,cast:{[role]:characters[role][0].id,[other]:both[other]}});
+  assert.deepEqual(decodeState(encodeState(changed)),changed);
+ }
+ assert.deepEqual(castForSituation('garda-street',both,'garda'),{public:'public-11',garda:'garda-2'});
+ assert.deepEqual(castForSituation('discrimination-gender',both),{public:'public-4',garda:'garda-10'});
 });
 test('Old links still open deterministically and invalid or cross-role character IDs are rejected',()=>{
  const old={v:1,e:'public-search',r:'public',p:[],a:[0,null]};const token=btoa(JSON.stringify(old));

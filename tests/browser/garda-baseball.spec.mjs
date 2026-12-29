@@ -21,7 +21,7 @@ async function visibleActor(page,id){
 }
 
 for(const [path,role] of entrypoints){
- test(`${path}: all nine Garda selections, active scenes, headshots, profile dialogs and recaps use the new artwork`,async({page},info)=>{
+ test(`${path}: all ${rosterSize.garda} Garda selections, active scenes, headshots and profiles use their own artwork`,async({page},info)=>{
   test.setTimeout(240000);
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const g of characters.garda){
@@ -54,7 +54,7 @@ for(const [path,role] of entrypoints){
   test.setTimeout(180000);
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const [i,encounter] of Object.values(encounters).entries()){
-   const g=characters.garda[i%9];
+   const g=characters.garda[i%rosterSize.garda];
    const state=startEncounter(encounter.id,role,{cast:{public:'public-6',garda:g.id}});
    await page.goto(path+stateHash(state),{waitUntil:'domcontentloaded'});
    await visibleActor(page,storyCharacter(state,'garda').id);
@@ -86,7 +86,7 @@ for(const [path,role] of entrypoints){
  });
 }
 
-test(`All ${castPairCount} cast pairings use the matching Garda and public artwork in rendered scenes`,async({page})=>{
+test(`All ${castPairCount} requested cast pairings use matching artwork without duplicating Harjit`,async({page})=>{
  test.setTimeout(120000);
  await page.goto('./#play');
  const siteRoot=new URL('./',page.url()).href;
@@ -96,11 +96,15 @@ test(`All ${castPairCount} cast pairings use the matching Garda and public artwo
   const {renderScene}=await import(new URL('encounters/scenes.mjs?v=nia-public-20261123',root).href);
   let checked=0;
   for(const p of characters.public)for(const g of characters.garda){
-   const html=renderScene(startEncounter('garda-search','garda',{cast:{public:p.id,garda:g.id}}));
+   const state=startEncounter('garda-search','garda',{cast:{public:p.id,garda:g.id}});
+   const collision=p.id==='public-11'&&g.id==='garda-10';
+   if(state.cast.garda!==g.id)return {checked,wrong:state.cast};
+   if(collision?state.cast.public==='public-11':state.cast.public!==p.id)return {checked,wrong:state.cast};
+   const html=renderScene(state);
    if(html.split('/garda-uniforms/'+g.id+'.webp').length!==2)return {checked,wrong:g.id+' '+p.id};
-   const publicImage=dedicatedPortraits[p.id]?.file||'contextual-cast-1774.webp';
+   const publicImage=dedicatedPortraits[state.cast.public]?.file||'contextual-cast-1774.webp';
    if(html.split('/'+publicImage).length!==2)return {checked,wrong:g.id+' '+p.id};
-   if(!html.includes('data-scene-character="'+g.id+'"'))return {checked,wrong:g.id};
+   for(const id of Object.values(state.cast))if(!html.includes('data-scene-character="'+id+'"'))return {checked,wrong:id};
    checked++;
   }
   return {checked};
@@ -111,7 +115,7 @@ test(`All ${castPairCount} cast pairings use the matching Garda and public artwo
 test('Phone, desktop, 200% text and Arabic RTL preserve crop, captions and usable profile dialogs',async({page},info)=>{
  test.setTimeout(180000);
  await page.emulateMedia({reducedMotion:'reduce'});
- for(const language of ['en','ar'])for(const id of ['garda-2','garda-3','garda-5','garda-7']){
+ for(const language of ['en','ar'])for(const id of ['garda-2','garda-3','garda-5','garda-7','garda-10']){
   const state=startEncounter('public-search','garda',{cast:{public:'public-9',garda:id}});
   await page.goto('./?lang='+language+stateHash(state),{waitUntil:'domcontentloaded'});
   await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));

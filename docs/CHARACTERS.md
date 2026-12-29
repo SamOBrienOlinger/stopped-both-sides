@@ -1,13 +1,13 @@
 # Characters and encounter casting
 
-Players can choose from eleven LEGO-style public characters and nine Garda characters. The 20 characters include men, women and people with an ambiguous gender presentation. The two newest public characters are Nia, a Black woman, and Harjit, a Sikh man. All earlier character IDs and saved preferences still work. The interface labels characters by name without asking players to disclose their identity.
+Players can choose from eleven LEGO-style public characters and ten Garda characters. Harjit is available in both roles, so the 21 choices represent 20 people. The characters include men, women and people with an ambiguous gender presentation. The two newest public characters are Nia, a Black woman, and Harjit, a Sikh man. All earlier character IDs and saved preferences still work. The interface labels characters by name without asking players to disclose their identity.
 
 ## Play behaviour
 
 - Choose a side, then start the recommended situation with the ready-selected character. **Choose a different character** opens the optional picker; **Done** closes it. **Browse all situations** opens the full catalogue.
-- A character for the opposite side is sampled uniformly from that side's roster when the encounter starts: eleven public characters or nine Garda characters. Randomness does not depend on answers, scores or appearance.
+- When an encounter starts, the site draws a counterpart at random, excluding the selected person. Each story’s casting rules still apply. The site can remember Harjit for both roles, but he appears only once per encounter. Randomness does not depend on answers, scores or appearance.
 - Both characters appear at every stage, during feedback and in the recap. The same pair remains in place across stages and reloads.
-- **Change character** opens an inline picker. Choosing a character updates only the active side's name and picture and leaves the opposing character, stage, answers and scores intact.
+- **Change character** opens an inline picker. Choosing a character preserves the stage, answers and scores. If you choose Harjit while he is already on the opposite side, a different character takes his previous place.
 - **Switch perspective** puts the player in the existing opposite character's place. That character can then be changed using the same control.
 - Starting a new shared situation assigns a random counterpart. Replaying the same situation from its recap keeps both characters, including when replaying the other role.
 - Original single-role practice also displays the pair. Its change-character control opens shared play at the same stage, with the existing choice retained.
@@ -33,6 +33,7 @@ Node coverage includes all random-selection intervals, character edits without s
 ## Artwork record
 
 - Harjit (`public-11`) wears a royal-blue turban and an ochre jacket. His [original illustration](../assets/characters/harjit-public-20261229.png) was generated using Nia’s illustration as a style reference. The picker, portraits and scenes share a [transparent WebP](../assets/characters/harjit-public-20261229.webp). Like other avatars, he can play different fictional roles. The written situation determines the facts of each encounter.
+- Garda Harjit (`garda-10`) wears a navy turban and a high-visibility Garda uniform. His [original illustration](../assets/characters/harjit-garda-20261229.png) uses Harjit’s public portrait and Garda Conor’s uniform as references. His [individual WebP](../assets/characters/garda-uniforms/garda-10.webp) uses the same scale as the other Gardaí. Selecting him suggests **Grounds for a drug search** because the usual street encounter has a restricted Garda cast.
 - Nia (`public-10`) uses dedicated transparent artwork through `encounters/public-artwork.mjs` in the picker, character details and scenes. She is included in the author-selected women’s cast for situations that state a woman’s role. Existing older-person restrictions remain unchanged, and selecting her does not alter the written account or scoring.
 - Aisling (`garda-5`) now has light cream skin and a navy hijab. Her selection portrait and three scene poses use the dedicated 1254 × 1254 transparent [atlas](../assets/characters/aisling-hijab.webp), routed through `characterArtwork()`. Ciara and the other characters retain their original artwork. Saved cast IDs and progress remain compatible. The [generation record](aisling-art-prompt.md) describes this revision.
 - Faces, heads, necks and hands use a natural skin-tone spectrum from cream through tan to dark brown across both roles. Each character's exposed skin matches, and the two hero viewpoints use the same tones for Alex and Ciara. Appearance has no effect on scenario facts or scoring.
@@ -54,4 +55,4 @@ Private advice and independent reflections use separated backgrounds so the illu
 
 Scenes load from static local WebP assets: no runtime AI calls, extra service accounts or loading between generated images. The three pose sheets are fetched when an active scene first appears and reused thereafter; recap images load lazily. Fixed aspect ratios reserve their space. Labels and response captions remain ordinary accessible, translatable text. Reduced-motion and forced-colour settings are respected.
 
-The final prompts and references are recorded in [scene-art-prompts.md](scene-art-prompts.md). The current scene tests cover all 99 requested pairs across the stage catalogue, every answer's visual change, cast continuity and independent reflection boundaries. Browser coverage checks loaded assets, character bounds and horizontal reflow at phone, tablet and desktop widths.
+The final prompts and references are recorded in [scene-art-prompts.md](scene-art-prompts.md). The current scene tests cover all 110 requested pairs across the stage catalogue, every answer's visual change, cast continuity and independent reflection boundaries. Browser coverage checks loaded assets, character bounds and horizontal reflow at phone, tablet and desktop widths.

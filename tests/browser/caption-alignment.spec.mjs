@@ -60,7 +60,7 @@ async function aligned(page){
 
 // All reachable stage models x all casts, on both CSS entry points at both widths.
 for(const path of ['./','garda/'])for(const width of [390,1366]){
- test(`${path} ${width}px: every stage and all ${castPairCount} character pairings keep names anchored`,async({page},info)=>{
+ test(`${path} ${width}px: every stage and all ${castPairCount} requested pairings keep names anchored`,async({page},info)=>{
   test.setTimeout(300000);
   await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width,height:900});
   await page.goto(path+'?lang=en'+stateHash({...cases[0],role:path==='garda/'?'garda':'public'}));

@@ -7,7 +7,7 @@ const validRole = role => roles.includes(role);
 const answers = () => ({public:null,garda:null});
 export function startEncounter(id,role='public',options={}) {
   if (!hasOwn(encounters,id) || !validRole(role)) throw new Error('Unknown encounter or role');
-  const cast=castForSituation(id,validCast(options.cast)?options.cast:createCast(role,options.characterId,options.random));
+  const cast=castForSituation(id,validCast(options.cast)?options.cast:createCast(role,options.characterId,options.random),role);
   return {id,role,nodeId:encounters[id].start,history:[],answers:answers(),complete:false,cast,...(options.authored?{authored:true}:{})};
 }
 export const currentStage = state => state && !state.complete ? encounters[state.id].nodes[state.nodeId] : null;

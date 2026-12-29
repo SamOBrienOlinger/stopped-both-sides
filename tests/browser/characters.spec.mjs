@@ -66,3 +66,50 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  await page.locator('[data-action="paired-revisit"]').first().click();await expect(page.locator('.paired-game')).toBeVisible();
  expect(current(page).cast[current(page).role]).toBe(current(page).role+'-2');expect(errors).toEqual([]);
 });
+
+test('Garda Harjit stays selected on quick start, and changing sides never casts Harjit twice',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('garda/?lang=en#encounters/garda');
+ await page.locator('[data-action="paired-setup-characters"]').click();
+ const choice=page.locator('[data-character="garda-10"]');
+ await expect(choice).toHaveAccessibleName('Choose character: Garda Harjit');
+ await choice.press('Enter');
+ await expect(choice).toHaveAttribute('aria-pressed','true');
+ await page.locator('[data-action="paired-setup-done"]').click();
+ await page.reload();
+ await expect(page.locator('.setup-character strong')).toHaveText('Garda Harjit');
+ await page.keyboard.press('Escape');
+ const start=page.locator('[data-action="paired-quick-start"]');
+ await expect(start).toHaveAttribute('data-id','garda-search');
+ await start.click();
+ const scene=page.locator('.paired-scene-lead>.encounter-scene');
+ const garda=scene.locator('[data-scene-character="garda-10"]');
+ const civilian=scene.locator('[data-scene-character="public-11"]');
+ await expect(garda).toHaveCount(1);
+ await expect(civilian).toHaveCount(0);
+ await expect(page.locator('.turn-avatar')).toHaveAccessibleName('Your avatar · Garda Harjit · Garda');
+ await page.locator('[data-action="paired-answer"]').first().click();
+ await expect(page.locator('#feedback')).toBeVisible();
+ const answered=current(page);
+ expect(answered.id).toBe('garda-search');
+ expect(answered.cast.garda).toBe('garda-10');
+ expect(answered.cast.public).not.toBe('public-11');
+
+ for(const [role,id,selected,other] of [['public','public-11',civilian,garda],['garda','garda-10',garda,civilian]]){
+  await openCharacterPicker(page,role);
+  await page.locator(`#character-picker [data-character="${id}"]`).click();
+  await page.locator('[data-action="paired-character-close"]').click();
+  await expect(selected).toHaveCount(1);
+  await expect(other).toHaveCount(0);
+  const updated=current(page);
+  expect(updated.cast[role]).toBe(id);
+  expect(updated).toEqual({...answered,cast:updated.cast});
+ }
+ const saved=current(page);
+ await page.reload();
+ await expect(page.locator('#feedback')).toBeVisible();
+ expect(current(page)).toEqual(saved);
+ await expect(garda).toHaveCount(1);
+ await expect(civilian).toHaveCount(0);
+});
