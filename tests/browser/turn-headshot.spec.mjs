@@ -9,7 +9,7 @@ const cast={public:'public-6',garda:'garda-2'}; // Rory is Garda #2
 const paths=['./','garda/'];
 const avatarSelector='.paired-game .flow-role-bar .turn-avatar';
 
-async function expectPortrait(page,role,id,{separateSubject=false}={}){
+async function expectPortrait(page,role,id,{separateSubject=false,avatarLabel='Your avatar'}={}){
  const portrait=page.locator(avatarSelector);
  const character=characterFor(role,id);
  await expect(portrait).toBeVisible();
@@ -19,8 +19,8 @@ async function expectPortrait(page,role,id,{separateSubject=false}={}){
  if(separateSubject){
   await expect(portrait).toHaveAttribute('aria-labelledby','turn-avatar-credit');
   await expect(page.locator('#turn-avatar-credit')).toBeVisible();
-  await expect(portrait).toHaveAccessibleName('Your avatar · '+character.name);
- }else await expect(portrait).toHaveAttribute('aria-label',character.name+', your current '+roleLabels[role]+' character');
+  await expect(portrait).toHaveAccessibleName(avatarLabel+' · '+character.name);
+ }else await expect(portrait).toHaveAccessibleName(avatarLabel+' · '+character.name+' · '+roleLabels[role]);
  const img=portrait.locator('.character-image img');
  const expectedPath=new URL(characterArtwork(character).src).pathname.split('/assets/')[1];
  expect(new URL(await img.getAttribute('src')).pathname.split('/assets/')[1]).toBe(expectedPath);
@@ -102,7 +102,7 @@ for(const path of paths){
   const widths=[[320,568],[375,812],[390,844],[568,320],[768,1024],[1366,900]];
   for(const lang of ['en','ar']){
    await page.goto(path+'?lang='+lang+stateHash(startEncounter('public-search','garda',{cast})),{waitUntil:'domcontentloaded'});
-   await expectPortrait(page,'garda','garda-2');
+   await expectPortrait(page,'garda','garda-2',{avatarLabel:lang==='ar'?'صورتك الرمزية':'Your avatar'});
    await page.evaluate(()=>document.documentElement.style.setProperty('--reading-size','200%'));
    for(const [width,height] of widths){
     await page.setViewportSize({width,height});

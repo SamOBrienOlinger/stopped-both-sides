@@ -30,6 +30,15 @@ const locationCaptions={
 
 const ids=messages.map((_,index)=>'m'+String(index).padStart(4,'0'));
 const tokens=text=>(text.match(/\{\w+\}/g)||[]).sort();
+test('The accessible avatar label keeps Garda Harjit’s name in every language',async()=>{
+ for(const {id} of languages){
+  await loadLanguage(id);
+  const avatar=translateText('Your avatar',id),role=translateText('Garda',id);
+  if(id!=='en')assert.notEqual(avatar,'Your avatar');
+  const label=translateHTML('<span role="img" aria-label="Your avatar · Garda Harjit · Garda"></span>',id);
+  assert.ok(label.includes('aria-label="'+escapeHTML(avatar+' · Garda Harjit · '+role)+'"'),id);
+ }
+});
 for(const {id} of added){
  const {default:pack}=await import(`../locales/${id}-content.mjs`);
  await loadLanguage(id);

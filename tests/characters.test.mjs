@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {rosterSize,dedicatedPortraits} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
 import {characters,characterFor,charactersForSituation,castForSituation,createCast,defaultCast,changeCharacter,createCharacterPreferences,CHARACTER_STORAGE_KEY} from '../encounters/characters.mjs?v=nia-public-20261123';
 import {startEncounter,answer,switchRole,continueEncounter,revisit,encodeState,decodeState,fromOriginal} from '../encounters/engine.mjs?v=site-repairs-20261125';
@@ -6,6 +7,7 @@ import {emptyProgress,recordProgress,packProgress,unpackProgress,runScores} from
 import {translateText} from '../locales/translate.mjs?v=civic-redesign-20261129-1';
 import {encounters} from '../encounters/catalog.mjs';
 import {storyCastOptions} from '../encounters/story-cast.mjs';
+import {renderScenePreview} from '../encounters/scenes.mjs';
 
 const racialisedSituations=[
  'public-fair-treatment','garda-street','garda-description','garda-young-person','garda-colleague',
@@ -15,14 +17,14 @@ const racialisedSituations=[
 ];
 const whiteGarda=['garda-2','garda-3','garda-8'];
 
-test('All 19 characters are distinct; random casting can select every opposing character',()=>{
- assert.equal(characters.public.length,10);assert.equal(characters.garda.length,9);
- const all=Object.values(characters).flat();assert.equal(new Set(all.map(c=>c.id)).size,19);
+test('All characters are distinct; random casting can select every opposing character',()=>{
+ assert.equal(characters.public.length,rosterSize.public);assert.equal(characters.garda.length,rosterSize.garda);
+ const all=Object.values(characters).flat();assert.equal(new Set(all.map(c=>c.id)).size,all.length);
  assert.ok(characters.garda.every(character=>/^Garda (?:Sergeant )?\S+$/.test(character.name)));
  assert.ok(characters.garda.some(character=>character.name.startsWith('Garda Sergeant ')));
  assert.ok(characters.garda.some(character=>!character.name.startsWith('Garda Sergeant ')));
  assert.ok(characters.public.every(character=>!character.name.startsWith('Garda ')));
- assert.equal(new Set(all.map(c=>[c.column,c.row].join(','))).size,19);
+ assert.equal(new Set(all.map(c=>[c.column,c.row].join(','))).size,all.length);
  for(const role of ['public','garda']){
   const other=role==='public'?'garda':'public',id=characters[role][5].id;
   const count=characters[other].length;
@@ -31,7 +33,7 @@ test('All 19 characters are distinct; random casting can select every opposing c
  }
 });
 test('Cast remains stable through answers, stages, switching, revisiting and score transfer',()=>{
- for(const characterId of ['public-6','public-10']){
+ for(const characterId of ['public-6',...Object.keys(dedicatedPortraits)]){
   let s=startEncounter('public-search','public',{characterId,random:()=>0.8});const cast={...s.cast};
   s=answer(s,0);s=answer(switchRole(s),1);const scores=runScores(s);
   const changed=changeCharacter(s,'garda-9');assert.equal(changed.cast.public,cast.public);assert.equal(changed.cast.garda,'garda-9');
@@ -45,22 +47,59 @@ test('Cast remains stable through answers, stages, switching, revisiting and sco
   assert.deepEqual(decodeState(encodeState(completed)),completed);
  }
 });
-test('Nia is appended without changing saved characters, defaults or original-practice transfers',()=>{
+for(const [id,{name}] of Object.entries(dedicatedPortraits))test(name+' preserves saved characters, defaults and original-practice transfers',()=>{
  assert.deepEqual(characters.public.slice(0,9).map(({id,name})=>({id,name})),['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Hassan','Pat'].map((name,index)=>({id:'public-'+(index+1),name})));
- assert.equal(characterFor('public','public-10').name,'Nia');
- assert.equal(characterFor('garda','public-10'),null);
+ assert.equal(characterFor('public',id).name,name);
+ assert.equal(characterFor('garda',id),null);
  assert.deepEqual(defaultCast(),{public:'public-1',garda:'garda-1'});
  const old={public:'public-8',garda:'garda-7'};
  const memory=new Map([[CHARACTER_STORAGE_KEY,JSON.stringify(old)],['scores','keep']]);
  const storage={getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)};
  const preferences=createCharacterPreferences(storage);assert.deepEqual(preferences.value,old);
- preferences.choose('public','public-10');
- const cast={public:'public-10',garda:'garda-7'};
+ preferences.choose('public',id);
+ const cast={public:id,garda:'garda-7'};
  assert.deepEqual(createCharacterPreferences(storage).value,cast);assert.equal(memory.get('scores'),'keep');
  const original={scenarioId:'search',nodeId:'search-start',history:[],selected:0,complete:false};
  const transferred=fromOriginal(original,'public','garda',cast);
  assert.deepEqual(transferred.cast,cast);assert.equal(transferred.answers.public,0);
  assert.deepEqual(decodeState(encodeState(transferred)),transferred);
+});
+test('Harjit is available only as a Garda in the picker, random casts and previews',()=>{
+ assert.equal(characterFor('garda','garda-10').name,'Garda Harjit');
+ assert.equal(characterFor('public','public-11'),null);
+ assert.ok(characters.public.every(c=>!c.name.includes('Harjit')));
+ for(const id of Object.keys(encounters)){
+  assert.ok(!charactersForSituation(id,'public').some(c=>c.id==='public-11'));
+  assert.ok(!storyCastOptions(id,'public').some(c=>c.name.includes('Harjit')));
+ }
+ const state=startEncounter('garda-search','garda',{characterId:'garda-10',random:()=>0.999});
+ assert.deepEqual(state.cast,{public:'public-10',garda:'garda-10'});
+ assert.equal(changeCharacter(state,'public-11','public'),state);
+ const preview=renderScenePreview(state.id,{cast:state.cast});
+ assert.ok(preview.includes('data-scene-character="garda-10"'));
+ assert.ok(!preview.includes('data-scene-character="public-11"'));
+});
+test('Retired public portraits fall back to the default without resetting Garda preferences or progress',()=>{
+ const saved={public:'public-11',garda:'garda-7'},fallback={public:'public-1',garda:'garda-7'};
+ const preferences=createCharacterPreferences({getItem:()=>JSON.stringify(saved)});
+ assert.deepEqual(preferences.value,fallback);
+ preferences.choose('public','public-11');
+ assert.deepEqual(preferences.value,fallback);
+ for(const mode of ['shared','practice']){
+  let state=startEncounter('public-search','public',{cast:fallback});
+  state=answer(continueEncounter(answer(state,0)),1);
+  const old={...state,cast:saved};
+  const progress=recordProgress(emptyProgress(),old,{mode});
+  const restored=unpackProgress(packProgress(progress));
+  assert.deepEqual(restored.records,progress.records);
+  assert.deepEqual(decodeState(restored.last),state);
+  assert.equal(restored.saved[0].mode,mode);
+  assert.deepEqual(decodeState(restored.saved[0].token),state);
+  assert.deepEqual(runScores(decodeState(restored.last)),runScores(old));
+ }
+ const restricted=startEncounter('discrimination-gender','public',{cast:fallback});
+ assert.deepEqual(decodeState(encodeState({...restricted,cast:saved})),restricted);
+ assert.equal(decodeState(encodeState({...restricted,cast:{public:'public-11',garda:'garda-99'}})),null);
 });
 test('Old links still open deterministically and invalid or cross-role character IDs are rejected',()=>{
  const old={v:1,e:'public-search',r:'public',p:[],a:[0,null]};const token=btoa(JSON.stringify(old));

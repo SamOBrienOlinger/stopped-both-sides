@@ -1,3 +1,4 @@
+import {castPairCount} from '../character-fixture.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {writeFile} from 'node:fs/promises';
 import {SCENE_GROUND_SURFACES} from './fixtures/scene-ground-surfaces.mjs';
@@ -74,9 +75,9 @@ function errorSummary(errors){
 for(const device of [devices[0],devices[4]])for(const surface of ['stage','compact','preview'])test(`${device.width}px ${surface}: every requested cast, authored mode and reachable scene has grounded artwork`,async({page},info)=>{
  test.setTimeout(600000);
  const matrix=buildSceneGroundingMatrix();
- expect(matrix.stages).toHaveLength(99);expect(matrix.pairs).toHaveLength(90);
- expect(matrix.stageInputs).toHaveLength(99*90*2);
- expect(matrix.previewInputs).toHaveLength(34*90*2);
+ expect(matrix.stages).toHaveLength(99);expect(matrix.pairs).toHaveLength(castPairCount);
+ expect(matrix.stageInputs).toHaveLength(matrix.stages.length*castPairCount*2);
+ expect(matrix.previewInputs).toHaveLength(34*castPairCount*2);
  const cases=matrix.cases.filter(item=>item.surface===surface),errors=[],measurements=[];
  await page.setViewportSize(device);await ready(page);
  let measured=0,cacheEntries=0;
@@ -158,6 +159,7 @@ for(const [path,role] of editions)test(`${role} entrypoint: every scene structur
    cases.find(item=>item.surface==='stage'&&item.description.mode==='comparison'),
    matrix.cases.find(item=>item.surface==='stage'&&item.state.id==='discrimination-disability'&&item.state.cast.public==='public-6'),
    cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.actors.some(actor=>actor.source.includes('nia')))),
+   cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.actors.some(actor=>actor.source.endsWith('/garda-10.webp')))),
    cases.find(item=>item.surface==='stage'&&item.description.locations.some(location=>location.props.some(prop=>prop.kind==='red-bicycle')))
   ].filter(Boolean);
   for(const [index,item] of choices.entries()){

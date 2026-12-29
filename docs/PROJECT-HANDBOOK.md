@@ -73,7 +73,7 @@ Single-role practice includes six original public situations or eight original G
 The home page offers **Try your first situation** in the displayed role and a direct action to start in the other role. Both open the suggested street encounter immediately with a default character. The perspective cards remain available for character selection and browsing. The four illustrated steps show how to choose a perspective, read the situation, choose a response and compare perspectives. The visible independent-prototype notice links to review status and explains that legal, operational, community and translation review remain outstanding.
 
 1. **Choose a perspective.** Open the [public setup](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public) or [Garda setup](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda). A character is ready to use. To pick another, select **Choose a different character**, pick a portrait and select **Done**.
-2. **Start a situation.** Select **Start this situation** for the suggested story. The public side opens with *Stopped on the street* and the Garda side with *A hunch on the street*. To pick a different story, open **Browse all situations**, choose a topic and select **Explore this situation** on a card.
+2. **Start a situation.** Select **Start this situation** for the suggested story. The public side opens with *Stopped on the street* and the Garda side usually opens with *A hunch on the street*. If you choose Garda Harjit, the suggested story is *Grounds for a drug search*, where you can play as him from the first decision. To pick a different story, open **Browse all situations**, choose a topic and select **Explore this situation** on a card.
 3. **Read and choose.** Read the scene and question, then choose what you would say or do.
 4. **Read the explanation.** Read the learning point, memorable phrase or question where available, and **Why this matters**. **Read the sources for this decision** opens the references and review note. At the first decision of either suggested street encounter, the primary action invites you to try the other perspective. Answer there too, compare both answers, then continue from the current perspective. You can skip the invitation and continue with one answer. **Try another answer** restores the choices, including on narrow screens.
 5. **Follow the decision.** The current perspective and routing explanation appear beside **Next decision**. Select it to follow the branch for your active role’s answer. If you switch to a role that hasn’t answered yet, choose a response before continuing. Select **View recap** after the final decision.
@@ -96,7 +96,7 @@ Open **Search** in the navigation, or open **Menu** first on a narrow screen. Se
 
 ### Characters and switching sides
 
-Choose from **10 public characters and 9 Garda characters**. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat and Nia.
+Choose from **10 public characters and 10 Garda characters**. Harjit is available only as a Garda. The public roster includes Alex, Noor, Robin, Maya, Daniel, Jo, Erin, Hassan, Pat and Nia.
 
 **[Choose a public character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/public)** · **[Choose a Garda character](https://samobrienolinger.github.io/stopped-both-sides/#encounters/garda)**
 

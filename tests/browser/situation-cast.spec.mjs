@@ -1,3 +1,4 @@
+import {rosterSize} from '../character-fixture.mjs';
 import {test,expect} from './live-request-fixture.mjs';
 import {discriminationEncounters} from '../../encounters/discrimination.mjs?v=site-repairs-20261125';
 import {startEncounter,answer,continueEncounter,stateHash,decodeState} from '../../encounters/engine.mjs?v=site-repairs-20261125';
@@ -45,7 +46,7 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
   await expect(acting).toHaveAttribute('data-scene-character','garda-2');
   expect(current(page).answers).toEqual(answered.answers);
   const caption=await openCharacterPicker(page,'public');
-  await expect(page.locator('.character-option')).toHaveCount(10);
+  await expect(page.locator('.character-option')).toHaveCount(rosterSize.public);
   await page.locator('[data-character="public-5"]').click();
   await page.locator('[data-action="paired-character-close"]').click();
   await expect(caption).toBeFocused();
@@ -68,12 +69,12 @@ for(const [path,role] of [['./','public'],['garda/','garda']]){
  });
 
  test(`${role}: character choices retain the written gender, same-sex couple and older age`,async({page})=>{
-  for(const [id,count,label] of [['discrimination-gender',5,'Woman with a booking'],['discrimination-sexual-orientation',10,'Member of the couple'],['discrimination-age',3,'Applicant, 67 years old']]){
+  for(const [id,count,label] of [['discrimination-gender',5,'Woman with a booking'],['discrimination-sexual-orientation',rosterSize.public,'Member of the couple'],['discrimination-age',3,'Applicant, 67 years old']]){
    await page.goto(path+'?lang=en'+stateHash(startEncounter(id,role,{cast:{public:'public-1',garda:'garda-4'}})));
    await expect(page.locator(sceneSelector+' [data-scene-label-role="public"]')).toContainText(label);
    await openCharacterPicker(page,'public');
    await expect(page.locator('.character-option')).toHaveCount(count);
-   if(count<10){
+   if(count<rosterSize.public){
     await expect(page.locator('.scene-cast-requirement')).toContainText('match the details');
     await expect(page.locator('[data-character="public-1"]')).toHaveCount(0);
    }

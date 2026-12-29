@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {rosterSize,castPairCount} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
 import {characters,charactersForSituation,changeCharacter,createCharacterPreferences} from '../encounters/characters.mjs?v=nia-public-20261123';
 import {discriminationEncounters} from '../encounters/discrimination.mjs?v=site-repairs-20261125';
@@ -119,7 +120,7 @@ test('Every discrimination stage and requested cast has distinct, fully labelled
   if(encounter.id==='discrimination-colleague-race')assert.equal(people[0].characterId,'support-race-adult');
   checked++;
  }
- assert.equal(checked,20*2*90);
+ assert.equal(checked,20*2*castPairCount);
 });
 
 test('The four people in the bus-stop scene spread across the available width',()=>{
@@ -146,7 +147,7 @@ test('Age and gender requirements survive old links and reject character changes
  const preferences=createCharacterPreferences();preferences.choose('public','public-1');
  startEncounter('discrimination-age','public',{cast:preferences.value});
  assert.equal(preferences.value.public,'public-1','A situation-specific cast does not overwrite the global preference');
- for(const id of Object.keys(discriminationEncounters).filter(id=>id.startsWith('discrimination-colleague-')))assert.equal(charactersForSituation(id,'public').length,10);
+ for(const id of Object.keys(discriminationEncounters).filter(id=>id.startsWith('discrimination-colleague-')))assert.equal(charactersForSituation(id,'public').length,rosterSize.public);
 });
 
 test('Companions, the child and stage-specific participants follow the written account',()=>{

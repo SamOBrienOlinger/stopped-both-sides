@@ -1,4 +1,4 @@
-import {gardaArtwork} from './garda-artwork.mjs?v=responsive-fixes-20261127';
+import {gardaArtwork} from './garda-artwork.mjs?v=garda-harjit-20261229';
 import {publicArtwork} from './public-artwork.mjs?v=responsive-fixes-20261127';
 
 // Measured source-cell boundaries preserve full feet and wheels even where the

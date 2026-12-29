@@ -108,6 +108,7 @@ for(const role of ['public','garda'])for(const language of added){
   expect(current(page)).toEqual(before);
   await openCharacterPicker(page);
   await expect(page.locator('[data-character="garda-5"]')).toHaveAttribute('aria-label',translateText('Choose character: '+gardaName,language.id));
+  await expect(page.locator('[data-character="garda-10"]')).toHaveAccessibleName(translateText('Choose character: Garda Harjit',language.id));
   await page.locator('[data-action="paired-character-close"]').click();
   for(const target of ['about','accessibility',role==='public'?'rights':'evidence','progress']){
    await page.evaluate(hash=>{location.hash=hash;},target);

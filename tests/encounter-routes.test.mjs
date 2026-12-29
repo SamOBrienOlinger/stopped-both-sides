@@ -1,5 +1,6 @@
 import {storyCharacter} from '../encounters/story-cast.mjs';
 import test from 'node:test';
+import {rosterSize} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {encounters,roles,sites} from '../encounters/catalog.mjs?v=site-repairs-20261125';
@@ -128,7 +129,7 @@ test('A selected answer, both scores and the exact stage survive switches, sourc
  action('paired-switch');assert.equal(state().answers[state().role],state().role==='public'?0:1);
 });
 test('Chosen characters remain editable without replacing the opposing character or route',()=>{
- route('#encounters/public');action('paired-setup-characters');assert.equal((main.innerHTML.match(/data-action="paired-character-select"/g)||[]).length,10);
+ route('#encounters/public');action('paired-setup-characters');assert.equal((main.innerHTML.match(/data-action="paired-character-select"/g)||[]).length,rosterSize.public);
  action('paired-character-select',{role:'public',character:'public-6'});
  action('paired-start',{id:'public-search',role:'public'});assert.equal(state().cast.public,'public-6');
  action('paired-answer',{index:'0'});const before=state();

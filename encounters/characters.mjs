@@ -1,4 +1,4 @@
-import {gardaArtwork} from './garda-artwork.mjs?v=responsive-fixes-20261127';
+import {gardaArtwork} from './garda-artwork.mjs?v=garda-harjit-20261229';
 import {publicArtwork} from './public-artwork.mjs?v=responsive-fixes-20261127';
 import '../storage-scope.js?v=redesign-20261128';
 
@@ -9,7 +9,7 @@ const make=(role,names)=>names.map((name,index)=>({
 }));
 export const characters={
  public:make('public',['Alex','Noor','Robin','Maya','Daniel','Jo','Erin','Hassan','Pat','Nia']),
- garda:make('garda',['Garda Sergeant Ciara','Garda Rory','Garda Jamie','Garda Lee','Garda Aisling','Garda Sergeant Kai','Garda Conor','Garda Orla','Garda Sergeant Charlie'])
+ garda:make('garda',['Garda Sergeant Ciara','Garda Rory','Garda Jamie','Garda Lee','Garda Aisling','Garda Sergeant Kai','Garda Conor','Garda Orla','Garda Sergeant Charlie','Garda Harjit'])
 };
 export const characterFor=(role,id)=>characters[role]?.find(character=>character.id===id)||null;
 // Dedicated artwork is resolved before the legacy sheets. Existing character
@@ -26,6 +26,11 @@ export function characterArtwork(character,pose='portrait'){
 }
 export const defaultCast=()=>({public:characters.public[0].id,garda:characters.garda[0].id});
 export const validCast=cast=>!!cast&&['public','garda'].every(role=>!!characterFor(role,cast[role]));
+// Older preview links and preferences can still contain the retired public portrait.
+export function restoreCast(saved){
+ const cast={public:saved?.public==='public-11'?defaultCast().public:saved?.public,garda:saved?.garda};
+ return validCast(cast)?cast:null;
+}
 const situationPortraits={
  'discrimination-gender':['public-4','public-2','public-6','public-7','public-10'],
  'discrimination-age':['public-9','public-3','public-6']
@@ -65,7 +70,7 @@ export const characterStorageKey=()=>globalThis.__stoppedStorage.key(CHARACTER_S
 export function createCharacterPreferences(storage){
  const key=characterStorageKey();
  let value=defaultCast();
- try{const saved=JSON.parse(storage?.getItem(key)||'null');if(validCast(saved))value={public:saved.public,garda:saved.garda};}catch{}
+ try{value=restoreCast(JSON.parse(storage?.getItem(key)||'null'))||value;}catch{}
  return {
   get value(){return value;},
   choose(role,id){if(!characterFor(role,id))return;value={...value,[role]:id};try{storage?.setItem(key,JSON.stringify(value));}catch{}}

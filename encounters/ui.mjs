@@ -178,7 +178,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   const subject=storyCharacter(s,s.role);
   const differs=learner.id!==subject.id;
   const credit=differs?`<span id="turn-avatar-credit"><span>Your avatar</span> · <bdi data-no-translate>${esc(learner.name)}</bdi></span>`:'';
-  const accessible=differs?'aria-labelledby="turn-avatar-credit"':`aria-label="${esc(learner.name)}, your current ${esc(roleLabels[s.role])} character"`;
+  const accessible=differs?'aria-labelledby="turn-avatar-credit"':`aria-label="Your avatar · ${esc(learner.name)} · ${esc(roleLabels[s.role])}"`;
   const portrait=`<span class="turn-avatar" role="img" ${accessible} data-role="${s.role}" data-character-id="${learner.id}">${characterImage(s.role,learner.id,learner)}</span>`;
   const control=fixedStoryCharacter(s.id,s.role,s.nodeId,s.authored)?`<button class="text-button learner-avatar-change" type="button" data-action="paired-avatar-change" data-role="${s.role}" aria-expanded="${!!characterPickerTarget?.avatar}">Change your avatar</button>`:'';
   return {credit,portrait,control};
@@ -238,13 +238,17 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    :cards(topic);
  }
  function selection({mode,role,topic,browse}){
-  const first=encounters[role+'-street'],selected=characterPreferences.value[role];
+  const selected=characterPreferences.value[role];
+  // The Garda street story has a fixed officer roster. Start Harjit in a
+  // situation where the selected officer can appear from the first decision.
+  const first=encounters[selected==='garda-10'?'garda-search':role+'-street'];
   const saved=store.value.saved.filter(entry=>{
    const startingRole=playLocation(entry.returnTo,entry.role)?.role||entry.role;
    return entry.mode===mode&&startingRole===role&&(topic==='all'||topicForSituation(entry.id)===topic);
   });
   const returning=saved.some(entry=>!entry.complete);
-  const goal=role==='public'?'Practise asking why you have been stopped and whether you are free to leave.':'Practise separating what you observed from what you assumed.';
+  const goal=first.id==='garda-search'?practiceGoal(first.id):
+   role==='public'?'Practise asking why you have been stopped and whether you are free to leave.':'Practise separating what you observed from what you assumed.';
   const selectedTopic=topicGroups.find(group=>group.id===topic);
   const practice=mode==='practice';
   const localPractice=practice&&role===siteRole;
