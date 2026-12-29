@@ -24,20 +24,24 @@ for(const role of ['public','garda'])test(`${role} character choice, changes and
  await page.locator('[data-action="paired-setup-done"]').click();
  await page.locator('[data-action="paired-quick-start"]').click();
  await expect(page.locator('.paired-game')).toBeVisible();
- const initialId=role==='garda'?'garda-2':selectedId;
- const initial=current(page);expect(initial.cast[role]).toBe(initialId);
+ const initial=current(page);expect(initial.cast[role]).toBe(selectedId);
+ const actor=page.locator(`.paired-scene-lead [data-scene-role="${role}"]`);
+ await expect(actor).toHaveAttribute('data-scene-character',selectedId);
+ await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id',selectedId);
+ if(role==='garda'){
+  await expect(actor.locator('img')).toHaveAttribute('src',/garda-uniforms\/garda-5\.webp$/);
+  await expect(page.locator('.paired-scene-lead [data-scene-label-role="garda"]')).toContainText('Garda Aisling');
+ }
  const eligible=Array.from({length:rosterSize[other]},(_,index)=>other+'-'+(index+1));
  expect(eligible).toContain(initial.cast[other]);
- await expect(page.locator('.cast-character.is-you')).toHaveAttribute('data-character-id',initialId);
+ await expect(page.locator('.cast-character.is-you')).toHaveAttribute('data-character-id',selectedId);
  await page.locator('[data-action="paired-answer"]').first().click();await expect(page.locator('#feedback')).toBeVisible();
  const answered=current(page);
  const caption=await openCharacterPicker(page,role);await expect(page.locator('#character-picker-title')).toBeFocused();
  const changedId=role==='garda'?'garda-8':'public-9';
- if(role==='garda'){
-  await expect(page.locator('.character-option')).toHaveCount(3);
-  await expect(page.locator('[data-character="garda-5"]')).toHaveCount(0);
- }
+ await expect(page.locator('.character-option')).toHaveCount(rosterSize[role]);
  await page.locator(`[data-character="${changedId}"]`).click();
+ await expect(actor).toHaveAttribute('data-scene-character',changedId);
  expect(current(page).answers).toEqual(answered.answers);expect(current(page).nodeId).toBe(answered.nodeId);
  expect(current(page).cast).toEqual({...initial.cast,[role]:changedId});
  await page.locator('[data-action="paired-character-close"]').click();await expect(caption).toBeFocused();
@@ -112,4 +116,53 @@ test('Harjit is available only as a Garda and stays in uniform through quick sta
  expect(current(page)).toEqual(saved);
  await expect(garda).toHaveCount(1);
  await expect(scene.locator('[data-scene-label-role="garda"]')).toContainText('Garda Harjit');
+});
+
+test('restricted situations ask for a temporary Garda before play and leave the preference intact',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('garda/?lang=en#encounters/garda');
+ await page.locator('[data-action="paired-setup-characters"]').click();
+ await page.locator('[data-character="garda-5"]').click();
+ await page.locator('[data-action="paired-setup-done"]').click();
+ const dialog=page.locator('#situation-garda-picker');
+ for(const [id,topic,choices,reason] of [
+  ['garda-street','street',['garda-2','garda-3','garda-8'],'Your chosen Garda is unavailable'],
+  ['garda-supervision','fairness',['garda-1','garda-6','garda-9'],'requires a supervising sergeant']
+ ]){
+  await page.goto('garda/?lang=en#encounters/garda/'+topic);
+  const start=page.locator(`[data-action="paired-start"][data-id="${id}"]`);
+  await start.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(reason);
+  await expect(page.locator('.paired-game')).toHaveCount(0);
+  expect(await dialog.locator('[data-character]').evaluateAll(items=>items.map(item=>item.dataset.character))).toEqual(choices);
+  await page.keyboard.press('Escape');
+  await expect(start).toBeFocused();
+  await start.click();
+  await dialog.locator(`[data-character="${choices[1]}"]`).click();
+  await expect(page.locator('.paired-scene-lead [data-scene-role="garda"]')).toHaveAttribute('data-scene-character',choices[1]);
+  await expect(page.locator('.turn-avatar')).toHaveAttribute('data-character-id',choices[1]);
+  expect(current(page).id).toBe(id);
+  expect(current(page).cast.garda).toBe(choices[1]);
+ }
+ await page.goto('garda/?lang=en');
+ await page.locator('.poster-hero [data-action="paired-quick-start"]').click();
+ await expect(page.locator('.paired-scene-lead [data-scene-role="garda"]')).toHaveAttribute('data-scene-character','garda-5');
+});
+
+test('a fresh practice uses the chosen Garda in its preview and scene even after earlier practice',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const id of ['garda-5','garda-10']){
+  await page.goto('garda/?lang=en#encounters/garda');
+  await page.locator('[data-action="paired-setup-characters"]').click();
+  await page.locator(`[data-character="${id}"]`).click();
+  await page.locator('[data-action="paired-setup-done"]').click();
+  await page.goto('garda/?lang=en#practice/garda/search');
+  const card=page.locator('article.scenario').filter({has:page.locator('[data-action="start"][data-id="search"]')});
+  await expect(card.locator('[data-scene-role="garda"]')).toHaveAttribute('data-scene-character',id);
+  await card.locator('[data-action="start"]').click();
+  await expect(page.locator('.legacy-illustration [data-scene-role="garda"]')).toHaveAttribute('data-scene-character',id);
+  await expect(page.locator('.cast-character.is-you')).toHaveAttribute('data-character-id',id);
+ }
 });

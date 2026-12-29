@@ -71,14 +71,14 @@ export function topicExplorer(groups,role,renderCards=()=> ''){
  </section>`;
 }
 
-export function practiceCards(scenarios,role){
+export function practiceCards(scenarios,role,cast){
  const intro=role==='garda'
   ?'Choose a situation to play as a Garda.'
   :'Choose a situation to play as a member of the public.';
  const cards=scenarios.map(scenario=>`<article class="scenario">
   <span class="scene-icon">${scenarioIcon(role+'-'+scenario.id)}</span>
   <h2>${esc(scenario.title)}</h2>
-  ${renderScenePreview(role+'-'+scenario.id,{authored:true})}
+  ${renderScenePreview(role+'-'+scenario.id,{authored:true,cast})}
   <p class="person">${esc(scenario.person)}</p>
   <p class="description">${esc(scenario.description)}</p>
   <p class="scenario-goal">${practiceGoal(role+'-'+scenario.id)}</p>

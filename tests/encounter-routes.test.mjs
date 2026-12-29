@@ -1,4 +1,4 @@
-import {storyCharacter} from '../encounters/story-cast.mjs';
+import {storyCharacter,storyCastOptions} from '../encounters/story-cast.mjs';
 import test from 'node:test';
 import {rosterSize} from './character-fixture.mjs';
 import assert from 'node:assert/strict';
@@ -243,6 +243,10 @@ test('Every stage and every choice render the selected cast and preserve the nex
 
 test('Original practice uses its pictured character in every named scene and completed recap',()=>{
  for(const original of scenarios){
+  if(siteRole==='garda'){
+   const officer=storyCastOptions('garda-'+original.id,'garda').at(-1);
+   route('#encounters/garda');action('paired-character-select',{role:'garda',character:officer.id});
+  }
   route('#play');action('start',{id:original.id});
   assert.match(main.innerHTML,/<img class="tap-icon"[^>]+alt="" aria-hidden="true"[^>]*> Back to browsing situations/);
   assert.doesNotMatch(main.innerHTML,/[←→]/);
@@ -384,4 +388,21 @@ test('Learning safeguards have one shared-game home while scoring limits and ind
  assert.match(main.innerHTML,/class="legacy-perspective"|class="flow-role-bar legacy-perspective"/);
  assert.ok(main.innerHTML.includes(legacyReflection),'individual practice retains its unique rights cue because it has no shared-game help');
  assert.doesNotMatch(main.innerHTML,/class="learning-safeguards"|class="play-help"/);
+});
+
+test('each Garda choice appears on stage from setup and either home start button',()=>{
+ for(let i=1;i<=rosterSize.garda;i++){
+  const character='garda-'+i;
+  route('#encounters/garda');
+  action('paired-character-select',{role:'garda',character});
+  const first=main.innerHTML.match(/data-action="paired-quick-start" data-id="([^"]+)"/)[1];
+  assert.ok(storyCastOptions(first,'garda').some(person=>person.id===character));
+  for(const start of ['paired-quick-start','paired-intro-start']){
+   route('#play');
+   action(start,{id:'garda-street',role:'garda'});
+   assert.equal(state().id,first);
+   assert.equal(state().cast.garda,character);
+   assert.ok(main.innerHTML.includes(`data-scene-character="${character}" data-scene-role="garda"`));
+  }
+ }
 });

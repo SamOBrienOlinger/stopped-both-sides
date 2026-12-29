@@ -59,6 +59,13 @@ for(const role of ['public','garda']){
   const topic=page.locator('.scenario-library .situation-topic').filter({has:page.locator('[data-action="start"][data-id="street"]')});
   await topic.locator(':scope > summary').click();
   await topic.locator('[data-action="start"][data-id="street"]').click();
+  if(role==='garda'){
+   // Aisling is saved, but this street story has a restricted cast.
+   const picker=page.locator('#situation-garda-picker');
+   await expect(picker).toContainText('Your chosen Garda is unavailable');
+   await picker.locator('[data-character="garda-3"]').click();
+   await expect(page.locator('.legacy-illustration [data-scene-role="garda"]')).toHaveAttribute('data-scene-character','garda-3');
+  }
   await page.locator('[data-action="choose"]').first().click();
   await expect(page.locator('#feedback')).toBeVisible();
   if(action==='change-character'&&role==='public'){
@@ -82,6 +89,7 @@ for(const role of ['public','garda']){
   expect(await kinds(page)).not.toContain('stage');
   expect(await kinds(page)).not.toContain('scene');
   expect(current(page).answers[role]).toBe(0);
+  if(role==='garda')expect(current(page).cast.garda).toBe('garda-3');
   expect(current(page).history).toHaveLength(0);
   expect(current(page).role).toBe(action==='paired-transfer'?(role==='public'?'garda':'public'):role);
   if(action==='change-character'){

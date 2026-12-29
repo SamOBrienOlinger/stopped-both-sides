@@ -8,7 +8,7 @@ import {createPartnershipContact} from '../learning/contact.mjs?v=partnership-po
 import {hasOwn} from '../compatibility.mjs';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from '../accessibility/ui.mjs?v=journey-maps-2';
 import {createMotion} from '../accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from '../encounters/ui.mjs?v=conversation-20261229';
+import {createEncounterMode} from '../encounters/ui.mjs?v=garda-choice-20261229';
 import {scenarios,scenarioById,sources,groups,PUBLIC_COMPANION} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -110,7 +110,12 @@ main.addEventListener('click',event=>{
  if(paired.handleClick(event))return;
  const button=event.target.closest('button[data-action]');if(!button)return;
  switch(button.dataset.action){
-  case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;
+  case 'start':
+   paired.beginPractice(button.dataset.id,()=>{
+    session=startSession(button.dataset.id);
+    if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;
+   });
+   break;
   case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}
   case 'change':{
    if(!session||session.complete||session.selected===null)return;

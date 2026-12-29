@@ -3,16 +3,18 @@ import {storyCharacter,fixedStoryCharacter,storyCastOptions} from './story-cast.
 import {renderPosterLanding,renderPosterPerspectiveActions} from '../landing/poster-landing.mjs?v=hero-order-20261218';
 import {hasOwn} from '../compatibility.mjs';
 import {focusControl,focusContext} from '../accessibility/focus.mjs?v=civic-redesign-20261129-1';
+import {createDialogController} from '../accessibility/dialog.mjs?v=learning-language-20261120';
+import {translateText} from '../locales/active-language.mjs?v=journey-maps-2';
 import {
  checkEvidenceResponse, comparisonRoleCards, decisionComparison, discussionGuide, discussionLink, evidenceCheck,
  practiceGoal, progressSkills, recapPractice, reviewExploration, situationStory, termsInDecision
 } from '../learning/play.mjs?v=civic-redesign-20261129-1';
 import {supportRecap} from '../learning/support.mjs?v=rights-topics-20261126';
-import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=civic-redesign-20261129-1';
+import {learningIcon,scenarioIcon,routeTrail,completionMap,practiceCards,topicExplorer,situationTopics,discriminationGrounds} from './visuals.mjs?v=garda-choice-20261229';
 import {encounters,roles,roleLabels,sites,references} from './catalog.mjs?v=site-repairs-20261125';
 import {startEncounter,currentStage,switchRole,otherRole,answer,continueEncounter,revisit,changeAnswer,decodeState,encodeState,stateHash,fromOriginal} from './engine.mjs?v=redesign-20261128';
 import {createProgressStore,recordProgress,runScores,progressTotals,packProgress,unpackProgress,mergeProgress,practiceState} from './progress.mjs?v=civic-redesign-20261129-1';
-import {characters,characterFor,characterArtwork,createCast,changeCharacter,createCharacterPreferences} from './characters.mjs?v=redesign-20261128';
+import {characters,characterFor,characterArtwork,createCast,castForSituation,changeCharacter,createCharacterPreferences} from './characters.mjs?v=garda-choice-20261229';
 import {renderScene,renderScenePreview} from './scenes.mjs?v=redesign-20261128';
 import {situationRoleLabel} from './situation-cast.mjs?v=redesign-20261128';
 import {characterContext,personalizeHTML} from './narrative.mjs?v=redesign-20261128';
@@ -77,22 +79,72 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(replace){history.replaceState(null,'',hash);rerender(focus);}
   else if(location.hash===hash)rerender();else location.hash=hash;
  }
+ function firstSituation(role){
+  const street=role+'-street';
+  return role==='garda'&&characterPreferences.gardaChosen&&!storyCastOptions(street,role).some(person=>person.id===characterPreferences.value.garda)
+   ?'garda-search':street;
+ }
+ function withStartingCast(id,role,start){
+  const cast=createCast(role,characterPreferences.value[role]);
+  const options=storyCastOptions(id,'garda');
+  if(role!=='garda'||options.some(person=>person.id===cast.garda))return start(cast);
+  if(!characterPreferences.gardaChosen)return start({...cast,garda:options[0].id});
+
+  // A scripted role needs a one-off choice. Do not write it to preferences.
+  const text=label=>esc(translateText(label,getLanguage()));
+  const explanation=id==='garda-supervision'
+   ?'This situation requires a supervising sergeant. Choose a sergeant for this situation only.'
+   :'Your chosen Garda is unavailable in this situation. Choose a Garda for this situation only.';
+  const trigger=document.activeElement,dialog=document.createElement('dialog');
+  dialog.className='scene-character-dialog';
+  dialog.id='situation-garda-picker';
+  dialog.dataset.roleTone='garda';
+  dialog.setAttribute('aria-labelledby','situation-garda-title');
+  dialog.setAttribute('aria-describedby','situation-garda-reason');
+  dialog.innerHTML=`<div class="scene-profile-shell">
+   <h2 id="situation-garda-title" tabindex="-1">${text('Choose your character')}</h2>
+   <p class="scene-profile-body" id="situation-garda-reason">${text(explanation)}</p>
+   <div class="character-options">
+    ${options.map(person=>`<button type="button" class="character-option" data-character="${person.id}">${characterImage('garda',person.id)}<strong data-no-translate>${esc(person.name)}</strong></button>`).join('')}
+   </div>
+   <div class="scene-profile-actions"><button type="button" class="scene-profile-close">${text('Cancel')}</button></div>
+  </div>`;
+  document.body.append(dialog);
+  let choice;
+  const modal=createDialogController(dialog,()=>{
+   dialog.remove();
+   if(choice)start({...cast,garda:choice.id});
+   else if(trigger?.isConnected)trigger.focus({preventScroll:true});
+  },'#situation-garda-title');
+  dialog.addEventListener('click',event=>{
+   const button=event.target.closest('button');
+   if(!button)return;
+   choice=options.find(person=>person.id===button.dataset.character);
+   modal.close();
+  });
+  modal.open();
+ }
  function startSituation(id,role=siteRole){
   if(!hasOwn(encounters,id)||!roles.includes(role))return false;
   const list=playLocation(location.hash,siteRole);
-  sharedReturn=list?playHash(list.mode,list.role,list.topic):defaultList('shared',id,role);
-  characterPickerTarget=null;setupCharacterOpen=false;
-  navigate(startEncounter(id,role,{characterId:characterPreferences.value[role]}));
+  withStartingCast(id,role,cast=>{
+   sharedReturn=list?playHash(list.mode,list.role,list.topic):defaultList('shared',id,role);
+   characterPickerTarget=null;setupCharacterOpen=false;
+   navigate(startEncounter(id,role,{cast}));
+  });
   return true;
  }
  function startPathwaySituation(pathwayId,id,role=siteRole){
   if(!roles.includes(role)||!pathwayFor(pathwayId)?.encounters.includes(id))return false;
-  sharedReturn=`#pathways/${pathwayId}/${role}`;
-  characterPickerTarget=null;setupCharacterOpen=false;
   const saved=store.value.saved.find(entry=>entry.mode==='shared'&&entry.id===id&&!entry.complete);
   const previous=saved&&decodeState(saved.token);
-  const next=previous?(previous.role===role?previous:switchRole(previous)):startEncounter(id,role,{characterId:characterPreferences.value[role]});
-  navigate(next);
+  const open=next=>{
+   sharedReturn=`#pathways/${pathwayId}/${role}`;
+   characterPickerTarget=null;setupCharacterOpen=false;
+   navigate(next);
+  };
+  if(previous)open(previous.role===role?previous:switchRole(previous));
+  else withStartingCast(id,role,cast=>open(startEncounter(id,role,{cast})));
   return true;
  }
  function returnLink(label,mode='shared',original=getOriginalSession(),secondary=false){
@@ -238,10 +290,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    :cards(topic);
  }
  function selection({mode,role,topic,browse}){
-  const selected=characterPreferences.value[role];
-  // The Garda street story has a fixed officer roster. Start Harjit in a
-  // situation where the selected officer can appear from the first decision.
-  const first=encounters[selected==='garda-10'?'garda-search':role+'-street'];
+  const first=encounters[firstSituation(role)];
+  // Show the recommended scene's officer without changing other previews or saved preferences.
+  const selected=castForSituation(first.id,characterPreferences.value)[role];
   const saved=store.value.saved.filter(entry=>{
    const startingRole=playLocation(entry.returnTo,entry.role)?.role||entry.role;
    return entry.mode===mode&&startingRole===role&&(topic==='all'||topicForSituation(entry.id)===topic);
@@ -280,7 +331,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
      <div class="topic-filters" role="group" aria-label="Situation topics">${topicsForPlay(mode,role).map(t=>`<button class="topic-filter" data-action="paired-topic" data-topic="${t.id}" aria-pressed="${topic===t.id}">${t.title}</button>`).join('')}</div>
      <div class="situation-topics">${practice?situationTopics(groups,group=>{
        if(group.id==='discrimination')return topicCards(group,role);
-       const originals=practiceCards(practiceScenarios.filter(s=>group.encounters.includes(role+'-'+s.id)),role);
+       const originals=practiceCards(practiceScenarios.filter(s=>group.encounters.includes(role+'-'+s.id)),role,characterPreferences.value);
        const counterparts=group.encounters.filter(id=>encounters[id].origin!==role&&encounters[id].origin!=='shared');
        return originals+(counterparts.length?situationCards(counterparts.map(id=>encounters[id]),role):'');
       },{openTopic}):`
@@ -494,7 +545,15 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    <button class="text-button perspective-toggle" data-action="paired-transfer">Open the two-role version</button>
   </div>${!original.history.length||original.complete?`<p class="reflection-note">${legacyReflectionNote}</p>`:''} `;
  }
- function beginPractice(id){
+ function beginPractice(id,onStart){
+  const key=siteRole+'-'+id;
+  withStartingCast(key,siteRole,cast=>{
+   legacyCasts.set(key,cast);
+   setPracticeReturn(id);
+   onStart();
+  });
+ }
+ function setPracticeReturn(id){
   const list=playLocation(location.hash,siteRole);
   practiceReturn=list?.mode==='practice'&&list.role===siteRole
    ?playHash(list.mode,list.role,list.topic):defaultList('practice',siteRole+'-'+id,siteRole);
@@ -522,7 +581,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   if(current?.scenarioId===id)return current;
   const saved=restorePractice(id);
   if(saved)return saved;
-  beginPractice(id);
+  setPracticeReturn(id);
   return start(id);
  }
  function transferOriginal(original,focus=true,role=siteRole,replace=true){
@@ -571,7 +630,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
   }
   if(action==='paired-landing-character'){characterPreferences.choose(role,button.dataset.character);setupCharacterOpen=false;navigate('encounters/'+role);return true;}
   if(action==='paired-start'||action==='paired-quick-start'||action==='paired-intro-start'){
-   return startSituation(button.dataset.id,role);
+   return startSituation(action==='paired-start'?button.dataset.id:firstSituation(role),role);
   }
   if(action==='paired-pathway-start')return startPathwaySituation(button.dataset.pathway,button.dataset.id,role);
   if(action==='paired-avatar-change'){openCharacterPicker({target:button},true);return true;}

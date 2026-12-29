@@ -69,10 +69,20 @@ export const CHARACTER_STORAGE_KEY='stopped-both-sides:characters:v1';
 export const characterStorageKey=()=>globalThis.__stoppedStorage.key(CHARACTER_STORAGE_KEY);
 export function createCharacterPreferences(storage){
  const key=characterStorageKey();
- let value=defaultCast();
- try{value=restoreCast(JSON.parse(storage?.getItem(key)||'null'))||value;}catch{}
+ let value=defaultCast(),gardaChosen=false;
+ try{
+  const saved=JSON.parse(storage?.getItem(key)||'null'),restored=restoreCast(saved);
+  if(restored){value=restored;gardaChosen=saved.gardaChosen!==false;}
+ }catch{}
  return {
   get value(){return value;},
-  choose(role,id){if(!characterFor(role,id))return;value={...value,[role]:id};try{storage?.setItem(key,JSON.stringify(value));}catch{}}
+  get gardaChosen(){return gardaChosen;},
+  choose(role,id){
+   if(!characterFor(role,id))return;
+   value={...value,[role]:id};
+   if(role==='garda')gardaChosen=true;
+   // A public-only choice must not turn the default officer into a preference.
+   try{storage?.setItem(key,JSON.stringify(gardaChosen?value:{...value,gardaChosen:false}));}catch{}
+  }
  };
 }
