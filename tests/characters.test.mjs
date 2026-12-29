@@ -117,6 +117,18 @@ test('Character preferences survive reload without affecting progress and work w
  memory.set(CHARACTER_STORAGE_KEY,'{"public":"evil","garda":"garda-1"}');assert.deepEqual(createCharacterPreferences(storage).value,defaultCast());
  const blocked=createCharacterPreferences({getItem(){throw Error();},setItem(){throw Error();}});blocked.choose('garda','garda-9');assert.equal(blocked.value.garda,'garda-9');
 });
+test('A public-only selection leaves Garda quick start at its default until an officer is chosen',()=>{
+ const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+ const fresh=createCharacterPreferences(storage);
+ assert.equal(fresh.gardaChosen,false);
+ fresh.choose('public','public-6');
+ const reloaded=createCharacterPreferences(storage);
+ assert.equal(reloaded.gardaChosen,false);
+ reloaded.choose('garda','garda-1');
+ const chosen=createCharacterPreferences(storage);
+ assert.equal(chosen.gardaChosen,true);
+ assert.deepEqual(chosen.value,{public:'public-6',garda:'garda-1'});
+});
 test('Racialised situations use the authored White Garda roster for new casts, remembered choices and character controls',()=>{
  const remembered={public:'public-8',garda:'garda-6'};
  const memory=new Map([[CHARACTER_STORAGE_KEY,JSON.stringify(remembered)]]);

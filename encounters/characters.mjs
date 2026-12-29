@@ -67,9 +67,9 @@ export function changeCharacter(state,id,role=state?.role){
 }
 export const CHARACTER_STORAGE_KEY='stopped-both-sides:characters:v1';
 export const characterStorageKey=()=>globalThis.__stoppedStorage.key(CHARACTER_STORAGE_KEY);
-export function createCharacterPreferences(storage,initial=defaultCast()){
+export function createCharacterPreferences(storage){
  const key=characterStorageKey();
- let value=initial,gardaChosen=false;
+ let value=defaultCast(),gardaChosen=false;
  try{
   const saved=JSON.parse(storage?.getItem(key)||'null'),restored=restoreCast(saved);
   if(restored){value=restored;gardaChosen=saved.gardaChosen!==false;}

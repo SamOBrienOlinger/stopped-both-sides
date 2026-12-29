@@ -52,8 +52,7 @@ function perspectiveIcon(role){
 export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[],getOriginalSession,resetOriginalSession,getLanguage=()=> 'en',announce=()=>{}}){
  let browserStorage;try{browserStorage=globalThis.localStorage;}catch{}
  const store=createProgressStore(browserStorage,siteRole);
- // The first visit should show the same officer in setup and in the street scene.
- const characterPreferences=createCharacterPreferences(browserStorage,castForSituation('garda-street')),legacyCasts=new Map();
+ const characterPreferences=createCharacterPreferences(browserStorage),legacyCasts=new Map();
  let state=null,clearPending=false,clearChoice=null,characterPickerTarget=null,setupCharacterOpen=false;
  let evidenceFigures; // Fictional slider values survive in-app reading changes; never persisted as learner records.
  let sharedReturn='',practiceReturn='',reopenedPractice=false,returnFocus=null;
@@ -82,7 +81,7 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
  }
  function firstSituation(role){
   const street=role+'-street';
-  return role==='garda'&&!storyCastOptions(street,role).some(person=>person.id===characterPreferences.value.garda)
+  return role==='garda'&&characterPreferences.gardaChosen&&!storyCastOptions(street,role).some(person=>person.id===characterPreferences.value.garda)
    ?'garda-search':street;
  }
  function withStartingCast(id,role,start){
@@ -291,8 +290,9 @@ export function createEncounterMode({siteRole,main,rerender,practiceScenarios=[]
    :cards(topic);
  }
  function selection({mode,role,topic,browse}){
-  const selected=characterPreferences.value[role];
   const first=encounters[firstSituation(role)];
+  // Show the recommended scene's officer without changing other previews or saved preferences.
+  const selected=castForSituation(first.id,characterPreferences.value)[role];
   const saved=store.value.saved.filter(entry=>{
    const startingRole=playLocation(entry.returnTo,entry.role)?.role||entry.role;
    return entry.mode===mode&&startingRole===role&&(topic==='all'||topicForSituation(entry.id)===topic);
