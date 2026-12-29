@@ -8,6 +8,26 @@ const labels = [
  ['Go to the choices', ['Téigh chuig na roghanna','Ir para as opções','انتقل إلى الخيارات','Przejdź do odpowiedzi','Mergi la opțiuni','Aller aux choix','Ir a las opciones','前往选项']],
  ['Your avatar', ['D’avatár','O teu avatar','صورتك الرمزية','Twój awatar','Avatarul tău','Votre avatar','Tu avatar','你的头像']],
  ['Change your avatar', ['Athraigh d’avatár','Alterar o teu avatar','غيّر صورتك الرمزية','Zmień swój awatar','Schimbă-ți avatarul','Changer votre avatar','Cambiar tu avatar','更换你的头像']],
+ ['Your chosen Garda is unavailable in this situation. Choose a Garda for this situation only.', [
+  'Níl an Garda a roghnaigh tú ar fáil sa chás seo. Roghnaigh Garda don chás seo amháin.',
+  'O agente da Garda que escolheu não está disponível nesta situação. Escolha um agente da Garda apenas para esta situação.',
+  'عنصر الغاردا الذي اخترته غير متاح في هذا الموقف. اختر عنصرًا من الغاردا لهذا الموقف فقط.',
+  'Wybrany funkcjonariusz Garda jest niedostępny w tej sytuacji. Wybierz funkcjonariusza Garda tylko na potrzeby tej sytuacji.',
+  'Agentul Garda ales nu este disponibil în această situație. Alege un agent Garda doar pentru această situație.',
+  'L’agent de la Garda que vous avez choisi n’est pas disponible dans cette situation. Choisissez un agent de la Garda uniquement pour cette situation.',
+  'El agente de la Garda que has elegido no está disponible en esta situación. Elige un agente de la Garda solo para esta situación.',
+  '你选择的警员无法参与此情境。请另选一名警员，此选择仅适用于本情境。'
+ ]],
+ ['This situation requires a supervising sergeant. Choose a sergeant for this situation only.', [
+  'Tá gá le sáirsint mhaoirseachta sa chás seo. Roghnaigh sáirsint don chás seo amháin.',
+  'Esta situação requer um sargento responsável pela supervisão. Escolha um sargento apenas para esta situação.',
+  'يتطلّب هذا الموقف رقيبًا مشرفًا. اختر رقيبًا لهذا الموقف فقط.',
+  'W tej sytuacji potrzebny jest sierżant sprawujący nadzór. Wybierz sierżanta tylko na potrzeby tej sytuacji.',
+  'Această situație necesită un sergent responsabil cu supravegherea. Alege un sergent doar pentru această situație.',
+  'Cette situation nécessite un sergent chargé de la supervision. Choisissez un sergent uniquement pour cette situation.',
+  'Esta situación requiere un sargento encargado de la supervisión. Elige un sargento solo para esta situación.',
+  '此情境需要一名负责监督的警佐。请选择一名警佐，此选择仅适用于本情境。'
+ ]],
  ['Character information', ['Eolas faoin gcarachtar','Informações sobre a personagem','معلومات الشخصية','Informacje o postaci','Informații despre personaj','Informations sur le personnage','Información sobre el personaje','角色信息']],
  ['Public witness', ['Finné ón bpobal','Testemunha do público','شاهد من الجمهور','Świadek z grona osób postronnych','Martor din rândul publicului','Témoin membre du public','Testigo del público','公众目击者']],
  ['Witnessing Garda', ['Garda atá ina fhinné','Garda que testemunha a situação','عنصر الغاردا الشاهد','Funkcjonariusz Garda będący świadkiem','Membru Garda martor','Garda témoin','Garda que presencia la situación','目击事件的警员']],

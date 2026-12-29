@@ -9,7 +9,7 @@ import {renderAboutRedesign,aboutSectionId,revealAboutTarget} from './learning/a
 import {createPartnershipContact} from './learning/contact.mjs?v=partnership-pointer-20261205';
 import {createReadingTools,accessibilityPage,perspectiveForRoute} from './accessibility/ui.mjs?v=journey-maps-2';
 import {createMotion} from './accessibility/motion.mjs?v=redesign-20261128';
-import {createEncounterMode} from './encounters/ui.mjs?v=conversation-20261229';
+import {createEncounterMode} from './encounters/ui.mjs?v=garda-choice-20261229';
 import {scenarios,scenarioById,sources} from './data.mjs?v=site-repairs-20261125';
 import {startSession,currentNode,choose,advance,previous,recap,remainingSteps} from './engine.mjs?v=site-repairs-20261125';
 const main=document.querySelector('#main');
@@ -111,7 +111,12 @@ main.addEventListener('click',event=>{
    jumpAbout(hash.slice(1));return;
   }
  }
- if(paired.handleClick(event))return;const button=event.target.closest('button[data-action]');if(!button)return;switch(button.dataset.action){case 'start':paired.beginPractice(button.dataset.id);session=startSession(button.dataset.id);if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;break;case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}case 'change':{
+ if(paired.handleClick(event))return;const button=event.target.closest('button[data-action]');if(!button)return;switch(button.dataset.action){case 'start':
+   paired.beginPractice(button.dataset.id,()=>{
+    session=startSession(button.dataset.id);
+    if(location.hash===`#scenario/${session.scenarioId}`)render();else location.hash=`scenario/${session.scenarioId}`;
+   });
+   break;case 'choose':{const next=choose(session,Number(button.dataset.index));if(next===session)return;session=next;render(false);focusControl(document.querySelector('#feedback'));break;}case 'change':{
    if(!session||session.complete||session.selected===null)return;
    session={...session,selected:null};render(false);focusControl(document.querySelector('#choice-title'));break;
   }case 'next':{const next=advance(session);if(next===session)return;session=next;render();break;}case 'journey-practice-revisit':{const i=Number(button.dataset.index);if(!session||!Number.isInteger(i)||i<0||i>=session.history.length)break;while(session.history.length>i)session=previous(session);history.replaceState(null,'','#scenario/'+session.scenarioId);render();break;}case 'back':session=previous(session);render();break;}});

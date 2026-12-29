@@ -123,6 +123,9 @@
 .scene-character-dialog[data-dialog-fallback][open]{display:block;position:fixed;inset:0;z-index:1001;max-block-size:min(85vh,42rem)}
 .scene-character-dialog::backdrop{background:rgba(10,28,43,.68);backdrop-filter:blur(3px)}
 .scene-profile-shell{padding:clamp(1rem,3vw,1.65rem)}
+#situation-garda-picker .character-options{grid-template-columns:1fr;gap:.5rem}
+#situation-garda-picker .character-option{flex-direction:row;gap:.75rem;text-align:start;padding:.4rem .8rem}
+#situation-garda-picker .character-image{width:3.25rem}
 .scene-profile-top{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
 .scene-profile-portrait{
  flex:0 0 auto;position:relative;inline-size:clamp(64px,18vw,92px);aspect-ratio:1;overflow:hidden;
